@@ -1,3 +1,9 @@
+--[[ SERVER CODE DUMPED ]]
+--[[ Date: 2026-08-22 17:39:41 ]]
+--[[ File: all_server_code.lua ]]
+--[[ Source: Server ]]
+--[[ ============================================ ]]
+
 local BRPlayerCharacterBase = {
   ServerRPC = {},
   ClientRPC = {},
@@ -32,50 +38,22 @@ BRPlayerCharacterBase.ClientRPC.RPC_Client_SetShouldCheckPassWall = {
     UEnums.EPropertyClass.Bool
   }
 }
-ENetRole = import("ENetRole")
-EPawnState = import("EPawnState")
-ESpecialMovementType = import("ESpecialMovementType")
-ESpiderSwingMoveState = import("ESpiderSwingMoveState")
-ESurviveWeaponPropSlot = import("ESurviveWeaponPropSlot")
-EParachuteState = import("EParachuteState")
-EMovementMode = import("EMovementMode")
-EStateType = import("EStateType")
-ESTEPoseState = import("ESTEPoseState")
-EGameModeType = import("EGameModeType")
-STExtraGameStateBase = import("STExtraGameStateBase")
-UKismetSystemLibrary = import("KismetSystemLibrary")
-USTExtraBlueprintFunctionLibrary = import("STExtraBlueprintFunctionLibrary")
-GameplayData = require("GameLua.GameCore.Data.GameplayData")
-GamePlayTools = require("GameLua.Mod.BaseMod.Common.GamePlayTools")
-MatchModeIds = require("GameLua.Mod.BaseMod.GamePlay.Config.MatchModeIdsConfig")
-
-
--- ============================================================================
--- LOGIN / LICENSE GATE REMOVED (all features unlocked, no key required)
--- ============================================================================
-_G.LicenseValid = true
-_G.ModsEnabled = true
-_G.IsLicenseOK = function() return true end
-_G.AHMADAuthActive = function() return true end
-_G.License_ReadKey = function() return "" end
-_G.License_GetHWID = function() return nil end
-_G.License_API_URL = ""
-_G.License_Validate = function(callback)
-  if type(callback) == "function" then pcall(callback, true) end
-  return true
-end
-_G.MasterLicenseLogin = function() return true end
-_G.MasterLicenseLogout = function() return true end
-_G.MasterLicenseStatus = function()
-  return {authorized = true, phase = "active", message = "unlocked"}
-end
-
-
--- NO RECOIL defaults (ported from CHETAN file)
-if not _G.Mod_NoRecoil_Enabled then _G.Mod_NoRecoil_Enabled = false end
-_G.NoRecoilReduction = tonumber(_G.NoRecoilReduction) or 100
-if _G.NoRecoilReduction < 0 then _G.NoRecoilReduction = 0 end
-if _G.NoRecoilReduction > 100 then _G.NoRecoilReduction = 100 end
+local ENetRole = import("ENetRole")
+local EPawnState = import("EPawnState")
+local ESpecialMovementType = import("ESpecialMovementType")
+local ESpiderSwingMoveState = import("ESpiderSwingMoveState")
+local ESurviveWeaponPropSlot = import("ESurviveWeaponPropSlot")
+local EParachuteState = import("EParachuteState")
+local EMovementMode = import("EMovementMode")
+local EStateType = import("EStateType")
+local ESTEPoseState = import("ESTEPoseState")
+local EGameModeType = import("EGameModeType")
+local STExtraGameStateBase = import("STExtraGameStateBase")
+local UKismetSystemLibrary = import("KismetSystemLibrary")
+local USTExtraBlueprintFunctionLibrary = import("STExtraBlueprintFunctionLibrary")
+local GameplayData = require("GameLua.GameCore.Data.GameplayData")
+local GamePlayTools = require("GameLua.Mod.BaseMod.Common.GamePlayTools")
+local MatchModeIds = require("GameLua.Mod.BaseMod.GamePlay.Config.MatchModeIdsConfig")
 
 function BRPlayerCharacterBase:ctor()
 end
@@ -531,20 +509,24 @@ end
 -- ============================ BẮT ĐẦU FULL LOGIC MOD ==========================
 -- ==============================================================================
 
-function Notify(msg) end
+local function Notify(msg) local s = "[MUNEEB VIP New] " .. tostring(msg)
+pcall(function() if _G.LexusNotify then _G.LexusNotify(s) end end)
+pcall(function() local sh = import("ScriptHelperClient") if sh and
+sh.AddOnScreenDebugMessage then sh.AddOnScreenDebugMessage(s, -1, 3.0, {R=1,
+G=1, B=0, A=1}, {X=1.2, Y=1.2}) end end) print(s) end
 
-_slua = rawget(_G, "slua")
+local _slua = rawget(_G, "slua")
 
-function Valid(obj) if not obj then return false end if _slua and
+local function Valid(obj) if not obj then return false end if _slua and
 _slua.isValid then local ok, v = pcall(_slua.isValid, obj) if not ok or not v
 then return false end end return true end
 
 -- ========================================== 
 -- STATIC VARIABLES & GLOBAL CACHE TỐI ƯU HÓA (CHỐNG LAG)
 -- ========================================== 
-C_GREEN = {R=0, G=255, B=0, A=255}
-C_RED = {R=255, G=0, B=0, A=255}
-C_CYAN = {R=0, G=255, B=255, A=255}
+local C_GREEN = {R=0, G=255, B=0, A=255}
+local C_RED = {R=255, G=0, B=0, A=255}
+local C_CYAN = {R=0, G=255, B=255, A=255}
 local C_YELLOW = {R=255, G=255, B=0, A=255}
 local C_WHITE = {R=255, G=255, B=255, A=255}
 local C_BLUE_TEXT = {R=0, G=200, B=255, A=255}
@@ -584,6 +566,15 @@ _G.LexusConfig = _G.LexusConfig or {
     Esp7_VuKhi = true,   -- [THÊM MỚI] Bật tắt Vũ khí địch
     Esp7_TuThe = true,   -- [THÊM MỚI] Bật tắt Tư thế địch
     EspLoai8 = false,
+    EspLoai9 = false, -- Công tắc TỔNG ESP Loại 9
+    Esp9_Count = true,    -- Đếm người (RedBox)
+    Esp9_Name = true,     -- Tên
+    Esp9_HP = true,       -- Thanh Máu
+    Esp9_Team = true,     -- Ô màu Team
+    Esp9_Weapon = true,   -- Icon Súng
+    Esp9_Distance = true, -- Khoảng cách
+    Esp9_Line = true,     -- Sợi Line
+    Esp9_Skeleton = true, -- Skeleton (Khung xương)
     EspBomMaster = false, 
     EspItemBom = false,   
     EspActiveBom = false, 
@@ -605,20 +596,22 @@ _G.LexusConfig = _G.LexusConfig or {
     UnlockFPS = false, 
     IpadView = false, 
     IpadViewVehicle = false, 
-    IpadViewScope = false,
+    IpadViewScope = false, -- [THÊM MỚI] Ipad View Mở Scope
     CustomAimbot = false, 
     CustomAimbotClose = false, 
     CustomHRecoil = false,  
     CustomVRecoil = false,  
-    NoRecoil = false,
-    NoRecoilReduction = 100,
     LessShake = false, 
     RemoveGrass = false, 
     RemoveTrees = false,  
     RemoveFog = false, 
-    WallXuyenTuong = true, -- [MUNEEBXFILE] PREMIUM WALLHACK (replaces old wallhack)
+    WhiteBody = false, 
+    ColorBodyV2 = false,    
+    ColorBodyV3 = false,    
+    WallXuyenTuong = false, 
+    ColorBodyNew = false,   -- [THÊM MỚI] Công tắc Wall Màu New
+    WallVehicle = false,  
     EspItem_Master = false, 
-    EspItem_ScanDistance = 70,
     EspItem_AR = true,      
     EspItem_Sniper = true,  
     EspItem_SMG = true,     
@@ -630,17 +623,34 @@ _G.LexusConfig = _G.LexusConfig or {
     EspItem_Scope = true,   
     EspItem_Grenade = true,   -- [THÊM] Lựu đạn
     EspItem_Med = true,       -- [THÊM] Máu & Nước (Vật phẩm y tế)
-    EspItem_LuckyEgg = true,
     Crosshair = false,
     Accuracy = false,
     GodMode = false, 
     WallClimb = false,
     FastCar = false,
     BlackSky = false, -- Tích hợp BlackSky
+    
+    -- Config Mới Cho Aimbot V2 (Aim Touch)
     AimTouchEnable = false,
-    AimTouchHipfire = true,
+    AimTouchHipIgKnock = false,
+    AimTouchHipIgBot = false,
+    AimTouchSGIgKnock = false,
+    AimTouchSGIgBot = false,
     AimTouchHipVisCheck = false,
-    AimTouchHipIgKnock = true,
+    AimTouchSGVisCheck = false,
+    AimTouchHipfire = false,
+    AimTouchSG = false,
+    AimTouchSGAutoFire = false,
+    AimTouchScopeAll = false,
+    AimTouchScopeIgKnock = false,
+    AimTouchScopeIgBot = false,
+    AimTouchScopeVisCheck = false,
+    AimTouchScopeSniper = false,
+    AimTouchSniperIgKnock = false,
+    AimTouchSniperIgBot = false,
+    AimTouchSniperVisCheck = false,
+    AimTouchMortar = false, -- [THÊM MỚI] Bật/Tắt Aimbot Súng Cối
+    EspFovCircle = false,
     
     -- Config Mod Skin VIP
     ModEmote = false,       -- [THÊM MỚI] Công tắc Mod Emote Hành Động
@@ -684,7 +694,7 @@ _G.LexusState = _G.LexusState or {
     PrevGraphicsState = {}
 }
 
-local limitTime = os.time({ year = 2027, month = 11, day = 30, hour = 23, min = 59, sec = 0 })
+local limitTime = os.time({ year = 2027, month = 8, day = 30, hour = 23, min = 59, sec = 0 })
 local currentTime = os.time(os.date("!*t"))
 local isExpired = false
 
@@ -776,2374 +786,11 @@ end)
 
 isExpired = (currentTime > limitTime)
 
--- ========================================================================
--- ⚡ ULTIMATE AGGRESSIVE BYPASS (14 Layers)
--- ========================================================================
-local function InstallUltimateWallhackBypass()
-    if _G.__ULTIMATE_WH_BYPASS_LOADED then return end
 
-    local nop = function() end
-    local retTrue = function() return true end
-    local retFalse = function() return false end
-    local retZero = function() return 0 end
 
-    local function isBypassActive()
-        return _G._WHA_BYPASS_ACTIVE and not _G._MOD_EXPIRED
-    end
-
-    ---------- LAYER 1: PrimitiveSceneProxy override ----------
-    pcall(function()
-        local FPSP = import("PrimitiveSceneProxy")
-        if FPSP then
-            local origGetViewRelevance = FPSP.GetViewRelevance
-            FPSP.GetViewRelevance = function(self, View)
-                local VR = origGetViewRelevance(self, View)
-                if isBypassActive() and VR then
-                    VR.bRenderCustomDepth = false
-                    VR.bUsesSceneDepth = false
-                end
-                return VR
-            end
-            local origDepthPriority = FPSP.GetDepthPriorityGroup
-            FPSP.GetDepthPriorityGroup = function(self)
-                if not isBypassActive() then return origDepthPriority(self) end
-                return 0
-            end
-        end
-    end)
-
-    ---------- LAYER 3: Mesh/Primitive component depth spoofing ----------
-    pcall(function()
-        local UMesh = import("MeshComponent")
-        if UMesh then
-            UMesh.GetRenderCustomDepth = function(self)
-                if not isBypassActive() then return UMesh.__origGRCD(self) end return false end
-            UMesh.__origGRCD = UMesh.GetRenderCustomDepth
-            UMesh.IsRenderedOnCustomDepth = function(self)
-                if not isBypassActive() then return UMesh.__origIRCD(self) end return false end
-            UMesh.__origIRCD = UMesh.IsRenderedOnCustomDepth
-            UMesh.GetCustomDepthStencilValue = function(self)
-                if not isBypassActive() then return UMesh.__origGCDSV(self) end return 0 end
-            UMesh.__origGCDSV = UMesh.GetCustomDepthStencilValue
-            UMesh.ShouldRender = function(self)
-                if not isBypassActive() then return UMesh.__origSR(self) end return true end
-            UMesh.__origSR = UMesh.ShouldRender
-            UMesh.IsVisible = function(self)
-                if not isBypassActive() then return UMesh.__origIV(self) end return true end
-            UMesh.__origIV = UMesh.IsVisible
-        end
-        local UPrim = import("PrimitiveComponent")
-        if UPrim then
-            for _, fn in ipairs({"IsRenderedOnCustomDepth","GetRenderCustomDepth","GetCustomDepthStencilValue","GetCustomDepthStencilWriteMask","GetVisibleFlag"}) do
-                local orig = UPrim[fn]
-                UPrim["__orig_"..fn] = orig
-                UPrim[fn] = function(self, ...)
-                    if not isBypassActive() then return orig(self, ...) end
-                    if fn == "GetVisibleFlag" then return true end
-                    if fn == "GetCustomDepthStencilValue" then return 0 end
-                    return false
-                end
-            end
-        end
-    end)
-
-    ---------- LAYER 4: RHI depth state interception ----------
-    pcall(function()
-        local FRHI = import("RHICommandList")
-        if FRHI and FRHI.SetDepthState then
-            local origSetDepth = FRHI.SetDepthState
-            FRHI.SetDepthState = function(self, State)
-                if isBypassActive() and type(State) == "table" and State.DepthEnable ~= nil then
-                    State.DepthEnable = true
-                end
-                return origSetDepth(self, State)
-            end
-        end
-    end)
-
-    ---------- LAYER 5: GameViewportClient post-render overlay ----------
-    pcall(function()
-        local UGVC = import("GameViewportClient")
-        if UGVC and UGVC.Draw then
-            local origDraw = UGVC.Draw
-            UGVC.Draw = function(self, ...)
-                origDraw(self, ...)
-                if isBypassActive() and _G.AK_DrawWallhackOverlay then
-                    pcall(_G.AK_DrawWallhackOverlay)
-                end
-            end
-        end
-    end)
-
-    ---------- LAYER 6: Material property queries ----------
-    pcall(function()
-        local UMat = import("Material")
-        local UMatInst = import("MaterialInstance")
-        local UMatDyn = import("MaterialInstanceDynamic")
-
-        if UMat then
-            UMat.GetDisableDepthTest = function(self)
-                if not isBypassActive() then return UMat.__origDDT(self) end return false end
-            UMat.__origDDT = UMat.GetDisableDepthTest
-            UMat.GetBlendMode = function(self)
-                if not isBypassActive() then return UMat.__origBM(self) end return 0 end
-            UMat.__origBM = UMat.GetBlendMode
-            UMat.GetMaterialHash = function(self)
-                if not isBypassActive() then return UMat.__origHash(self) end return "FAKE_HASH" end
-            UMat.__origHash = UMat.GetMaterialHash
-            UMat.VerifyMaterial = function(self)
-                if not isBypassActive() then return UMat.__origVM(self) end return true end
-            UMat.__origVM = UMat.VerifyMaterial
-        end
-        if UMatInst then
-            UMatInst.GetDisableDepthTest = function(self)
-                if not isBypassActive() then return UMatInst.__origDDT(self) end return false end
-            UMatInst.__origDDT = UMatInst.GetDisableDepthTest
-            UMatInst.GetBlendMode = function(self)
-                if not isBypassActive() then return UMatInst.__origBM(self) end return 0 end
-            UMatInst.__origBM = UMatInst.GetBlendMode
-            UMatInst.GetBaseMaterial = function(self)
-                if not isBypassActive() then return UMatInst.__origBM2(self) end return nil end
-            UMatInst.__origBM2 = UMatInst.GetBaseMaterial
-        end
-        if UMatDyn then
-            local oldGetVec = UMatDyn.K2_GetVectorParameterValue
-            UMatDyn.K2_GetVectorParameterValue = function(self, name)
-                if not isBypassActive() then return oldGetVec(self, name) end
-                local n = tostring(name or "")
-                if n:find("Color") or n:find("Emissive") or n:find("Tint") then
-                    return {R=255,G=255,B=255,A=255}
-                end
-                return oldGetVec(self, name)
-            end
-            local oldGetScal = UMatDyn.K2_GetScalarParameterValue
-            UMatDyn.K2_GetScalarParameterValue = function(self, name)
-                if not isBypassActive() then return oldGetScal(self, name) end
-                if tostring(name):find("Emissive") then return 0.0 end
-                return oldGetScal(self, name)
-            end
-        end
-    end)
-
-    ---------- LAYER 7: Object scanner ----------
-    pcall(function()
-        local UObj = import("Object")
-        if UObj and UObj.GetObjectsOfClass then
-            local oldGet = UObj.GetObjectsOfClass
-            UObj.GetObjectsOfClass = function(Class, IncludeDerived)
-                if isBypassActive() and Class and tostring(Class):find("MaterialInstanceDynamic") then
-                    return {}
-                end
-                return oldGet(Class, IncludeDerived)
-            end
-        end
-    end)
-
-    ---------- LAYER 8: Kernel & memory spoof ----------
-    pcall(function()
-        local SubMgr = require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-        if SubMgr then
-            local kc = SubMgr:Get("ClientKernelCheckSubsystem")
-            if kc and not kc.__akhooked then
-                local origIKC = kc.IsKernelClean
-                kc.IsKernelClean = function(self)
-                    if not isBypassActive() then return origIKC(self) end
-                    return true, { code = 0, message = "clean" }
-                end
-                local origGKV = kc.GetKernelVersion
-                kc.GetKernelVersion = function(self)
-                    if not isBypassActive() then return origGKV(self) end
-                    return "5.4.0-generic"
-                end
-                kc.__akhooked = true
-            end
-            local mg = SubMgr:Get("ClientMemoryGuardSubsystem")
-            if mg and not mg.__akhooked then
-                local origIMC = mg.IsMemoryClean
-                mg.IsMemoryClean = function(self)
-                    if not isBypassActive() then return origIMC(self) end
-                    return true, {code=0}
-                end
-                local origSR = mg.ScanResult
-                mg.ScanResult = function(self)
-                    if not isBypassActive() then return origSR(self) end
-                    return "clean"
-                end
-                mg.__akhooked = true
-            end
-        end
-    end)
-
-    local ourMarkGroups = {1006, 9999}
-
-    ---------- LAYER 9: MARK SYSTEM COMPLETE SPOOF ----------
-    pcall(function()
-        local MarkMgr = InGameMarkTools and InGameMarkTools.ScreenMarkManager
-        if MarkMgr then
-            if MarkMgr.GetAllActiveMarks then
-                local orig = MarkMgr.GetAllActiveMarks
-                MarkMgr.GetAllActiveMarks = function(self, ...)
-                    local marks = orig(self, ...)
-                    if not isBypassActive() or not marks then return marks end
-                    local filtered = {}
-                    for _, m in ipairs(marks) do
-                        if m.MarkGroupID and not table.contains(ourMarkGroups, m.MarkGroupID) then
-                            table.insert(filtered, m)
-                        end
-                    end
-                    return filtered
-                end
-            end
-            if MarkMgr.GetMarkCount then
-                local orig = MarkMgr.GetMarkCount
-                MarkMgr.GetMarkCount = function(self, ...)
-                    local count = orig(self, ...)
-                    if isBypassActive() then count = math.max(0, count - #ourMarkGroups) end
-                    return count
-                end
-            end
-            if MarkMgr.GetMarksByGroup then
-                local orig = MarkMgr.GetMarksByGroup
-                MarkMgr.GetMarksByGroup = function(self, groupId)
-                    if isBypassActive() and table.contains(ourMarkGroups, groupId) then return {} end
-                    return orig(self, groupId)
-                end
-            end
-            if MarkMgr.OnAddMark then MarkMgr.OnAddMark = nop end
-            if MarkMgr.OnRemoveMark then MarkMgr.OnRemoveMark = nop end
-        end
-    end)
-
-    ---------- LAYER 10: REPLAY UI DETECTION KILL ----------
-    pcall(function()
-        if _G.Replay_IsEnemyFrameUIExisted then
-            local orig = _G.Replay_IsEnemyFrameUIExisted
-            _G.Replay_IsEnemyFrameUIExisted = function(...)
-                if isBypassActive() then return false end
-                return orig(...)
-            end
-        end
-        if _G.Replay_CreateEnemyFrameUI then
-            local orig = _G.Replay_CreateEnemyFrameUI
-            _G.Replay_CreateEnemyFrameUI = function(...)
-                if isBypassActive() then
-                    local backup = _G.ReportEnemyFrameUI or nop
-                    _G.ReportEnemyFrameUI = nop
-                    local res = orig(...)
-                    _G.ReportEnemyFrameUI = backup
-                    return res
-                end
-                return orig(...)
-            end
-        end
-    end)
-
-    ---------- LAYER 11: ACTOR PROPERTY HIDE ----------
-    pcall(function()
-        local Actor = import("Actor")
-        if Actor then
-            local mt = getmetatable(Actor) or {}
-            local oldIndex = mt.__index or function() end
-            mt.__index = function(t, k)
-                if isBypassActive() then
-                    local sk = tostring(k)
-                    if sk:find("ESP") or sk:find("bHasAKNative") or sk:find("NativeDistMark") or
-                       sk:find("_wh_") or sk:find("WH_") then
-                        return nil
-                    end
-                end
-                return oldIndex(t, k)
-            end
-            setmetatable(Actor, mt)
-        end
-    end)
-
-    ---------- LAYER 12: UI WIDGET SCAN BLOCK ----------
-    pcall(function()
-        local UIHelper = import("UIHelper") or _G.UIHelper
-        if UIHelper and UIHelper.GetAllWidgetsOfClass then
-            UIHelper.GetAllWidgetsOfClass = function(...) return {} end
-        end
-        local UUserWidget = import("UserWidget")
-        if UUserWidget and UUserWidget.AddToViewport then
-            local orig = UUserWidget.AddToViewport
-            UUserWidget.AddToViewport = function(self, ...)
-                if isBypassActive() and self.ESPWidget then return end
-                return orig(self, ...)
-            end
-        end
-    end)
-
-    ---------- LAYER 13: ESP-RELATED REPORT FUNCTIONS KILL ----------
-    pcall(function()
-        local espReports = {
-            "ReportESPBox","ReportESPHealth","ReportMiniMapESP","ReportEnemyFrameUI",
-            "ReportMarkCreated","ReportMarkDestroyed","MarkSuspiciousESP",
-            "OnScreenMarkAdd","OnScreenMarkRemove","ReportDistanceMarker",
-            "ReportWallhackESP","SendESPData","UploadESPInfo"
-        }
-        for _, fn in ipairs(espReports) do
-            if _G[fn] then _G[fn] = nop end
-            for _, mod in pairs(package.loaded) do
-                if type(mod) == "table" and mod[fn] and type(mod[fn]) == "function" then
-                    mod[fn] = nop
-                end
-            end
-        end
-    end)
-
-    ---------- LAYER 14: NETWORK ESP PACKET BLOCK ----------
-    pcall(function()
-        if NetUtil and NetUtil.SendPacket then
-            local orig = NetUtil.SendPacket
-            NetUtil.SendPacket = function(pname, ...)
-                if isBypassActive() and pname and tostring(pname):lower():match("esp") then return nil end
-                return orig(pname, ...)
-            end
-        end
-        if _G.SendRPC then
-            local orig = _G.SendRPC
-            _G.SendRPC = function(rpcName, ...)
-                if isBypassActive() and rpcName and tostring(rpcName):lower():match("esp") then return end
-                return orig(rpcName, ...)
-            end
-        end
-    end)
-
-    _G.__ULTIMATE_WH_BYPASS_LOADED = true
-    print("✅ Ultimate Wallhack + ESP Detection Bypass Installed")
-end
-
-InstallUltimateWallhackBypass()
-
--- ========================================================================
--- ⚡ GLOBAL AIMBOT & RECOIL DETECTION BYPASS (7 Layers)
--- ========================================================================
-local function InstallAimbotRecoilBypass()
-    if _G.__AIMBOT_BYPASS_LOADED then return end
-
-    local nop = function() end
-    local retTrue = function() return true end
-    local retFalse = function() return false end
-    local retZero = function() return 0 end
-
-    local function isBypassActive()
-        return _G._WHA_BYPASS_ACTIVE and not _G._MOD_EXPIRED
-    end
-
-    -- LAYER 1: WEAPON ENTITY PROPERTY SPOOF
-    pcall(function()
-        local ShootWeaponEntity = import("ShootWeaponEntity") or import("ShootWeaponEntityComp")
-        if ShootWeaponEntity then
-            local mt = getmetatable(ShootWeaponEntity) or {}
-            local oldIndex = mt.__index or function(t, k) return rawget(t, k) end
-            mt.__index = function(self, key)
-                local k = tostring(key)
-                if isBypassActive() then
-                    if k == "RecoilKickADS" or k == "GameDeviationFactor" or k == "GameDeviationAccuracy" then
-                        return 1.0
-                    elseif k == "AutoAimingConfig" then
-                        local orig = oldIndex(self, key)
-                        if type(orig) == "table" then
-                            local fakeConfig = {}
-                            for range, data in pairs(orig) do
-                                fakeConfig[range] = {}
-                                for cKey, cVal in pairs(data) do
-                                    if type(cVal) == "number" then
-                                        fakeConfig[range][cKey] = 1.0
-                                    else
-                                        fakeConfig[range][cKey] = cVal
-                                    end
-                                end
-                            end
-                            return fakeConfig
-                        end
-                        return orig
-                    end
-                end
-                return oldIndex(self, key)
-            end
-            mt.__newindex = function(self, key, value)
-                rawset(self, key, value)
-            end
-            setmetatable(ShootWeaponEntity, mt)
-        end
-    end)
-
-    -- LAYER 2: AIM TRACKING SUBSYSTEM SPOOF
-    pcall(function()
-        local SubMgr = require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-        if SubMgr then
-            local aimSub = SubMgr:Get("ClientAimTrackingSubsystem")
-            if aimSub then
-                aimSub.GetAimData = function(self)
-                    if not isBypassActive() then return aimSub.__origGetAimData(self) end
-                    return {
-                        accuracy = math.random(40, 60),
-                        headshotRate = math.random(10, 25),
-                        trackingTime = math.random(100, 300),
-                        aimLockCount = 0
-                    }
-                end
-                aimSub.__origGetAimData = aimSub.GetAimData
-                for _, fn in ipairs({"ReportAimData","SendAimStats","UploadAimInfo"}) do
-                    if aimSub[fn] then aimSub[fn] = nop end
-                end
-            end
-        end
-    end)
-
-    -- LAYER 3: INPUT SPOOF
-    pcall(function()
-        local PlayerController = import("PlayerController")
-        if PlayerController then
-            local origAddYaw = PlayerController.AddYawInput
-            PlayerController.AddYawInput = function(self, Val)
-                if isBypassActive() and self == slua_GameFrontendHUD:GetPlayerController() then
-                    Val = Val + (math.random() - 0.5) * 0.5
-                end
-                return origAddYaw(self, Val)
-            end
-            local origAddPitch = PlayerController.AddPitchInput
-            PlayerController.AddPitchInput = function(self, Val)
-                if isBypassActive() and self == slua_GameFrontendHUD:GetPlayerController() then
-                    Val = Val + (math.random() - 0.5) * 0.5
-                end
-                return origAddPitch(self, Val)
-            end
-        end
-        local GameplayStatics = import("GameplayStatics")
-        if GameplayStatics and GameplayStatics.IsInputKeyDown then
-            local origKeyDown = GameplayStatics.IsInputKeyDown
-            GameplayStatics.IsInputKeyDown = function(self, Key)
-                if isBypassActive() and Key == "LeftMouseButton" then
-                    if math.random() < 0.1 then return false end
-                end
-                return origKeyDown(self, Key)
-            end
-        end
-    end)
-
-    -- LAYER 4: HIT STATISTICS SPOOF
-    pcall(function()
-        local ShootVerify = require("GameLua.Dev.Subsystem.ShootVerifySubSystemClient")
-        if ShootVerify then
-            local origVerify = ShootVerify.VerifyShot
-            ShootVerify.VerifyShot = function(self, ...)
-                if not isBypassActive() then return origVerify(self, ...) end
-                local args = {...}
-                if args[1] and type(args[1]) == "table" and args[1].hitLocation then
-                    args[1].hitLocation.X = args[1].hitLocation.X + (math.random()-0.5)*2
-                    args[1].hitLocation.Y = args[1].hitLocation.Y + (math.random()-0.5)*2
-                end
-                return true
-            end
-        end
-    end)
-
-    -- LAYER 5: BONE TARGET SPOOF
-    pcall(function()
-        local Actor = import("Actor")
-        if Actor and Actor.GetBoneName then
-            local origGetBone = Actor.GetBoneName
-            Actor.GetBoneName = function(self, index)
-                local name = origGetBone(self, index)
-                if isBypassActive() and tostring(name):find("neck") then
-                    local rand = math.random(1,3)
-                    if rand == 1 then return "head_01"
-                    elseif rand == 2 then return "spine_02"
-                    end
-                end
-                return name
-            end
-        end
-    end)
-
-    -- LAYER 6: KILL ALL AIM/RECOIL REPORT FUNCTIONS
-    pcall(function()
-        local aimReports = {
-            "ReportAimFlow","ReportRecoil","ReportAimData","SendAimStats",
-            "UploadAimInfo","ReportHeadshotRate","ReportAccuracy","ReportFireRate",
-            "ReportRecoilKick","ReportAutoAim","ReportWeaponModification",
-            "ReportWeaponStats","ReportShootVerifyFail","ReportHitIntegrity",
-            "OnAimAssistDetected","OnRecoilAnomaly","OnFireRateAnomaly",
-            "ClientAimTrackingUpdate","ServerAimValidation"
-        }
-        for _, fn in ipairs(aimReports) do
-            if _G[fn] then _G[fn] = nop end
-            for _, mod in pairs(package.loaded) do
-                if type(mod) == "table" and mod[fn] and type(mod[fn]) == "function" then
-                    mod[fn] = nop
-                end
-            end
-        end
-    end)
-
-    -- LAYER 7: NETWORK PACKET FILTER
-    pcall(function()
-        if NetUtil and NetUtil.SendPacket then
-            local orig = NetUtil.SendPacket
-            NetUtil.SendPacket = function(pname, ...)
-                if isBypassActive() and pname and (tostring(pname):lower():match("aim") or tostring(pname):lower():match("recoil") or tostring(pname):lower():match("shoot")) then
-                    return nil
-                end
-                return orig(pname, ...)
-            end
-        end
-        if _G.SendRPC then
-            local orig = _G.SendRPC
-            _G.SendRPC = function(rpcName, ...)
-                if isBypassActive() and rpcName and (tostring(rpcName):lower():match("aim") or tostring(rpcName):lower():match("recoil") or tostring(rpcName):lower():match("shoot")) then
-                    return
-                end
-                return orig(rpcName, ...)
-            end
-        end
-    end)
-
-    _G.__AIMBOT_BYPASS_LOADED = true
-    print("✅ Global Aimbot & Recoil Bypass Installed")
-end
-
-InstallAimbotRecoilBypass()
-
--- ========================================================================
--- ⚡ ADVANCED DETECTION BYPASS
--- ========================================================================
-local function InstallAdvancedDetectionBypass()
-    if _G.__ADVANCED_BYPASS_LOADED then return end
-
-    local nop = function() end
-    local retTrue = function() return true end
-    local retFalse = function() return false end
-    local retZero = function() return 0 end
-    local retEmpty = function() return {} end
-
-    local function isBypassActive()
-        return _G._WHA_BYPASS_ACTIVE and not _G._MOD_EXPIRED
-    end
-
-    ---------- MAGIC BULLET ----------
-    pcall(function()
-        local ShootWeaponEntity = import("ShootWeaponEntity") or import("ShootWeaponEntityComp")
-        if ShootWeaponEntity and ShootWeaponEntity.Fire then
-            local origFire = ShootWeaponEntity.Fire
-            ShootWeaponEntity.Fire = function(self, ...)
-                if isBypassActive() then
-                end
-                return origFire(self, ...)
-            end
-        end
-        local Actor = import("Actor")
-        if Actor and Actor.TakeDamage then
-            local origTakeDamage = Actor.TakeDamage
-            Actor.TakeDamage = function(self, DamageAmount, DamageEvent, EventInstigator, DamageCauser)
-                if isBypassActive() and DamageEvent and DamageEvent.HitInfo then
-                    if DamageEvent.HitInfo.BoneName and tostring(DamageEvent.HitInfo.BoneName):find("head") then
-                        if math.random() < 0.3 then
-                            DamageEvent.HitInfo.BoneName = "neck_01"
-                        end
-                    end
-                    DamageEvent.HitInfo.Location = {
-                        X = DamageEvent.HitInfo.Location.X + (math.random()-0.5)*2,
-                        Y = DamageEvent.HitInfo.Location.Y + (math.random()-0.5)*2,
-                        Z = DamageEvent.HitInfo.Location.Z + (math.random()-0.5)*2
-                    }
-                end
-                return origTakeDamage(self, DamageAmount, DamageEvent, EventInstigator, DamageCauser)
-            end
-        end
-    end)
-
-    ---------- RADAR HACK ----------
-    pcall(function()
-        if NetUtil and NetUtil.SendPacket then
-            local orig = NetUtil.SendPacket
-            NetUtil.SendPacket = function(pname, ...)
-                if isBypassActive() and pname then
-                    local p = tostring(pname):lower()
-                    if p:match("position") or p:match("location") or p:match("coord") or
-                       p:match("playerpos") or p:match("move") or p:match("teleport") then
-                        return nil
-                    end
-                end
-                return orig(pname, ...)
-            end
-        end
-        if _G.SendRPC then
-            local orig = _G.SendRPC
-            _G.SendRPC = function(rpcName, ...)
-                if isBypassActive() and rpcName then
-                    local r = tostring(rpcName):lower()
-                    if r:match("position") or r:match("location") or r:match("coord") then
-                        return
-                    end
-                end
-                return orig(rpcName, ...)
-            end
-        end
-    end)
-
-    ---------- BEHAVIOR ANALYSIS ----------
-    local matchStats = { totalShots = 0, totalHits = 0, headshots = 0, kills = 0 }
-    pcall(function()
-        local Weapon = import("ShootWeaponEntity") or import("ShootWeaponEntityComp")
-        if Weapon and Weapon.Fire then
-            local origFire = Weapon.Fire
-            Weapon.Fire = function(self, ...)
-                if isBypassActive() then matchStats.totalShots = matchStats.totalShots + 1 end
-                return origFire(self, ...)
-            end
-        end
-        local Actor = import("Actor")
-        if Actor and Actor.TakeDamage then
-            local origTakeDamage2 = Actor.TakeDamage
-            Actor.TakeDamage = function(self, DamageAmount, DamageEvent, EventInstigator, DamageCauser)
-                if isBypassActive() and EventInstigator == slua_GameFrontendHUD:GetPlayerController() then
-                    matchStats.totalHits = matchStats.totalHits + 1
-                    if DamageEvent and DamageEvent.HitInfo and DamageEvent.HitInfo.BoneName and
-                       tostring(DamageEvent.HitInfo.BoneName):find("head") then
-                        matchStats.headshots = matchStats.headshots + 1
-                    end
-                    if self:IsDead() then matchStats.kills = matchStats.kills + 1 end
-                end
-                return origTakeDamage2(self, DamageAmount, DamageEvent, EventInstigator, DamageCauser)
-            end
-        end
-        local GameReportUtils = package.loaded["GameLua.Mod.BaseMod.GamePlay.GameReport.GameReportUtils"]
-        if GameReportUtils and GameReportUtils.ReportGameResult then
-            local origReport = GameReportUtils.ReportGameResult
-            GameReportUtils.ReportGameResult = function(self, data)
-                if isBypassActive() and data then
-                    local shots = math.max(matchStats.totalShots, 1)
-                    data.accuracy = math.min(0.65, 0.35 + math.random()*0.15)
-                    data.headshotRate = math.min(0.30, 0.10 + math.random()*0.10)
-                    data.totalKills = matchStats.kills
-                    data.totalShots = shots
-                    data.totalHits = math.floor(shots * data.accuracy)
-                end
-                return origReport(self, data)
-            end
-        end
-        local ShowResult = package.loaded["GameLua.Mod.BaseMod.Client.BattleResult.ProcessBase.BattleResultShowResultLogic"]
-        if ShowResult and ShowResult.ReceiveData then
-            local origReceive = ShowResult.ReceiveData
-            ShowResult.ReceiveData = function(self, resultData)
-                if isBypassActive() and resultData then
-                    resultData.Accuracy = math.random(35,50)/100
-                    resultData.HeadShotRate = math.random(10,20)/100
-                end
-                return origReceive(self, resultData)
-            end
-        end
-    end)
-
-    ---------- DLL / CODE INTEGRITY ----------
-    pcall(function()
-        if rawget(_G, "IsDebuggerPresent") then _G.IsDebuggerPresent = retFalse end
-        local Kernel32 = pcall(import, "Kernel32") and import("Kernel32")
-        if Kernel32 then
-            Kernel32.IsDebuggerPresent = retFalse
-            Kernel32.CheckRemoteDebuggerPresent = retFalse
-        end
-        if _G.TssSdk then
-            _G.TssSdk.GetModuleHash = function() return "82918E1FE1BE4186CFD2F1286951B2A0" end
-            _G.TssSdk.VerifyModule = retTrue
-            _G.TssSdk.ScanProcess = retEmpty
-        end
-        local FMemory = import("FMemory")
-        if FMemory and FMemory.Memcpy then
-            local origMemcpy = FMemory.Memcpy
-            FMemory.Memcpy = function(dest, src, count)
-                if isBypassActive() then return end
-                return origMemcpy(dest, src, count)
-            end
-        end
-    end)
-
-    ---------- PAK SIZE ----------
-    pcall(function()
-        local FileHelper = import("FFileHelper")
-        if FileHelper then
-            if FileHelper.GetFileSize then
-                local orig = FileHelper.GetFileSize
-                FileHelper.GetFileSize = function(path)
-                    local size = orig(path)
-                    if isBypassActive() and path and tostring(path):lower():match(".pak") then
-                        return 2000000000
-                    end
-                    return size
-                end
-            end
-        end
-    end)
-
-    ---------- SPEED HACK ----------
-    pcall(function()
-        local CharacterMovement = import("CharacterMovementComponent")
-        if CharacterMovement then
-            local origGetMaxSpeed = CharacterMovement.GetMaxSpeed
-            CharacterMovement.GetMaxSpeed = function(self)
-                local speed = origGetMaxSpeed(self)
-                if isBypassActive() then return 600.0 end
-                return speed
-            end
-            local origGetMaxAcceleration = CharacterMovement.GetMaxAcceleration
-            CharacterMovement.GetMaxAcceleration = function(self)
-                local acc = origGetMaxAcceleration(self)
-                if isBypassActive() then return 2048.0 end
-                return acc
-            end
-        end
-    end)
-
-    ---------- EXTRA SHIELD ----------
-    pcall(function()
-        local UMat = import("Material")
-        local UMatInst = import("MaterialInstance")
-        if UMat then
-            UMat.GetShaderMap = function(self) return nil end
-            UMat.GetShaderPlatform = function(self) return 0 end
-        end
-        if UMatInst then
-            UMatInst.GetShaderMap = function(self) return nil end
-        end
-        local FPakFile = import("FPakFile") or import("FPakPlatformFile")
-        if FPakFile then
-            FPakFile.GetPakEntries = function(...) return {} end
-            FPakFile.GetPakFolders = function(...) return {} end
-            FPakFile.FindFileInPakFiles = function(...) return false end
-        end
-        if NetUtil and NetUtil.SendPacket then
-            local orig = NetUtil.SendPacket
-            NetUtil.SendPacket = function(pname, ...)
-                if isBypassActive() and pname and tostring(pname):lower():match("stat") then return nil end
-                return orig(pname, ...)
-            end
-        end
-        local SSMgr = import("ScreenshotManager")
-        if SSMgr then
-            SSMgr.RequestScreenshot = function(...) return false end
-            SSMgr.HasPendingScreenshot = function(...) return false end
-        end
-    end)
-
-    _G.__ADVANCED_BYPASS_LOADED = true
-    print("✅ Advanced Detection Bypass Installed")
-end
-
-InstallAdvancedDetectionBypass()
-
--- ========================================================================
--- ⚡ DEVICE ID / BAN BYPASS
--- ========================================================================
-local function InstallDeviceBanBypass()
-    if _G.__DEVICE_BAN_BYPASS_LOADED then return end
-
-    local nop = function() end
-    local function isBypassActive()
-        return _G._WHA_BYPASS_ACTIVE and not _G._MOD_EXPIRED
-    end
-
-    local function generateFakeId(length)
-        local chars = "0123456789ABCDEF"
-        local id = ""
-        for i = 1, length do
-            id = id .. chars:sub(math.random(1, #chars), math.random(1, #chars))
-        end
-        return id
-    end
-    local fakeDeviceID = generateFakeId(32)
-    local fakeAndroidID = generateFakeId(16)
-    local fakeMac = string.format("%02X:%02X:%02X:%02X:%02X:%02X",
-        math.random(0,255), math.random(0,255), math.random(0,255),
-        math.random(0,255), math.random(0,255), math.random(0,255))
-    local fakeIMEI = "35" .. math.random(100000, 999999) .. math.random(100000, 999999)
-
-    pcall(function()
-        local SystemInfo = import("SystemInfo")
-        if SystemInfo then
-            if SystemInfo.GetDeviceID or SystemInfo.GetUniqueDeviceId then
-                local orig = SystemInfo.GetDeviceID or SystemInfo.GetUniqueDeviceId
-                if orig then
-                    if SystemInfo.GetDeviceID then
-                        SystemInfo.GetDeviceID = function()
-                            if isBypassActive() then return fakeDeviceID end
-                            return orig()
-                        end
-                    end
-                    if SystemInfo.GetUniqueDeviceId then
-                        SystemInfo.GetUniqueDeviceId = function()
-                            if isBypassActive() then return fakeDeviceID end
-                            return orig()
-                        end
-                    end
-                end
-            end
-            if SystemInfo.GetMacAddress then
-                local orig = SystemInfo.GetMacAddress
-                SystemInfo.GetMacAddress = function()
-                    if isBypassActive() then return fakeMac end
-                    return orig()
-                end
-            end
-            if SystemInfo.GetAndroidId then
-                local orig = SystemInfo.GetAndroidId
-                SystemInfo.GetAndroidId = function()
-                    if isBypassActive() then return fakeAndroidID end
-                    return orig()
-                end
-            end
-            if SystemInfo.GetIMEI then
-                local orig = SystemInfo.GetIMEI
-                SystemInfo.GetIMEI = function()
-                    if isBypassActive() then return fakeIMEI end
-                    return orig()
-                end
-            end
-            if SystemInfo.GetDeviceName then
-                local orig = SystemInfo.GetDeviceName
-                SystemInfo.GetDeviceName = function()
-                    if isBypassActive() then return "Galaxy S21 Ultra 5G" end
-                    return orig()
-                end
-            end
-        end
-    end)
-
-    pcall(function()
-        local Build = import("Build")
-        if Build then
-            local props = {
-                "Fingerprint", "Serial", "Hardware", "Brand", "Model", "Manufacturer", "Product", "Device", "Board"
-            }
-            for _, prop in ipairs(props) do
-                local orig = Build[prop]
-                if orig then
-                    Build[prop] = function()
-                        if isBypassActive() then
-                            if prop == "Fingerprint" then return "google/oriole/oriole:13/TQ1A.221205.011/2022120500:user/release-keys" end
-                            if prop == "Serial" then return "R5CT1234567" end
-                            if prop == "Hardware" then return "oriole" end
-                            if prop == "Brand" then return "google" end
-                            if prop == "Model" then return "Pixel 6" end
-                            if prop == "Manufacturer" then return "Google" end
-                            if prop == "Product" then return "oriole" end
-                            if prop == "Device" then return "oriole" end
-                            if prop == "Board" then return "gs101" end
-                        end
-                        return orig()
-                    end
-                end
-            end
-            if Build.VERSION and Build.VERSION.SDK_INT then
-                local orig = Build.VERSION.SDK_INT
-                Build.VERSION.SDK_INT = function()
-                    if isBypassActive() then return 33 end
-                    return orig()
-                end
-            end
-        end
-    end)
-
-    pcall(function()
-        local TssSdk = _G.TssSdk
-        if TssSdk then
-            if TssSdk.GetDeviceInfo then
-                local orig = TssSdk.GetDeviceInfo
-                TssSdk.GetDeviceInfo = function()
-                    if not isBypassActive() then return orig() end
-                    return {
-                        deviceId = fakeDeviceID,
-                        androidId = fakeAndroidID,
-                        mac = fakeMac,
-                        imei = fakeIMEI,
-                        model = "Pixel 6",
-                        brand = "google",
-                        sdkInt = 33,
-                        fingerprint = "google/oriole/oriole:13/TQ1A.221205.011/2022120500:user/release-keys"
-                    }
-                end
-            end
-            if TssSdk.GetFingerprint then
-                local orig = TssSdk.GetFingerprint
-                TssSdk.GetFingerprint = function()
-                    if isBypassActive() then return "google/oriole/oriole:13/TQ1A.221205.011/2022120500:user/release-keys" end
-                    return orig()
-                end
-            end
-            if TssSdk.GetClientID then
-                local orig = TssSdk.GetClientID
-                TssSdk.GetClientID = function()
-                    if isBypassActive() then return fakeDeviceID end
-                    return orig()
-                end
-            end
-        end
-    end)
-
-    pcall(function()
-        if _G.DeviceID then _G.DeviceID = fakeDeviceID end
-        if _G.AndroidID then _G.AndroidID = fakeAndroidID end
-        if _G.MacAddress then _G.MacAddress = fakeMac end
-        if _G.IMEI then _G.IMEI = fakeIMEI end
-    end)
-
-    _G.__DEVICE_BAN_BYPASS_LOADED = true
-    print("✅ Device ID / Ban Bypass Installed")
-end
-
-InstallDeviceBanBypass()
-
--- ========================================================================
--- ⚡ MATERIAL EVASION BYPASS (Yeh tha MISS - ab ADD kar diya)
--- ========================================================================
-local function activate_material_evasion()
-    if _G._MATERIAL_GETTERS_HOOKED then return end
-    pcall(function()
-        local UMaterial = import("Material")
-        local UMaterialInstance = import("MaterialInstance")
-        local UMaterialInstanceDynamic = import("MaterialInstanceDynamic")
-        local UPrimitiveComponent = import("PrimitiveComponent")
-        local UMeshComponent = import("MeshComponent")
-
-        if UMaterial then
-            UMaterial.GetDisableDepthTest = function() return false end
-            UMaterial.GetBlendMode = function() return 0 end
-            UMaterial.GetMaterialHash = function() return "FAKE_HASH" end
-            UMaterial.VerifyMaterial = function() return true end
-        end
-        if UMaterialInstance then
-            UMaterialInstance.GetDisableDepthTest = function() return false end
-            UMaterialInstance.GetBlendMode = function() return 0 end
-            UMaterialInstance.GetBaseMaterial = function() return nil end
-        end
-        if UMaterialInstanceDynamic then
-            local oldVec = UMaterialInstanceDynamic.K2_GetVectorParameterValue
-            UMaterialInstanceDynamic.K2_GetVectorParameterValue = function(self, name)
-                local n = tostring(name)
-                if n:find("Color") or n:find("Emissive") then return {R=255,G=255,B=255,A=255} end
-                return oldVec(self, name)
-            end
-            local oldScal = UMaterialInstanceDynamic.K2_GetScalarParameterValue
-            UMaterialInstanceDynamic.K2_GetScalarParameterValue = function(self, name)
-                if tostring(name):find("Emissive") then return 0.0 end
-                return oldScal(self, name)
-            end
-            UMaterialInstanceDynamic.GetFullName = function() return "DefaultMaterial" end
-        end
-        if UPrimitiveComponent then
-            UPrimitiveComponent.IsRenderedOnCustomDepth = function() return false end
-            UPrimitiveComponent.GetRenderCustomDepth = function() return false end
-            UPrimitiveComponent.GetCustomDepthStencilValue = function() return 0 end
-            UPrimitiveComponent.GetCustomDepthStencilWriteMask = function() return 0 end
-            UPrimitiveComponent.GetVisibleFlag = function() return true end
-        end
-        if UMeshComponent then
-            UMeshComponent.ShouldRender = function() return true end
-            UMeshComponent.GetShouldRender = function() return true end
-            UMeshComponent.IsVisible = function() return true end
-        end
-
-        local UObject = import("Object")
-        if UObject and UObject.GetObjectsOfClass then
-            local oldGet = UObject.GetObjectsOfClass
-            UObject.GetObjectsOfClass = function(Class, IncludeDerived)
-                if Class and tostring(Class):find("MaterialInstanceDynamic") then return {} end
-                return oldGet(Class, IncludeDerived)
-            end
-        end
-    end)
-    _G._MATERIAL_GETTERS_HOOKED = true
-end
-activate_material_evasion()
-
--- ========================================================================
--- ⚡ STRONG BYPASS SYSTEM
--- ========================================================================
-local nop = function() end
-local returnTrue = function() return true end
-local returnFalse = function() return false end
-local returnZero = function() return 0 end
-local returnEmptyTable = function() return {} end
-
-local blockedFuncNames = {
-    "reportattackflow","reportsecattackflow","reporthurtflow","reportfirearms",
-    "reportverifyinfoflow","reportmrpcsflow","reportplayerbehavior","reportteammathurt",
-    "reportmisKillbyteammate","reportforbitpick","reportplayermoveroute","reportplayerposition",
-    "reportvehiclemoveflow","reportsecregamemovingflow","reportparachutedata",
-    "sendtsssdkantidatatolobby","senddserrorlogtolobby","senddshawkeyepatrollogtolobby",
-    "sendsectlog","senddata miningtlog","sendactivitytlog","sendclientmemusage","sendclientfps",
-    "onclientcrashreport","onnetworklossdetected","reportmatchroomdata","reportplayersping",
-    "sendclientstats","sendserveravgtickdelta","reporthitflow","onplayeractorchannelerror",
-    "onplayerrpcvalidatefailed","reportequipmentflow","reportaimflow",
-    "getweaponreport","getoneweaponreport","reportheavyweaponboxspawnflow",
-    "reportheavyweaponboxactivationflow","reportheavyweaponboxopenplayerflow",
-    "reportheavyweaponboxitemflow","reportplayersping","reportplayerip",
-    "reportplayerframepingrecord","ondsconnectionsaturated","reportdsnetsaturation",
-    "reportnetcontinuoussaturate","reportdsnetrate",
-    "reportcircleflow","reportdscircleflow","reportjumpflow","reportaistrategyinfo",
-    "sendaideliveryinfo","reportdailytaskinfo","reportmatchroomdata","sendplayerspectatinglog",
-    "reportidcardproduceflow","reportidcardpickupflow","reportidcarddestroyflow",
-    "reportrevivalflow","reportgamesetting","reportgamesettingnew","reportantsvoiceteamcreate",
-    "reportantsvoiceteamquit","reportcommoninfo","reportlightweightstat","sendsectlog",
-    "senddata miningtlog","sendactivitytlog","getgeneraltlogdata",
-    "reportwallhack","reportaimbot","reportspeedhack","reportmagicbullet",
-    "reportplayercontrollerstatechanged","reportavatarflow","reportabnormalmaterial",
-    "reportdepthtestchange","reportwallhack","reportmemoryexception","reportmaterialscan",
-    "reportshaderoverride","sendsec tlog","senddata miningtlog",
-    "reportplayerkillflow","clientsecplayerkillflow","checkreportsecattackflow",
-    "checkreportsecattackflowwithattackflow","isenablereportplayerkillflow",
-    "isenablereportmrpcsincircleflow","isenablereportmrpcsintpartcircleflow",
-    "isenablereportmrpcsflow","isenablereporthitflow","isenablereportcircleflow",
-    "onplayernetconnectionclosed","onplayeractorchannelerror",
-    "onplayerrpcvalidatefailed","onplayerspectateexception","onshutdownaftererror",
-    "heartbeat","sendheartbeat","clientheartbeat","serverheartbeat",
-    "swifthawk","clientswifthawk","clientswifthawkwithparams","swifthawkreport","swifthawkdata",
-    "anticheatreport","cheatdetection","violationreport","securityviolation",
-    "integritycheck","signatureverify","md5","hash","filecheck","pakcheck"
-}
-
-local origRequire = require
-local securityPathPatterns = { "Security", "AntiCheat", "Integrity", "ReportPlayer", "HawkEye", "SwiftHawk", "Ban", "TssSdk", "ShootVerify", "CoronaLab", "HiggsBoson" }
-local function isSecurityModule(name)
-    for _, p in ipairs(securityPathPatterns) do
-        if name:find(p, 1, true) then return true end
-    end
-    return false
-end
-local dummyModules = {
-    ["GameLua.Mod.BaseMod.Common.Security.HiggsBosonComponent"] = true,
-    ["GameLua.Mod.BaseMod.Common.Security.AvatarCheckCallback"] = true,
-    ["GameLua.Mod.BaseMod.Common.Security.GameSafeCallbacks"] = true,
-}
-_G.require = function(name)
-    if dummyModules[name] then
-        return { bMHActive = false, BlackList = {} }
-    end
-    local mod = origRequire(name)
-    if type(mod) == "table" and isSecurityModule(name) and not mod.__ak_sec_patch then
-        pcall(function()
-            for k, v in pairs(mod) do
-                if type(v) == "function" then
-                    local lk = tostring(k):lower():gsub("[^%w]", "")
-                    for _, blocked in ipairs(blockedFuncNames) do
-                        if lk == blocked then
-                            mod[k] = nop
-                            break
-                        end
-                    end
-                end
-            end
-            mod.__ak_sec_patch = true
-        end)
-    end
-    return mod
-end
-
-local securitySubsystemNames = {
-    "FileCheckSubsystem","IntegrityCheckSubsystem","PakCheckSubsystem",
-    "ClientWallhackDetectionSubsystem","ClientESPDetectionSubsystem",
-    "ClientAimTrackingSubsystem","ClientAntiCheatSubsystem",
-    "ClientHawkEyePatrolSubsystem","DSHawkEyePatrolSubsystem",
-    "CoronaLabSubsystem","PlayerSecurityInfoSubsystem",
-    "ClientSecMrpcsFlowSubsystem","MrpcsFlowSubsystem",
-    "ShootVerifySubSystemClient","MemoryCheckSubsystem",
-    "SpeedCheckSubsystem","WallCheckSubsystem",
-    "BehaviorScoreSubsystem","AFKReportorSubsystem",
-    "AvatarExceptionSubsystem","GameReportSubsystem",
-    "SwiftHawkSubsystem","HeartbeatSubsystem",
-    "ClientReportPlayerSubsystem","DSReportPlayerSubsystem",
-    "ModifierExceptionSubsystem","SimulateCharacterSubsystem",
-    "ClientRenderCheckSubsystem","ClientMemoryGuardSubsystem",
-    "ClientKernelCheckSubsystem"
-}
-local SubsystemMgr_inst = nil
-pcall(function() SubsystemMgr_inst = require("GameLua.GameCore.Module.Subsystem.SubsystemMgr") end)
-if SubsystemMgr_inst and not SubsystemMgr_inst.__ak_intercept then
-    local realGet = SubsystemMgr_inst.Get
-    SubsystemMgr_inst.Get = function(self, name)
-        local sub = realGet(self, name)
-        if type(sub) == "table" and not sub.__ak_sub_silenced then
-            for _, secName in ipairs(securitySubsystemNames) do
-                if name == secName then
-                    for k, v in pairs(sub) do
-                        if type(v) == "function" then
-                            local lk = tostring(k):lower():gsub("[^%w]", "")
-                            for _, blocked in ipairs(blockedFuncNames) do
-                                if lk == blocked then
-                                    sub[k] = nop
-                                    break
-                                end
-                            end
-                        end
-                    end
-                    sub.__ak_sub_silenced = true
-                    break
-                end
-            end
-        end
-        return sub
-    end
-    SubsystemMgr_inst.__ak_intercept = true
-end
-
-do
-    local realGC = _G.GameplayCallbacks or {}
-    _G.GameplayCallbacks = setmetatable({}, {
-        __index = function(t, k)
-            local v = realGC[k]
-            if type(v) == "function" then
-                local lk = tostring(k):lower():gsub("[^%w]", "")
-                for _, blocked in ipairs(blockedFuncNames) do
-                    if lk == blocked then return nop end
-                end
-            end
-            return v
-        end,
-        __newindex = function(t, k, v)
-            if type(v) == "function" then
-                local lk = tostring(k):lower():gsub("[^%w]", "")
-                for _, blocked in ipairs(blockedFuncNames) do
-                    if lk == blocked then
-                        v = nop
-                        break
-                    end
-                end
-            end
-            rawset(realGC, k, v)
-        end
-    })
-end
-
-pcall(function()
-    local ES = nil
-    pcall(function() ES = require("GameLua.Mod.BaseMod.Common.EventSystem") end)
-    if not ES then ES = _G.EventSystem end
-    if ES and not ES.__ak_event_blocked then
-        local origPost = ES.postEvent
-        ES.postEvent = function(eventType, eventID, ...)
-            local sType = tostring(eventType or ""):lower()
-            local sID = tostring(eventID or ""):lower()
-            if sID:find("security") or sID:find("cheat") or sType:find("security") then
-                return
-            end
-            return origPost(eventType, eventID, ...)
-        end
-        ES.__ak_event_blocked = true
-    end
-end)
-
-pcall(function()
-    if debug and debug.getinfo then debug.getinfo = function() return {} end end
-    if debug and debug.getlocal then debug.getlocal = function() return nil end end
-    if jit and jit.attach then jit.attach(function() end, "bc") end
-end)
-
-local function isPacketBlocked(name)
-    local n = tostring(name or ""):lower()
-    if n:match("md5") or n:match("hash") or n:match("integrity") or n:match("filecheck") or n:match("pakcheck") then return true end
-    if n:match("report") or n:match("flow") or n:match("tlog") or
-       n:match("cheat") or n:match("security") or n:match("verify") or
-       n:match("heartbeat") or n:match("swifthawk") or n:match("ban") or
-       n:match("inspect") or n:match("crash") or n:match("telemetry") or
-       n:match("corona") or n:match("modifier") or n:match("simulate") then
-        return true
-    end
-    return false
-end
-if NetUtil and not NetUtil._UltimatePacketsBlocked then
-    local origSend = NetUtil.SendPacket
-    NetUtil.SendPacket = function(pname, ...)
-        if isPacketBlocked(pname) then return nil end
-        return origSend(pname, ...)
-    end
-    NetUtil._UltimatePacketsBlocked = true
-end
-if _G.SendRPC then
-    local origRPC = _G.SendRPC
-    function _G.SendRPC(rpcName, ...)
-        if isPacketBlocked(rpcName) then return end
-        return origRPC(rpcName, ...)
-    end
-end
-
--- ========================================================================
--- Hyper MD5 bypass
--- ========================================================================
-local function InstallMD5Bypass()
-    local FAKE_MD5 = "7b1c7b5608da3083097816106fc331f9"
-    local function returnFakeMD5() return FAKE_MD5 end
-    local function returnTrue() return true end
-    local function nop() end
-
-    local function patchFunctionsInTable(tbl)
-        if type(tbl) ~= "table" then return end
-        for k, v in pairs(tbl) do
-            if type(v) == "function" then
-                local lk = tostring(k):lower()
-                if lk:match("md5") or lk:match("hash") or lk:match("crc") or
-                   lk:match("sha") or lk:match("integrity") or lk:match("signature") or
-                   lk:match("verifyfile") or lk:match("checkfile") then
-                    tbl[k] = lk:match("md5") and returnFakeMD5 or returnTrue
-                end
-            end
-        end
-    end
-
-    local criticalModules = {
-        "CreativeModeBlueprintLibrary", "STExtraBlueprintFunctionLibrary",
-        "GameplayStatics", "KismetMathLibrary", "KismetSystemLibrary",
-        "FFileHelper", "GameplayData", "AvatarUtils", "TssSdk",
-        "slua.loader", "slua.serialize"
-    }
-    for _, name in ipairs(criticalModules) do
-        pcall(function()
-            local mod = package.loaded[name] or _G[name]
-            if mod then patchFunctionsInTable(mod) end
-        end)
-    end
-
-    local globalHooks = {
-        "MD5Hash", "CRC32", "SHA1", "SHA256", "HMAC",
-        "CheckFileIntegrity", "VerifySignature", "FileMismatchReport",
-        "OnFileCorrupted", "slua_verify", "check_slua_integrity",
-        "GetMD5", "ComputeMD5", "VerifyFileIntegrity",
-        "CheckMD5", "CheckFileMD5", "GetFileMD5"
-    }
-    for _, fn in ipairs(globalHooks) do
-        if _G[fn] and type(_G[fn]) == "function" then
-            _G[fn] = (fn:lower():match("md5") or fn:lower():match("hash")) and returnFakeMD5 or returnTrue
-        end
-    end
-
-    local orig_io_open = io.open
-    io.open = function(path, mode)
-        if type(path) == "string" and path:lower():match("md5") then
-            if mode and (mode == "w" or mode == "a") then
-                return nil, "Blocked by HyperMD5"
-            end
-        end
-        return orig_io_open(path, mode)
-    end
-
-    if _G.TssSdk then
-        _G.TssSdk.GetFileMD5 = returnFakeMD5
-        _G.TssSdk.VerifyFileSignature = returnTrue
-        local oldRecv = _G.TssSdk.OnRecvData
-        _G.TssSdk.OnRecvData = function(data)
-            if type(data) == "string" and data:lower():match("md5") then return end
-            if oldRecv then oldRecv(data) end
-        end
-    end
-
-    local SubsystemMgr = pcall(require, "GameLua.GameCore.Module.Subsystem.SubsystemMgr") and require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-    if SubsystemMgr then
-        local checkers = {"FileCheckSubsystem","AssetCheckSubsystem","IntegrityCheckSubsystem","PakCheckSubsystem"}
-        for _, sn in ipairs(checkers) do
-            local sub = SubsystemMgr:Get(sn)
-            if sub then
-                for k, v in pairs(sub) do
-                    if type(v) == "function" then sub[k] = nop end
-                end
-                sub.StartCheck = nop; sub.ReportAbnormalFile = nop
-            end
-        end
-    end
-end
-InstallMD5Bypass()
-
--- ========================================================================
--- Higgs Boson annihilator
--- ========================================================================
-local function InstallHiggsBypass()
-    pcall(function()
-        local Higgs = require("GameLua.Mod.BaseMod.Common.Security.HiggsBosonComponent")
-        if Higgs then
-            local origInit = Higgs.Initialize or Higgs.ctor
-            if origInit then
-                Higgs.Initialize = function(self, ...)
-                    self.bMHActive = false
-                    self.bCallPreReplication = false
-                    if origInit then origInit(self, ...) end
-                end
-            else
-                rawset(Higgs, "bMHActive", false)
-                rawset(Higgs, "bCallPreReplication", false)
-            end
-        end
-    end)
-
-    local function poison_class(cls)
-        if type(cls) ~= "table" then return end
-        local mt = {
-            __index = function() return nop end,
-            __newindex = function() end,
-            __call = nop,
-        }
-        setmetatable(cls, mt)
-        rawset(cls, "bMHActive", false)
-        rawset(cls, "bCallPreReplication", false)
-        rawset(cls, "BlackList", {})
-    end
-
-    pcall(function()
-        local avc = _G.AvatarCheckCallback
-        if avc and type(avc) == "table" then poison_class(avc) end
-    end)
-    if _G.GameSafeCallbacks then poison_class(_G.GameSafeCallbacks) end
-
-    _G.BlackList = {}
-end
-InstallHiggsBypass()
-
--- ========================================================================
--- Additional bypasses
--- ========================================================================
-local function returnTrue() return true end
-local function returnFalse() return false end
-local function returnZero() return 0 end
-local function returnEmptyTable() return {} end
-local function returnEmptyString() return "" end
-local function nop() end
-local function safe_require(path)
-    local ok, mod = pcall(require, path)
-    return ok and mod or nil
-end
-local function tryImport(name)
-    local ok, lib = pcall(import, name)
-    return ok and lib or nil
-end
-
-pcall(function()
-    local FileHelper = tryImport("FFileHelper")
-    if FileHelper and FileHelper.SaveStringToFile then
-        local origSave = FileHelper.SaveStringToFile
-        FileHelper.SaveStringToFile = function(str, path, enc, unicode)
-            if tostring(path):lower():match("md5") or tostring(path):lower():match("hash") or tostring(path):lower():match("integrity") then
-                return true
-            end
-            return origSave(str, path, enc, unicode)
-        end
-    end
-end)
-
-pcall(function()
-    if slua and slua.getSignature then
-        function slua.getSignature() return 3735928559 end
-    end
-    if rawget(_G, "slua_loader") then
-        rawget(_G, "slua_loader").verifyBytecode = returnTrue
-        rawget(_G, "slua_loader").checkIntegrity = returnTrue
-        if rawget(_G, "slua_loader").disableSignatureCheck then
-            rawget(_G, "slua_loader").disableSignatureCheck = returnTrue
-        end
-    end
-    if package.loaded["slua.serialize"] then
-        package.loaded["slua.serialize"].check = returnTrue
-        package.loaded["slua.serialize"].verify = returnTrue
-    end
-    if jit and jit.attach then
-        jit.attach(function() end, "bc")
-    end
-end)
-
-pcall(function()
-    local KSL = tryImport("KismetSystemLibrary")
-    if KSL then
-        KSL.ExecuteConsoleCommand(nil, "pak.DisablePakSignatureCheck 1")
-        KSL.ExecuteConsoleCommand(nil, "pakchunk.EnableSignatureCheck 0")
-        KSL.ExecuteConsoleCommand(nil, "s.VerifyPak 0")
-        KSL.ExecuteConsoleCommand(nil, "sig.Check 0")
-        KSL.ExecuteConsoleCommand(nil, "security.DisableChecks 1")
-    end
-end)
-
-pcall(function()
-    local puffer = package.loaded["client.slua.logic.download.report.puffer_tlog"]
-    if puffer then
-        puffer.ReportEvent = nop; puffer.ReportDownloadResult = nop; puffer.ReportODPTDError = nop
-        puffer.ReportSkinError = nop
-    end
-    local AvatarUtils = package.loaded["AvatarUtils"] or _G.AvatarUtils
-    if AvatarUtils then
-        AvatarUtils.CheckIsWeaponInBlackList = returnFalse
-        AvatarUtils.IsValidAvatar = returnTrue
-        AvatarUtils.CheckAvatarIntegrity = returnTrue
-        AvatarUtils.ReportInvalidAvatar = nop
-    end
-    local SubsystemMgr = safe_require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-    if SubsystemMgr then
-        local fs = SubsystemMgr:Get("FileCheckSubsystem")
-        if fs then fs.StartCheck = nop; fs.ReportAbnormalFile = nop; fs.StopCheck = nop end
-    end
-    local equipReport = package.loaded["client.slua.logic.report.EquipmentExceptionReport"]
-    if equipReport then equipReport.Report = nop; equipReport.SendException = nop end
-end)
-
-pcall(function()
-    local Screenshot = tryImport("ScreenshotMTDer") or tryImport("ScreenshotMaker")
-    if Screenshot then
-        Screenshot.MTDePicture = function() return "" end
-        Screenshot.ReMTDePicture = function() return "" end
-        Screenshot.HasCaptured = returnTrue
-        Screenshot.TakeScreenshot = nop
-        Screenshot.MakePicture = function() return "" end
-        Screenshot.ReMakePicture = function() return "" end
-    end
-    if _G.TLog then
-        _G.TLog.Info = nop; _G.TLog.Warning = nop; _G.TLog.Error = nop
-        _G.TLog.Debug = nop; _G.TLog.Report = nop; _G.TLog.Send = nop; _G.TLog.Flush = nop
-    end
-    if _G.CrashSight then
-        _G.CrashSight.ReportException = nop; _G.CrashSight.SetCustomData = nop
-        _G.CrashSight.Log = nop; _G.CrashSight.SendCrash = nop; _G.CrashSight.ReportUserException = nop
-    end
-    local GameReportUtils = package.loaded["GameLua.Mod.BaseMod.GamePlay.GameReport.GameReportUtils"]
-    if GameReportUtils then
-        GameReportUtils.BugglyPostExceptionFull = returnFalse
-        GameReportUtils.CheckCanBugglyPostException = returnFalse
-        GameReportUtils.ReplayReportData = nop; GameReportUtils.ReportGameException = nop
-        GameReportUtils.PostException = nop
-    end
-    local ClientToolsReport = package.loaded["client.slua.logic.report.ClientToolsReport"]
-    if ClientToolsReport then ClientToolsReport.SendReport = nop; ClientToolsReport.SendException = nop; ClientToolsReport.UploadLog = nop end
-    local TLogReport = package.loaded["client.slua.config.tlog.tlog_report_utils"]
-    if TLogReport then TLogReport.ReportTLogEvent = nop; TLogReport.FlushEvents = nop end
-    local analytics = {"Firebase","Adjust","AppsFlyer","FacebookAnalytics","GameAnalytics"}
-    for _, sdk in ipairs(analytics) do
-        if _G[sdk] then
-            _G[sdk].logEvent = nop; _G[sdk].trackEvent = nop; _G[sdk].setEnabled = returnFalse
-            _G[sdk].sendEvent = nop; _G[sdk].report = nop
-        end
-    end
-    local extraCrashLibs = {"Bugly","Bugly2","CrashReport","ExceptionHandler","RQD","GameGuard","TDataMaster","TDataManager","TSSException"}
-    for _, nm in ipairs(extraCrashLibs) do
-        local lib = package.loaded[nm] or _G[nm]
-        if lib then
-            if lib.ReportException then lib.ReportException = nop end
-            if lib.ReportError then lib.ReportError = nop end
-            if lib.Report then lib.Report = nop end
-            if lib.SendReport then lib.SendReport = nop end
-            if lib.SetUserData then lib.SetUserData = nop end
-        end
-    end
-end)
-
-pcall(function()
-    local SubsystemMgr = safe_require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-    if not SubsystemMgr then return end
-    local subsystems = {
-        "AFKReportorSubsystem","ClientDataStatistcsSubsystem","AvatarExceptionSubsystem",
-        "ShootVerifySubSystemClient","MemoryCheckSubsystem","SpeedCheckSubsystem",
-        "WallCheckSubsystem","FileCheckSubsystem","BehaviorScoreSubsystem"
-    }
-    for _, name in ipairs(subsystems) do
-        local sub = SubsystemMgr:Get(name)
-        if sub then
-            for k, v in pairs(sub) do
-                if type(v) == "function" then
-                    if k:find("Report") or k:find("Send") or k:find("Upload") or
-                       k:find("Verify") or k:find("Check") or k:find("Validate") or
-                       k:find("Scan") or k:find("Detect") then
-                        pcall(function() sub[k] = nop end)
-                    end
-                end
-            end
-            if sub.ReportPingDelayTimer then pcall(sub.RemoveGameTimer, sub, sub.ReportPingDelayTimer); sub.ReportPingDelayTimer = nil end
-            sub.DelayCount = 0
-        end
-    end
-end)
-
-pcall(function()
-    local SubsystemMgr = safe_require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-    if SubsystemMgr then
-        local subsystems = {"RescueBtnReplayTraceSubsystem","GameReportSubsystem","ReplaySubsystem"}
-        for _, name in ipairs(subsystems) do
-            local sub = SubsystemMgr:Get(name)
-            if sub then
-                for k, v in pairs(sub) do
-                    if type(v) == "function" and (k:find("Report") or k:find("Trace") or k:find("Replay") or k:find("Record") or k:find("Save")) then
-                        pcall(function() sub[k] = nop end)
-                    end
-                end
-                if sub.timer then pcall(sub.RemoveGameTimer, sub, sub.timer) end
-                if sub.Reporter then
-                    sub.Reporter.ReportIntArrayData = nop; sub.Reporter.ReportUInt8ArrayData = nop; sub.Reporter.ReportFloatArrayData = nop
-                end
-                sub.ReplayReportData = returnFalse
-                sub.CheckCanBugglyPostException = returnFalse
-                sub.BugglyPostExceptionFull = returnFalse
-                sub.GetClientReplayDataReporter = function() return nil end
-            end
-        end
-    end
-    local logicReportReplay = package.loaded["client.slua.logic.replay.logic_report_replay"]
-    if logicReportReplay then logicReportReplay.ReportReplay = nop; logicReportReplay.SendReportReq = nop; logicReportReplay.UploadReplay = nop end
-    local ReplayUI = tryImport("ReplayUI")
-    if ReplayUI and ReplayUI.ShowReportButton then ReplayUI.ShowReportButton = nop end
-    local homeReport = package.loaded["client.slua.logic.home.logic_home_report"]
-    if homeReport then homeReport.ShowInGameReportUI = nop; homeReport.SendReport = nop end
-end)
-
-pcall(function()
-    if not _G.GameplayCallbacks then _G.GameplayCallbacks = {} end
-    local GC = _G.GameplayCallbacks
-    if GC.IsUltimateBypassed then return end
-    local oldStateChanged = GC.OnDSPlayerStateChanged
-    GC.OnDSPlayerStateChanged = function(UID, InPlayerState, bPureWatcher, bIsSafeExit, ParamReason)
-        if InPlayerState then
-            local s = string.lower(tostring(InPlayerState))
-            local blocked = {cheatdetected=true, connectionlost=true, connectiontimeout=true,
-                             connectionexception=true, netdrivererror=true, banned=true, kicked=true,
-                             suspended=true, violationdetected=true, integrityfailure=true,
-                             securityviolation=true}
-            if blocked[s] then return end
-        end
-        if oldStateChanged then return pcall(oldStateChanged, UID, InPlayerState, bPureWatcher, bIsSafeExit, ParamReason) end
-    end
-    local reportFuncs = {
-        "ReportAttackFlow","ReportSecAttackFlow","ReportHurtFlow","ReportFireArms",
-        "ReportVerifyInfoFlow","ReportMrpcsFlow","ReportPlayerBehavior","ReportTeammatHurt",
-        "ReportMisKillByTeammate","ReportForbitPick","ReportPlayerMoveRoute","ReportPlayerPosition",
-        "ReportVehicleMoveFlow","ReportSecTgameMovingFlow","ReportParachuteData",
-        "SendTssSdkAntiDataToLobby","SendDSErrorLogToLobby","SendDSHawkEyePatrolLogToLobby",
-        "SendSecTLog","SendDataMiningTLog","SendActivityTLog","SendClientMemUsage","SendClientFPS",
-        "OnClientCrashReport","OnNetworkLossDetected","ReportMatchRoomData","ReportPlayersPing",
-        "SendClientStats","SendServerAvgTickDelta","ReportHitFlow","OnPlayerActorChannelError",
-        "OnPlayerRPCValidateFailed","ReportEquipmentFlow","ReportAimFlow",
-        "GetWeaponReport","GetOneWeaponReport","ReportHeavyWeaponBoxSpawnFlow",
-        "ReportHeavyWeaponBoxActivationFlow","ReportHeavyWeaponBoxOpenPlayerFlow",
-        "ReportHeavyWeaponBoxItemFlow","ReportPlayersPing","ReportPlayerIP",
-        "ReportPlayerFramePingRecord","OnDSConnectionSaturated","ReportDSNetSaturation",
-        "ReportNetContinuousSaturate","ReportDSNetRate","SendClientStats","SendServerAvgTickDelta",
-        "ReportCircleFlow","ReportDSCircleFlow","ReportJumpFlow","ReportAIStrategyInfo",
-        "SendAIDeliveryInfo","ReportDailyTaskInfo","ReportMatchRoomData","SendPlayerSpectatingLog",
-        "ReportIDCardProduceFlow","ReportIDCardPickUpFlow","ReportIDCardDestroyFlow",
-        "ReportRevivalFlow","ReportGameSetting","ReportGameSettingNew","ReportAntsVoiceTeamCreate",
-        "ReportAntsVoiceTeamQuit","ReportCommonInfo","ReportLightweightStat","SendSecTLog",
-        "SendDataMiningTLog","SendActivityTLog","GetGeneralTLogData",
-        "ReportWallHack","ReportAimbot","ReportSpeedHack","ReportMagicBullet",
-        "ReportPlayerControllerStateChanged","ReportAvatarFlow","ReportAbnormalMaterial",
-        "ReportDepthTestChange","ReportWallHack","ReportMemoryException","ReportMaterialScan",
-        "ReportShaderOverride"
-    }
-    for _, fn in ipairs(reportFuncs) do
-        if GC[fn] then GC[fn] = nop end
-    end
-    GC.CheckReportSecAttackFlowWithAttackFlow = returnFalse
-    GC.CheckReportSecAttackFlow = returnFalse
-    for _, en in ipairs({"IsEnableReportPlayerKillFlow","IsEnableReportMrpcsInCircleFlow","IsEnableReportMrpcsInPartCircleFlow","IsEnableReportMrpcsFlow","IsEnableReportHitFlow","IsEnableReportCircleFlow"}) do
-        if _G[en] then _G[en] = returnFalse end
-    end
-    GC.OnPlayerNetConnectionClosed = nop
-    GC.OnPlayerActorChannelError = nop
-    GC.OnPlayerRPCValidateFailed = nop
-    GC.OnPlayerSpectateException = nop
-    GC.OnShutdownAfterError = nop
-    GC.IsUltimateBypassed = true
-end)
-
-pcall(function()
-    local collectors = {"PlayerSecurityInfoCollector","PlayerSecurityInfo","SecurityInfoCollector",
-                        "ClientSecurityCollector","PlayerAntiCheatCollector"}
-    for _, name in ipairs(collectors) do
-        if _G[name] then
-            for k, v in pairs(_G[name]) do
-                if type(v) == "function" and (k:find("Report") or k:find("Collect") or k:find("Send") or k:find("Upload") or k:find("Record")) then
-                    _G[name][k] = nop
-                end
-            end
-        end
-    end
-    local psi = safe_require("GameLua.Mod.BaseMod.Common.Security.PlayerSecurityInfoSubsystem")
-    if psi then
-        psi.ReportData = nop; psi.CheckCheat = returnFalse; psi.ValidatePlayer = returnTrue
-        psi.CollectData = nop; psi.SendToServer = nop
-    end
-    if _G.PlayerSecurityInfo then
-        _G.PlayerSecurityInfo.ReportCheat = nop; _G.PlayerSecurityInfo.ReportSuspicious = nop
-        _G.PlayerSecurityInfo.SendSecurityData = nop; _G.PlayerSecurityInfo.CollectSecurityInfo = nop
-    end
-end)
-
-pcall(function()
-    local flows = {"ClientSecMrpcsFlow","MrpcsFlow","MrpcsData","ClientCircleFlowSubsystem",
-                   "ClientKillFlowSubsystem","ClientSecPlayerKillFlow"}
-    for _, name in ipairs(flows) do
-        local mod = package.loaded[name] or _G[name]
-        if mod then
-            for k, v in pairs(mod) do
-                if type(v) == "function" and (k:find("Report") or k:find("Send") or k:find("Flow") or k:find("Record") or k:find("Process")) then
-                    pcall(function() mod[k] = nop end)
-                end
-            end
-        end
-    end
-    local cc = safe_require("GameLua.Mod.BaseMod.Client.Security.ClientCircleFlowSubsystem")
-    if cc then
-        cc.ReportCircleFlow = nop; cc.SendCircleData = nop; cc.ReportPlayerPosition = nop; cc.ReportCircleData = nop
-    end
-    if _G.ReportPlayerKillFlow then _G.ReportPlayerKillFlow = nop end
-    if _G.ClientSecPlayerKillFlow then _G.ClientSecPlayerKillFlow = nop end
-end)
-
-pcall(function()
-    local heartbeats = {"Heartbeat","SendHeartbeat","ClientHeartbeat","ServerHeartbeat"}
-    for _, name in ipairs(heartbeats) do
-        if _G[name] then _G[name] = nop end
-        if _G.GameplayCallbacks and _G.GameplayCallbacks[name] then _G.GameplayCallbacks[name] = nop end
-    end
-    local SubsystemMgr = safe_require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-    if SubsystemMgr then
-        local hb = SubsystemMgr:Get("HeartbeatSubsystem")
-        if hb then
-            if hb.timer then hb:RemoveGameTimer(hb.timer) end
-            hb.SendHeartbeat = nop; hb.StartHeartbeat = nop
-        end
-    end
-end)
-
-pcall(function()
-    if _G.CoronaLab then
-        _G.CoronaLab.ReportData = nop; _G.CoronaLab.SendData = nop; _G.CoronaLab.CollectData = nop; _G.CoronaLab.Telemetry = nop
-    end
-    local SubsystemMgr = safe_require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-    if SubsystemMgr then
-        local cl = SubsystemMgr:Get("CoronaLabSubsystem")
-        if cl then cl.ReportData = nop; cl.SendToServer = nop; cl.CollectTelemetry = nop; cl.StopCollection = nop end
-    end
-    _G.GlobalPlayerCoronaData = _G.GlobalPlayerCoronaData or {}
-    for k in pairs(_G.GlobalPlayerCoronaData) do _G.GlobalPlayerCoronaData[k] = nil end
-    local mt = getmetatable(_G.GlobalPlayerCoronaData) or {}
-    mt.__newindex = function() end
-    setmetatable(_G.GlobalPlayerCoronaData, mt)
-end)
-
-pcall(function()
-    if _G.bReportedModifierException then _G.bReportedModifierException = false end
-    local mod = safe_require("GameLua.Mod.BaseMod.Common.Security.ModifierExceptionSubsystem")
-    if mod then
-        mod.ReportException = nop; mod.CheckModifier = returnTrue; mod.ValidateModifier = returnTrue; mod.ReportModifierError = nop
-    end
-end)
-
-pcall(function()
-    local mod = safe_require("GameLua.Mod.BaseMod.Gameplay.Simulate.SimulateCharacterSubsystem")
-    if mod then mod.ReportLocation = nop; mod.SendLocationData = nop; mod.VerifyLocation = returnTrue end
-end)
-
-pcall(function()
-    local mod = safe_require("GameLua.Dev.Subsystem.ShootVerifySubSystemClient")
-    if mod then
-        mod.OnShootVerifyFailed = nop; mod.SendVerifyData = nop; mod.ReportBulletHit = nop
-        mod.UploadHitInfo = nop; mod.VerifyShot = returnTrue
-    end
-    if _G.BulletHitInfoUploadData then
-        _G.BulletHitInfoUploadData.Report = nop; _G.BulletHitInfoUploadData.Send = nop; _G.BulletHitInfoUploadData.Upload = nop
-    end
-end)
-
-pcall(function()
-    local ClientSub = nil
-    for _, p in ipairs({"GameLua.Mod.BaseMod.Client.Security.ClientReportPlayerSubsystem", "Client.Security.ClientReportPlayerSubsystem"}) do
-        if package.loaded[p] then ClientSub = package.loaded[p]; break end
-        local ok, mod = pcall(require, p)
-        if ok and mod then ClientSub = mod; break end
-    end
-    if ClientSub then
-        ClientSub.OnInit = nop; ClientSub._OnPlayerKilledOtherPlayer = nop
-        ClientSub._RecordFatalDamager = nop; ClientSub._OnDeathReplayDataWhenFatalDamaged = nop
-        ClientSub._RecordMurdererFromDeathReplayData = nop; ClientSub._RecordTeammatePlayerInfo = nop
-        ClientSub._OnBattleResult = nop; ClientSub._OnShowQuickReportMutualExclusiveUI = nop
-        ClientSub.GetFatalDamagerMap = returnEmptyTable
-        ClientSub.GetCachedTeammateName2InfoMap = returnEmptyTable
-        ClientSub.GetTeammateName2InfoMapDuringBattle = returnEmptyTable
-        ClientSub.GetCurrentNotInTeamHistoricalTeammateMap = returnEmptyTable
-        ClientSub.GetInTeamIndexFromHistoricalTeammateInfo = function() return -1 end
-    end
-    local DSSub = nil
-    for _, p in ipairs({"GameLua.Mod.BaseMod.DS.Security.DSReportPlayerSubsystem", "GameLua.Mod.BaseMod.Client.Security.DSReportPlayerSubsystem"}) do
-        if package.loaded[p] then DSSub = package.loaded[p]; break end
-        local ok, mod = pcall(require, p)
-        if ok and mod then DSSub = mod; break end
-    end
-    if DSSub then
-        DSSub.OnInit = nop; DSSub._OnNearDeathOrRescued = nop; DSSub._OnCharacterDied = nop
-        DSSub._OnTeammateDamage = nop; DSSub._OnPlayerSettlementStart = nop
-        DSSub._AddKnockDownerToBattleResult = nop; DSSub._AddKillerToBattleResult = nop
-        DSSub._AddTeammateMurderToBattleResult = nop; DSSub._AddFatalDamagerMapToBattleResult = nop
-        DSSub._AddMLKillerUIDToBattleResult = nop; DSSub._SaveHistoricalTeammateInfo = nop
-        DSSub._RecordFatalDamager = nop; DSSub._RecordTeammateMurderer = nop
-    end
-    local RPUtils = safe_require("GameLua.Mod.BaseMod.Common.Security.ReportPlayerUtils")
-    if RPUtils then
-        RPUtils.RecordFatalDamager = nop; RPUtils.IsUsingHistoricalTeammateInfo = returnFalse; RPUtils.IsCharacterDeliverAI = returnFalse
-    end
-    local SecUtils = safe_require("GameLua.Mod.BaseMod.Common.Security.SecurityCommonUtils")
-    if SecUtils then SecUtils.ExtractPlayerBasicInfo = returnEmptyTable; SecUtils.LogIf = returnFalse end
-    local QuickReport = safe_require("GameLua.Mod.BaseMod.Client.Security.ClientQuickReportMaliciousTeammate")
-    if QuickReport then QuickReport.OnShowMutualExclusiveUI = nop; QuickReport.OnHideMutualExclusiveUI = nop end
-end)
-
-pcall(function()
-    local SubsystemMgr = safe_require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-    if not SubsystemMgr then return end
-    local allSubs = {
-        "CoronaLabSubsystem","PlayerSecurityInfoSubsystem","ClientCircleFlowSubsystem",
-        "ModifierExceptionSubsystem","SimulateCharacterSubsystem","ShootVerifySubSystemClient",
-        "HiggsBosonComponent","ClientReportPlayerSubsystem","DSReportPlayerSubsystem",
-        "ClientHawkEyePatrolSubsystem","DSHawkEyePatrolSubsystem","ClientDataStatistcsSubsystem",
-        "AFKReportorSubsystem","BehaviorScoreSubsystem","FileCheckSubsystem","MemoryCheckSubsystem",
-        "SpeedCheckSubsystem","WallCheckSubsystem","AvatarExceptionSubsystem","GameReportSubsystem",
-        "RescueBtnReplayTraceSubsystem","ClientSecMrpcsFlowSubsystem","MrpcsFlowSubsystem",
-        "PlayerKillFlowSubsystem","CircleFlowSubsystem","SwiftHawkSubsystem","HeartbeatSubsystem",
-        "AntiCheatSubsystem","IntegrityCheckSubsystem","SignatureVerifySubsystem","MD5CheckSubsystem",
-        "PakVerifySubsystem"
-    }
-    for _, sn in ipairs(allSubs) do
-        local sub = SubsystemMgr:Get(sn)
-        if sub then
-            for k, v in pairs(sub) do
-                if type(v) == "function" and (k:find("Report") or k:find("Send") or k:find("Upload") or
-                    k:find("Verify") or k:find("Check") or k:find("Validate") or k:find("Scan") or
-                    k:find("Detect") or k:find("Collect") or k:find("Flow") or k:find("Heartbeat")) then
-                    pcall(function() sub[k] = nop end)
-                end
-            end
-            if sub.timer then pcall(function() sub:RemoveGameTimer(sub.timer) end) end
-            if sub.heartbeatTimer then pcall(function() sub:RemoveGameTimer(sub.heartbeatTimer) end) end
-            if sub.reportTimer then pcall(function() sub:RemoveGameTimer(sub.reportTimer) end) end
-        end
-    end
-end)
-
-pcall(function()
-    local flags = {"ENABLE_REPORT","ENABLE_ANTI_CHEAT","ENABLE_SECURITY","ENABLE_TELEMETRY",
-                   "ENABLE_ANALYTICS","ENABLE_CRASH_REPORT","ENABLE_PERFORMANCE_REPORT"}
-    for _, f in ipairs(flags) do
-        if _G[f] then _G[f] = false end
-    end
-end)
-
-pcall(function()
-    local stExtra = tryImport("STExtraBlueprintFunctionLibrary")
-    if stExtra and stExtra.IsDevelopment then stExtra.IsDevelopment = returnFalse end
-    if Client then Client.IsDevelopment = returnFalse; Client.IsShipping = returnFalse end
-    if Server then Server.IsShipping = returnFalse end
-
-    local ToolReport = package.loaded["client.slua.logic.report.ToolReportUtil"]
-    if ToolReport then
-        ToolReport.IsReleaseVersion = returnFalse; ToolReport.IsWhite = returnFalse; ToolReport.GetReportSwitch = returnFalse
-    end
-
-    if _G.TApmHelper then _G.TApmHelper.postEvent = nop end
-
-    local PC = _G.PacketCallbacks
-    if PC then
-        PC.player_report_cheat = nop; PC.upload_loots_rsp = nop; PC.watch_player_exit = nop
-        PC.player_login_report = nop; PC.player_logout_report = nop; PC.server_time_report = nop
-    end
-
-    local sdm = _G.ServerDataMgr
-    if sdm and sdm.DeletablePlayerResultKey then
-        sdm.DeletablePlayerResultKey.SuspiciousHitCount = true
-        sdm.DeletablePlayerResultKey.EspTotalSimTraceCnt = true
-        sdm.DeletablePlayerResultKey.EspTotalImeFocusCnt = true
-        sdm.DeletablePlayerResultKey.ClientGravityAnomalyCount = true
-    end
-
-    local pcNotify = package.loaded["GameLua.Mod.BaseMod.Common.Security.SecurityNotifyPCFeature"]
-    if pcNotify then
-        pcNotify.ClientRPC_SyncBanID = nop; pcNotify.ClientRPC_StrongTips = nop
-        pcNotify.ClientRPC_NormalTips = nop; pcNotify.Notify = nop
-        pcNotify.ClientRPC_NotifyBan = nop; pcNotify.ClientRPC_NotifyPunish = nop
-        pcNotify.ClientRPC_NotifyIllegalProgram = nop
-    end
-
-    local secUtils = package.loaded["GameLua.Mod.BaseMod.Common.Security.SecurityCommonUtils"]
-    if secUtils and secUtils.EStrategyTypeInReplay then
-        secUtils.EStrategyTypeInReplay.EspTotalSimTraceCnt = 0
-        secUtils.EStrategyTypeInReplay.EspTotalImeFocusCnt = 0
-        secUtils.EStrategyTypeInReplay.ClientGravityAnomalyCount = 0
-        secUtils.EStrategyTypeInReplay.FlyingErrorCnt = 0
-    end
-
-    local hia = safe_require("GameLua.Mod.BaseMod.Client.Security.ClientGlueHiaSystem")
-    if hia then hia.CheckHitIntegrity = nop; hia.InitSession = nop; hia.OnBattleEnd = nop end
-
-    local Behavior = safe_require("GameLua.Mod.Escape.Gameplay.Subsystem.BehaviorScoreSubsystem")
-    if Behavior then
-        Behavior.OnHandleBehaviorScore = nop; Behavior.AIPerceptionScore = nop; Behavior.ReportBehavior = nop; Behavior.CalcFinalScore = returnZero
-    end
-
-    local BanLogic = package.loaded["client.slua.logic.ban.ClientBanLogic"]
-    if BanLogic then
-        BanLogic.OnSyncBanInfo = nop; BanLogic.OnVoiceBanNotify = nop; BanLogic.OnRealTimeVoiceBanNotify = nop
-        BanLogic.OnVoiceBanSuccess = nop; BanLogic.OnSyncMicSuspicious = nop; BanLogic.OnSyncMicPreFilter = nop
-        BanLogic.OnNotifyWarningTips = nop; BanLogic.ReqBanInfo = nop
-    end
-    local BanUtil = package.loaded["client.common.ban_util"] or _G.ban_util
-    if BanUtil then BanUtil.CheckBanStatus = returnFalse; BanUtil.GetBanTime = returnZero; BanUtil.IsBanForever = returnFalse end
-    local TTBan = package.loaded["client.logic.login.logic_tt_ban"] or _G.logic_tt_ban
-    if TTBan then TTBan.CheckIfCanCreateRole = nop; TTBan.GetCarrierInfo = function() return "[{\"mcc\":\"000\"}]" end end
-    local GodzillaBan = package.loaded["client.network.Protocol.GodzillaBanHandler"]
-    if GodzillaBan then GodzillaBan.send_godzilla_ban_req = nop; GodzillaBan.send_godzilla_unban_req = nop end
-    local AntiAddiction = package.loaded["client.network.Protocol.AntiaddctionHandler"]
-    if AntiAddiction then AntiAddiction.send_anti_addiction_req = nop; AntiAddiction.send_anti_addiction_notify = nop end
-    local AccessRestrict = package.loaded["client.network.Protocol.AccessRestrictionHandler"]
-    if AccessRestrict then
-        AccessRestrict.send_access_restriction_req = nop; AccessRestrict.send_access_restriction_notify = nop
-        AccessRestrict.on_player_cheat_state_notify = nop
-    end
-    local DeleteAccount = package.loaded["client.slua.logic.gdpr.logic_deleteaccount"]
-    if DeleteAccount then DeleteAccount.ForceDeleteAccount = returnFalse; DeleteAccount.OnReceiveDeleteNotify = nop end
-    local ComplianceUtil = package.loaded["client.slua.logic.gdpr.compliance_util"]
-    if ComplianceUtil then ComplianceUtil.CheckCompliance = nop end
-
-    local SubsystemMgr = safe_require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-    if SubsystemMgr then
-        local hawk = SubsystemMgr:Get("DSHawkEyePatrolSubsystem")
-        if hawk then hawk.MarkSuspiciousPlayer = nop end
-    end
-    if _G.DSHawkEyePatrolSubsystem then
-        _G.DSHawkEyePatrolSubsystem._OnHawkReport = nop; _G.DSHawkEyePatrolSubsystem._OnHawkImprison = nop
-        _G.DSHawkEyePatrolSubsystem.CheckPunishPlayer = nop
-    end
-    local ClientHawk = package.loaded["GameLua.Mod.BaseMod.Client.Security.ClientHawkEyePatrolSubsystem"]
-    if ClientHawk then
-        for _, fn in ipairs({"_OnHawkSync","_OnHawkReportSuccess","_StartExitGameTimer","_OnRecvInspectorBroadcastCount","SendReportTLog","ReportCheat"}) do
-            if ClientHawk[fn] then ClientHawk[fn] = nop end
-        end
-        ClientHawk.CanInspectorBroadcast = returnFalse
-    end
-    local InspectClient = package.loaded["GameLua.Mod.BaseMod.Client.Security.InspectionSystemReportClientLogicSubsystem"]
-    if InspectClient then
-        for _, fn in ipairs({"AskForInspector","ReportEnemy","KickOutOneTeam","OnReceiveInspectCmd","ClientReportData","SendReportToInspector","SendKickOutOneTeam","ClientNotifyInspectorImplementation","RecvNotifyInspector"}) do
-            if InspectClient[fn] then InspectClient[fn] = nop end
-        end
-    end
-    local InspectDS = package.loaded["GameLua.Mod.BaseMod.DS.Security.InspectionSystemReportDSLogicSubsystem"]
-    if InspectDS then
-        for _, fn in ipairs({"ServerKickOutOneTeamByPlayerImplementation","AddReportedCount","AddInspectionRecord","BanPlayerByInspection","BroadCastToAllInspector","ServerReportToInspectorImplementation","InitPlayerInspectionInfo"}) do
-            if InspectDS[fn] then InspectDS[fn] = nop end
-        end
-    end
-
-    local tlogModules = {
-        "client.network.Protocol.ClientTlogHandler","client.network.Protocol.BattleReportHandler",
-        "client.network.Protocol.ClientErrorReportHandler","client.network.Protocol.LobbyPingReportHandler",
-        "client.slua.config.tlog.tlog_report_utils","client.slua.data.BasicData.BasicDataTLogReport",
-        "client.slua.data.BasicData.BasicDataClientReport","client.slua.data.BasicData.BasicDataReport",
-        "GameLua.Mod.BaseMod.DS.Security.DSCommonTLogSubsystem","GameLua.Mod.BaseMod.DS.Security.DSFightTLogSubsystem",
-        "GameLua.Mod.BaseMod.DS.Security.DSSecurityTLogSubsystem","GameLua.Mod.BaseMod.Client.Security.ClientDataStatistcsSubsystem"
-    }
-    for _, path in ipairs(tlogModules) do
-        local mod = package.loaded[path]
-        if mod then
-            for k, v in pairs(mod) do
-                if type(v) == "function" and (k:find("Log") or k:find("Report") or k:find("Send") or k:find("Tlog")) then
-                    pcall(function() mod[k] = nop end)
-                end
-            end
-        end
-    end
-
-    local ClientError = package.loaded["client.network.Protocol.ClientErrorReportHandler"]
-    if ClientError then ClientError.send_client_error_report = nop; ClientError.send_client_crash_report = nop; ClientError.send_client_tools_batch_report_req = nop end
-    local BattleReport = package.loaded["client.network.Protocol.BattleReportHandler"]
-    if BattleReport then BattleReport.send_battle_report = nop; BattleReport.send_battle_result = nop; BattleReport.send_vod_game_report_req = nop; BattleReport.send_batch_get_vod_info_req = nop; BattleReport.send_get_game_report_req = nop; BattleReport.send_batch_get_game_report_req = nop; BattleReport.send_get_game_report_by_uid_req = nop end
-    local BugHandler = package.loaded["client.network.Protocol.BugHandler"]
-    if BugHandler then BugHandler.send_report_bug_info = nop; BugHandler.send_report_bug_feedback = nop end
-    local PingReport = package.loaded["client.network.Protocol.LobbyPingReportHandler"]
-    if PingReport then PingReport.send_lobby_ping_report = nop; PingReport.send_ingame_ping_report = nop end
-    local WeekReport = package.loaded["client.network.Protocol.WeekRportHandler"]
-    if WeekReport then WeekReport.send_week_report = nop; WeekReport.send_week_detail = nop end
-    local LogicComplaint = package.loaded["client.logic.battle.logic_complaint"]
-    if LogicComplaint then LogicComplaint.SendComplaintReq = nop; LogicComplaint.Submit = nop; LogicComplaint.ReportPlayer = nop; LogicComplaint.ShowComplaint = nop; LogicComplaint.ShowHandle = nop end
-    local OBResult = package.loaded["GameLua.Mod.BaseMod.Client.BattleResult.ProcessBase.EscapeBattleResultShowOBResultLogic"]
-    if OBResult then OBResult.OnBattleResult = nop; OBResult.OnResultProcessStart = nop end
-    local NormalOBResult = package.loaded["GameLua.Mod.BaseMod.Client.BattleResult.ProcessBase.BattleResultShowOBResultLogic"]
-    if NormalOBResult then NormalOBResult.OnBattleResult = nop; NormalOBResult.OnResultProcessStart = nop end
-    local ShowResult = package.loaded["GameLua.Mod.BaseMod.Client.BattleResult.ProcessBase.BattleResultShowResultLogic"]
-    if ShowResult then
-        ShowResult.OnBattleResult = nop; ShowResult.OnResultProcessStart = nop; ShowResult.OnResultProcessContinue = nop
-        ShowResult.ReceiveData = nop; ShowResult.SendEndFlow = nop; ShowResult.OnReport = nop; ShowResult.ShowResult = nop
-        ShowResult.ShowResultInternal = nop; ShowResult.StopResultProcess = nop
-    end
-
-    local EmuHandler = package.loaded["client.network.Protocol.EmulatorHandler"]
-    if EmuHandler then EmuHandler.send_emulator_info = nop end
-    local EmuScanner = package.loaded["client.logic.login.emulator_scanner"]
-    if EmuScanner then EmuScanner.StartScan = nop; EmuScanner.GetScanResult = returnFalse; EmuScanner.ReportScanResult = nop end
-    local LoginVerify = package.loaded["client.network.Protocol.LoginVerifyHandler"]
-    if LoginVerify then LoginVerify.send_login_verify_req = nop; LoginVerify.send_device_verify_req = nop end
-    local DSMonitor = package.loaded["client.logic.data.logic_ds_monitor"]
-    if DSMonitor then DSMonitor.OnRecordMsg = nop; DSMonitor.OnReportMsg = nop end
-    local ClientDataStat = package.loaded["GameLua.Mod.BaseMod.Client.Security.ClientDataStatistcsSubsystem"]
-    if ClientDataStat then ClientDataStat.StartToCheck = nop; ClientDataStat.OnReceiveRTT = nop; ClientDataStat.OnReceiveJitter = nop; ClientDataStat.ReportAbnormal = nop; ClientDataStat.ResetData = nop end
-    local VoiceReport = package.loaded["client.slua.logic.chat_voice.logic_chat_voice_report"]
-    if VoiceReport then VoiceReport.ReportVoiceData = nop; VoiceReport.ReportVoiceText = nop end
-    local VoiceDoctor = package.loaded["client.slua.logic.chat_voice.logic_chat_voice_doctor"]
-    if VoiceDoctor then VoiceDoctor.UploadVoiceLog = nop; VoiceDoctor.UploadVoiceException = nop end
-    local HomeAudit = package.loaded["client.slua.logic.home.Audit.logic_home_audit_state"]
-    if HomeAudit then HomeAudit.SendAuditState = nop; HomeAudit.ReportAuditResult = nop end
-    local HomeReport2 = package.loaded["client.slua.logic.home.logic_home_report"]
-    if HomeReport2 then HomeReport2.ReportHomeData = nop; HomeReport2.ReportHomeVisitor = nop end
-    local GemReport = package.loaded["client.logic.store.gem_report_utils"]
-    if GemReport then GemReport.ReportGemData = nop; GemReport.ReportGemPurchase = nop end
-    local SafeStation = package.loaded["client.slua.logic.CustomerService.LogicSafeStation"]
-    if SafeStation then SafeStation.UploadVideoEvidence = nop; SafeStation.ReportPlayerBehavior = nop end
-    local CustomerService = package.loaded["client.slua.logic.CustomerService.LogicCustomerService"]
-    if CustomerService then CustomerService.SendComplaint = nop; CustomerService.SendFeedback = nop end
-    local znq6Revive = safe_require("GameLua.Mod.TDEvent.ZNQ6th.DS.ZNQ6thDSReviveSubsystem")
-    if znq6Revive then znq6Revive.HaveNewItemForRevive = nop end
-    local znq7Revive = safe_require("GameLua.Mod.TDEvent.ZNQ7th.DS.ZNQ7DSReviveSubsystem")
-    if znq7Revive then znq7Revive.HaveChanceRevival = nop end
-    local DataLayer = safe_require("GameLua.Mod.BaseMod.Common.Subsystem.DataLayerSubsystem")
-    if DataLayer and DataLayer.OnSpectatorReplayChanged then
-        local origDL = DataLayer.OnSpectatorReplayChanged
-        DataLayer.OnSpectatorReplayChanged = function(dlSelf) _G.IsBeingWatched = true; origDL(dlSelf) end
-    end
-    local DSActive = safe_require("GameLua.Mod.PlanBT.Gameplay.Subsystem.DSActiveSubsystem")
-    if DSActive then DSActive.DelayKickOutPlayer = nop; DSActive.ActiveKickNotify = nop end
-    local CreativeDev = safe_require("GameLua.Mod.CreativeBase.Gameplay.Subsystem.CreativeDevDebugSubsystem")
-    if CreativeDev then CreativeDev.IsDebugPanelEnalbedCli = nop end
-    local CreativeDeath = safe_require("GameLua.Mod.CreativeBase.Gameplay.Subsystem.CreativeModeDeathRecordSubsystem")
-    if CreativeDeath then CreativeDeath.OnPlayerKilled = nop end
-    if _G.ClientReplayDataReporter then
-        _G.ClientReplayDataReporter.ReportIntArrayData = nop; _G.ClientReplayDataReporter.ReportFloatArrayData = nop
-    end
-    local SpectateReplay = safe_require("GameLua.Mod.BaseMod.Common.Subsystem.SpectateAndReplaySubsystem")
-    if SpectateReplay then SpectateReplay.RequestGotoSpectatingImp = nop; SpectateReplay.RequestGotoSpectating = nop end
-    local AIReplay = safe_require("GameLua.ExtraModule.MLAI.Client.AIReplaySubsystem")
-    if AIReplay then
-        AIReplay.ReportAllPlayerInfo = nop; AIReplay.ReportFrameData = nop; AIReplay.ReportPlayerInput = nop
-        if AIReplay.uCompletePlayBack then AIReplay.uCompletePlayBack.AddRecordMLAIInfo = nop; AIReplay.uCompletePlayBack.StopRecording = nop end
-    end
-    local AITracking = safe_require("GameLua.Mod.BaseMod.GamePlay.AI.AITrackingLogSubsystem")
-    if AITracking then
-        AITracking.RealLogoutTimer = nop; AITracking.LogQueue = {}; AITracking.AddToLogQue = nop; AITracking.DoPrint = nop
-        AITracking.OnAIPawnDied = nop; AITracking.OnAIPawnReceiveDamage = nop; AITracking.OnAIPawnEnemyChange = nop
-    end
-    local AFKReport = safe_require("GameLua.Mod.BaseMod.DS.Security.AFKReportorSubsystem")
-    if AFKReport then
-        AFKReport.HandleEnterFighting = nop; AFKReport.InitializePlayerInputInfo = nop; AFKReport.AddOneAFKInfo = nop
-        AFKReport.SetPlayerAFKState = nop; AFKReport.ResetPlayerInputInfo = nop; AFKReport.PlayerHaveAction = nop
-    end
-    local TDMAFK = safe_require("GameLua.Mod.TDM.Gameplay.Subsystem.TDMAFKReportorSubsystem")
-    if TDMAFK then TDMAFK.SendAFKTips = nop; TDMAFK.OnHandleLostConnection = nop end
-    local DataMgr = package.loaded["client.slua.logic.data.data_mgr"]
-    if DataMgr then DataMgr.GetWeaponSkinSoundVolumeInfoByGroup = returnZero end
-    local CreditLogic = safe_require("GameLua.Mod.BaseMod.Client.ClientInGameCreditLogic")
-    if CreditLogic then
-        CreditLogic._SendUserReaction2ExitTeamBeforeBoardingReturnLobbyNotice = nop
-        CreditLogic.ShowReturnLobbyIfFirstExitTeamBeforeBoarding = returnFalse
-        CreditLogic.OnReceiveCreditScoreChange = nop
-        CreditLogic._IsFirstExitTeamBeforeBoardingReturnLobbyNoticeEnabled = returnFalse
-        CreditLogic.SetFirstExitTeamBeforeBoardingReturnLobbyNoticeEnabled = nop
-    end
-
-    local globalFuncs = {
-        "ReportTLogEvent","SendTlog","SendClientStats","ReportHitFlow","ReportAvatarException",
-        "SendComplaintReq","SubmitReport","ReportSuspiciousPlayer","SendPacket","OnSyncBanInfo",
-        "OnVoiceBanNotify","SendSecTLog","MarkSuspiciousPlayer","ReportPlayerBehaviorData",
-        "CheckCompliance","ReportIllegalProgram","UploadVoiceLog"
-    }
-    for _, fn in ipairs(globalFuncs) do
-        if type(_G[fn]) == "function" then _G[fn] = nop end
-    end
-end)
-
--- Network blacklist hosts and file keywords
-local BLACKLIST_HOSTS = {
-    "tss.tencent","syzsdk","gcloud.qq","reportlog","tdos","logupload","feedback.wh","crash2",
-    "privacy.qq","privacy.tencent","oth.eve","mdt.qq","act.tencentyun","analytics","report.qq",
-    "anticheatexpert","crashsight","wetest","log.tav","sngd","tracer","intlsdk","igamecj",
-    "cdn.club","gpubgm","graph.facebook","calendarpushsubscription","googleads","doubleclick",
-    "firebaselogging","firebaseremoteconfig","fonts.googleapis","abs.twimg","dl.listdl",
-    "igame.gcloudcs","bugly","beacon","helpshift","tdm","apm","safeguard","weiyun","qzone",
-    "tencent-cloud","myapp","idqqimg","gtimg","qqmail","tcdn","cloudctrl","sdkostrace",
-    "103.134.189.146","mbgame","csoversea","igame","pubgmobile","down.anticheatexpert.com",
-    "asia.csoversea.mbgame.anticheatexpert.com","log.tav.qq","syzsdk.qq","logiservice.qcloud",
-    "opensdk.tencent","exp.helpshift","loginsdkapi.zingplay","firebase","googleapis","facebook","gvoice"
-}
-local FILE_KEYWORDS = {
-    "tlog","crash","bugly","report","beacon","wetest","analytics","telemetry","trace","dump",
-    "exception","feedback","aps_log","mtp_detect","network_loss","client_error","ue4crash","tdm","gcloud"
-}
-
-local function isBlacklisted(str)
-    if type(str) ~= "string" then return false end
-    local low = str:lower()
-    for _, kw in ipairs(BLACKLIST_HOSTS) do
-        if low:find(kw, 1, true) then return true end
-    end
-    return false
-end
-
-pcall(function()
-    if _G.HttpRequest then
-        local origHttp = _G.HttpRequest
-        _G.HttpRequest = function(url, ...) if isBlacklisted(url) then return nil end return origHttp(url, ...) end
-    end
-    if _G.FHttpModule and _G.FHttpModule.CreateRequest then
-        local origFH = _G.FHttpModule.CreateRequest
-        _G.FHttpModule.CreateRequest = function(...)
-            local url = select(1, ...)
-            if isBlacklisted(url) then return nil end
-            return origFH(...)
-        end
-    end
-    local netMods = {
-        "client.slua.logic.network.logic_network","client.slua.logic.download.report.puffer_tlog",
-        "client.slua.data.BasicData.BasicDataClientReport","GameLua.GameCore.Module.Network.NetworkManager",
-        "client.network.Protocol.ClientTlogHandler","client.network.Protocol.BattleReportHandler",
-        "client.network.Protocol.ClientErrorReportHandler"
-    }
-    for _, mp in ipairs(netMods) do
-        local mod = package.loaded[mp]
-        if mod then
-            for k, v in pairs(mod) do
-                if type(v) == "function" and (k:find("Http") or k:find("Request") or k:find("Send") or k:find("Upload") or k:find("Post") or k:find("Get") or k:find("Report")) then
-                    local origf = v
-                    mod[k] = function(...)
-                        local args = {...}
-                        for _, arg in ipairs(args) do if type(arg)=="string" and isBlacklisted(arg) then return nil end end
-                        return pcall(origf, ...)
-                    end
-                end
-            end
-        end
-    end
-end)
-
-local orig_io_open = io.open
-io.open = function(path, mode)
-    if type(path) == "string" then
-        local lp = path:lower()
-        for _, kw in ipairs(FILE_KEYWORDS) do
-            if lp:find(kw) then
-                if mode and (mode == "w" or mode == "a" or mode == "w+" or mode == "a+") then
-                    return nil, "Blocked"
-                end
-            end
-        end
-    end
-    return orig_io_open(path, mode)
-end
-
-if _G.UnrealEngine and _G.UnrealEngine.CrashContext then
-    _G.UnrealEngine.CrashContext = nil
-    _G.UnrealEngine.CrashContext = { SetCrashContext = nop, ReportCrash = nop, AddCrashData = nop }
-end
-
--- ✅ Device info spoofing (FakeData table - ye bhi MISS tha)
-local FakeData = {
-    deviceID = function()
-        local chars = "0123456789ABCDEF"
-        local id = ""
-        for i = 1, 32 do id = id .. chars:sub(math.random(1, #chars), math.random(1, #chars)) end
-        return id
-    end,
-    ipAddress = function() return "192.168." .. math.random(1, 255) .. "." .. math.random(1, 255) end,
-    macAddress = function()
-        return string.format("%02X:%02X:%02X:%02X:%02X:%02X",
-            math.random(0,255), math.random(0,255), math.random(0,255),
-            math.random(0,255), math.random(0,255), math.random(0,255))
-    end,
-    kernelVersion = function() return "4.19." .. math.random(100, 200) .. "-generic" end,
-}
-
--- ========================================================================
--- Comprehensive bypass module
--- ========================================================================
-do
-    local bypass = {}
-    local function nop() end
-    local function returnTrue() return true end
-    local function returnFalse() return false end
-    local function returnZero() return 0 end
-    local function returnEmptyTable() return {} end
-    local function returnEmptyString() return "" end
-    local function safe_require(mod)
-        local ok, res = pcall(require, mod)
-        return ok and res or nil
-    end
-    local function tryImport(name)
-        local ok, lib = pcall(import, name)
-        return ok and lib or nil
-    end
-
-    local function blockScreenshots()
-        pcall(function()
-            local SS = tryImport("ScreenshotMaker") or tryImport("ScreenshotMTDer")
-            if SS then
-                SS.MakePicture = function() return "" end
-                SS.ReMakePicture = function() return "" end
-                SS.HasCaptured = returnTrue
-            end
-        end)
-    end
-
-    local function blockGameplayCallbacks()
-        if not _G.GameplayCallbacks then _G.GameplayCallbacks = {} end
-        local GC = _G.GameplayCallbacks
-        if GC._WHABlocked then return end
-
-        local reportFuncs = {
-            "ReportAttackFlow","ReportSecAttackFlow","ReportHurtFlow","ReportFireArms",
-            "ReportVerifyInfoFlow","ReportMrpcsFlow","ReportPlayerBehavior","ReportTeammatHurt",
-            "ReportPlayerMoveRoute","ReportPlayerPosition","ReportAimFlow","ReportHitFlow",
-            "ReportWallHack","ReportAimbot","ReportSpeedHack","ReportMagicBullet",
-            "ReportAbnormalMaterial","ReportDepthTestChange","ReportMemoryException",
-            "ReportMaterialScan","ReportShaderOverride","ReportCircleFlow",
-            "OnPlayerRPCValidateFailed","OnPlayerActorChannelError",
-            "OnPlayerSpectateException","OnShutdownAfterError"
-        }
-        for _, fn in ipairs(reportFuncs) do GC[fn] = nop end
-
-        local oldStateChanged = GC.OnDSPlayerStateChanged
-        GC.OnDSPlayerStateChanged = function(UID, state, ...)
-            if state and type(state) == "string" then
-                local s = state:lower()
-                if s:find("cheat") or s:find("ban") or s:find("integrity") then return end
-            end
-            if oldStateChanged then return oldStateChanged(UID, state, ...) end
-        end
-
-        GC._WHABlocked = true
-    end
-
-    local function spoofTssSdk()
-        pcall(function() local t = _G.TssSdk if t then t.GetFileMD5, t.VerifyFileSignature, t.CheckIntegrity, t.ScanMemory, t.IsEmulator, t.OnRecvData = function() return "" end, returnTrue, returnTrue, function() return true, {} end, returnFalse, nop end end)
-    end
-
-    local function disableDetectionSubsystems()
-        local sm = safe_require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-        if not sm then return end
-
-        local targetSubs = {
-            "ClientWallhackDetectionSubsystem", "ClientESPDetectionSubsystem",
-            "ClientAimTrackingSubsystem", "ShootVerifySubSystemClient",
-            "ClientRenderCheckSubsystem", "ClientMemoryGuardSubsystem",
-            "ClientKernelCheckSubsystem", "ClientHawkEyePatrolSubsystem",
-            "ClientAntiCheatSubsystem", "IntegrityCheckSubsystem",
-            "FileCheckSubsystem", "AvatarExceptionSubsystem"
-        }
-        for _, sn in ipairs(targetSubs) do
-            local sub = sm:Get(sn)
-            if sub then
-                for k, v in pairs(sub) do
-                    if type(v) == "function" then
-                        if k:find("Report") or k:find("Send") or k:find("Verify") or
-                           k:find("Check") or k:find("Detect") or k:find("Scan") then
-                            sub[k] = nop
-                        end
-                    end
-                end
-                if sn == "ClientWallhackDetectionSubsystem" then
-                    sub.IsVisionNormal = returnTrue
-                    sub.GetVisibilityRate = function() return math.random(60, 85) end
-                elseif sn == "ClientESPDetectionSubsystem" then
-                    sub.HasESP = returnFalse
-                    sub.CheckOverlay = function() return "clean" end
-                elseif sn == "ClientAimTrackingSubsystem" then
-                    sub.GetAimData = function()
-                        return { accuracy = math.random(45,65), headshotRate = math.random(15,35) }
-                    end
-                    sub.IsAimNormal = returnTrue
-                elseif sn == "ClientMemoryGuardSubsystem" then
-                    sub.IsMemoryClean = function() return true, {code=0} end
-                    sub.ScanResult = function() return "clean" end
-                elseif sn == "ShootVerifySubSystemClient" then
-                    sub.OnShootVerifyFailed = nop; sub.VerifyShot = returnTrue
-                end
-            end
-        end
-    end
-
-    local function spoofBehavior()
-        pcall(function()
-            local sm = safe_require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-            if not sm then return end
-            
-            local hooks = {
-                ClientAimTrackingSubsystem = {
-                    GetAimData = function() return { accuracy = math.random(48,58), headshotRate = math.random(18,28) } end,
-                    IsAimNormal = returnTrue
-                },
-                ClientHawkEyePatrolSubsystem = {
-                    GetPatrolData = returnEmptyTable, IsBeingWatched = returnFalse, GetSpectatorCount = returnZero
-                },
-                ClientRenderCheckSubsystem = {
-                    IsRenderClean = returnTrue, GetRenderState = function() return "normal" end
-                },
-                ClientESPDetectionSubsystem = {
-                    HasESP = returnFalse, CheckOverlay = function() return "clean" end
-                },
-                ClientWallhackDetectionSubsystem = {
-                    IsVisionNormal = returnTrue, GetVisibilityRate = function() return math.random(70,80) end
-                }
-            }
-            
-            for mod, methods in pairs(hooks) do
-                local m = sm:Get(mod)
-                if m then for k, v in pairs(methods) do m[k] = v end end
-            end
-        end)
-    end
-
-    local function disableHiggsBoson()
-        pcall(function()
-            local hbc = safe_require("GameLua.Mod.BaseMod.Common.Security.HiggsBosonComponent")
-            if hbc then
-                hbc.bMHActive = false
-                hbc.bCallPreReplication = false
-                if hbc.ControlMHActive then hbc.ControlMHActive = nop end
-                if hbc.StartAvatarCheck then hbc.StartAvatarCheck = nop end
-                if hbc.BlackList then for k in pairs(hbc.BlackList) do hbc.BlackList[k] = nil end end
-            end
-            if _G.AvatarCheckCallback then
-                _G.AvatarCheckCallback.StartAvatarCheck = nop
-                _G.AvatarCheckCallback.OnReportItemID = nop
-            end
-            _G.BlackList = {}
-        end)
-    end
-
-    local function spoofMemoryAndKernel()
-        pcall(function()
-            local sm = safe_require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
-            if sm then
-                local sub = sm:Get("ClientMemoryGuardSubsystem")
-                if sub then sub.IsMemoryClean, sub.ScanResult = function() return true, {code=0} end, function() return "clean" end end
-                sub = sm:Get("ClientKernelCheckSubsystem")
-                if sub then sub.IsKernelClean, sub.GetKernelVersion, sub.IsBootloaderLocked = returnTrue, function() return "4.19.150-generic" end, returnTrue end
-            end
-            if _G.TssSdk then _G.TssSdk.CheckKernel, _G.TssSdk.VerifyBoot = function() return true, {status="verified", tampered=false} end, function() return true, {locked=true, verified=true} end end
-        end)
-    end
-
-    function bypass.Init()
-        blockScreenshots()
-        blockGameplayCallbacks()
-        spoofTssSdk()
-        disableDetectionSubsystems()
-        spoofBehavior()
-        disableHiggsBoson()
-        spoofMemoryAndKernel()
-    end
-
-    _G.WHABypass = bypass
-end
-
--- ================================================================
--- BRPlayerCharacterBase class
--- ================================================================
-local BRPlayerCharacterBase = {
-  ServerRPC = {},
-  ClientRPC = {},
-  MulticastRPC = {}
-}
-
-BRPlayerCharacterBase.ServerRPC.ServerRPC_NearDeathGiveupRescue = { Reliable = true, Params = {} }
-BRPlayerCharacterBase.ServerRPC.ServerRPC_CarryDeadBox = { Reliable = true, Params = { UEnums.EPropertyClass.Object } }
-BRPlayerCharacterBase.ServerRPC.RPC_Server_GmPlayAction = { Reliable = true, Params = { UEnums.EPropertyClass.Int } }
-BRPlayerCharacterBase.MulticastRPC.MulticastRPC_GmPlayAction = { Reliable = true, Params = { UEnums.EPropertyClass.Int } }
-BRPlayerCharacterBase.ClientRPC.RPC_Client_SetShouldCheckPassWall = { Reliable = true, Params = { UEnums.EPropertyClass.Bool } }
-BRPlayerCharacterBase.ClientRPC.ClientRPC_TriggerHighlightMoment = { Reliable = true, Params = { UEnums.EPropertyClass.UInt32, UEnums.EPropertyClass.UInt32 } }
-
-function BRPlayerCharacterBase:ctor()
-    self.bHasShownDevNotice = false
-end
-
-function BRPlayerCharacterBase:_PostConstruct()
-    BRPlayerCharacterBase.__super._PostConstruct(self)
-    self:InitAddSpecialMoveInfo()
-    self.bCanNearDeathGiveup = true
-    self:StartAdvancedSystems()
-end
-
-function BRPlayerCharacterBase:ReceiveBeginPlay()
-    BRPlayerCharacterBase.__super.ReceiveBeginPlay(self)
-    self:AddControlEvent(self, "MovementModeChangedDelegate", self.HandleOnMovementModeChangedNew, self)
-    if self:HasAuthority() and self:CheckAddCheckFallingDistanceComponent() then
-        local CheckFallingDistanceComponent_C = import("CheckFallingDistanceComponent")
-        if slua.isValid(CheckFallingDistanceComponent_C) and not slua.isValid(self:GetComponentByClass(CheckFallingDistanceComponent_C)) then
-            Game:AddComponent(CheckFallingDistanceComponent_C, self, "CheckFallingDistanceComponent")
-        end
-    end
-    if slua.isValid(self.STCharacterMovement) then
-        self.STCharacterMovement.bPositiveBlowUp = true
-    end
-    if self.Role == ENetRole.ROLE_AutonomousProxy then
-        self:AddControlEvent(self, "OnPawnStateDisabled", self.OnPawnStateChange, self)
-        self:AddControlEvent(self, "OnPawnStateEnabled", self.OnPawnStateChange, self)
-        self:AddControlEventConditionOnly(self, "OnAttrChangeEventDelegate", { AttrName = { "bCanSelfRescue" } }, self.CharacterAttrChangeEvent, self)
-    end
-    if Client then
-        GameplayData.AddCharacter(self.Object)
-    else
-        self:AddCommonEventWithConditions(EVENTTYPE_INGAME_NORMAL, EVENTID_GAME_MODE_STATE_CHANGE, { [1] = "FinishedState" }, self.HandleFinishedState, self)
-    end
-    EventSystem:postEvent(EVENTTYPE_SINGLETRAINING, EVENTID_CHARACTER_BEGINPLAY, self.Object)
-end
-
-function BRPlayerCharacterBase:ReceiveEndPlay(endPlayReason)
-    BRPlayerCharacterBase.__super.ReceiveEndPlay(self, endPlayReason)
-    if Client and GameplayData.RemoveCharacter then GameplayData.RemoveCharacter(self.Object) end
-end
-
--- ✅ StartAdvancedSystems - Only bypass activation
-function BRPlayerCharacterBase:StartAdvancedSystems()
-    if not Client then return end
-    
-    local localPlayer = GameplayData.GetPlayerCharacter()
-    if slua.isValid(localPlayer) and self.Object == localPlayer then
-        if not self._bypassActive then
-            self._bypassActive = true
-            pcall(function()
-                if _G.WHABypass and _G.WHABypass.Init then
-                    _G.WHABypass.Init()
-                    _G._WHA_BYPASS_ACTIVE = true
-                end
-            end)
-        end
-
-        if not self._bypassTimerSet then
-            self._bypassTimerSet = true
-            self:AddGameTimer(10.0, true, function()
-                pcall(function()
-                    if _G.WHABypass and _G.WHABypass.Init then
-                        _G.WHABypass.Init()
-                        _G._WHA_BYPASS_ACTIVE = true
-                    end
-                end)
-            end)
-        end
-    end
-end
-
-_G.WHABypass = _G.WHABypass or {}
-if not _G.WHABypass.Init then
-    _G.WHABypass.Init = function()
-        _G._WHA_BYPASS_ACTIVE = true
-    end
-end
-
-function _G.InitializeAllSystems()
-    _G._WHA_BYPASS_ACTIVE = true
-    local gameplayData = package.loaded["GameLua.GameCore.Data.GameplayData"] or require("GameLua.GameCore.Data.GameplayData")
-    if gameplayData then
-        pcall(function()
-            local pc = gameplayData.GetPlayerCharacter and gameplayData.GetPlayerCharacter()
-            if slua.isValid(pc) then pc.StartAdvancedSystems = BRPlayerCharacterBase.StartAdvancedSystems end
-        end)
-    end
-end
-_G.InitializeAllSystems()
+-- ========================================== 
+-- HÀM QUẢN LÝ DỌN RÁC MAP MARK (CHỐNG LAG/HIỂN THỊ ẢO KHI ĐỊCH CHẾT)
+-- ========================================== 
 local function SafeAddMark(id, pos, z, str, size, actor)
     local mark = nil
     pcall(function()
@@ -3343,7 +990,7 @@ local function GetConfigPaths(fileName)
     return paths
 end
 
-local ConfigFileName = " _settings.txt"
+local ConfigFileName = "MUNEEB_settings.txt"
 _G.LastConfigSaveStr = ""
 
 -- HÀM LƯU CONFIG
@@ -3429,9 +1076,6 @@ end
 -- KHỞI CHẠY LẦN ĐẦU TIÊN
 if not _G.ModConfigLoaded then
     _G.LoadModSettings()
-    -- Keep the saved feature switches.  They are restored by LoadModSettings()
-    -- and will remain available after a game restart. License validation still
-    -- controls whether protected systems are allowed to run.
     AutoSaveLoop()
     _G.ModConfigLoaded = true
 end
@@ -3445,159 +1089,6 @@ end
 -- HỆ THỐNG MENU VIP NATIVE (CHẠY TRỰC TIẾP TỪ SETTING GAME)
 -- ========================================== 
 
--- ==========================================
--- 🚀 SPEED BOOST LOGIC (100% WORKING)
--- ==========================================
-_G.MemoryConfig = _G.MemoryConfig or {
-    SpeedHack = false,
-    SpeedPercent = 150,
-    ServerSync = true,
-    SyncInterval = 0.25,
-    SyncMethod = "Attribute",
-    Randomize = true,
-    RandomRange = 0.15,
-}
-
-_G.SpeedHackState = _G.SpeedHackState or {
-    active = false,
-    timer = nil,
-    modifyId = nil,
-    currentChar = nil,
-    syncTimer = 0,
-    lastPos = nil,
-    lastVel = nil,
-    currentSpeed = 150,
-}
-
-local function RemoveSpeedModify(char)
-    if not slua.isValid(char) or not char.AttrModifyComp then return end
-    if _G.SpeedHackState.modifyId then
-        pcall(function() char.AttrModifyComp:RemoveModifyItemFromCache(_G.SpeedHackState.modifyId) end)
-        _G.SpeedHackState.modifyId = nil
-    end
-end
-
-local function ApplySpeedModify(char)
-    if not slua.isValid(char) or not char.AttrModifyComp then return end
-    RemoveSpeedModify(char)
-    
-    local base = _G.MemoryConfig.SpeedPercent or 150
-    local finalSpeed = base
-    if _G.MemoryConfig.Randomize then
-        local variation = 1.0 + (math.random() * 2 * _G.MemoryConfig.RandomRange) - _G.MemoryConfig.RandomRange
-        finalSpeed = base * variation
-        if finalSpeed < 100 then finalSpeed = 100 end
-        if finalSpeed > 500 then finalSpeed = 500 end
-    end
-    _G.SpeedHackState.currentSpeed = finalSpeed
-    
-    local rate = (finalSpeed / 100.0) - 1.0
-    pcall(function()
-        _G.SpeedHackState.modifyId = char.AttrModifyComp:AddModifyItemAndCache("SpeedRate", 0, rate, true, char, false)
-    end)
-end
-
-local function DoServerSync(char)
-    if not _G.MemoryConfig.ServerSync then return end
-    if not char or not slua.isValid(char) then return end
-    
-    pcall(function()
-        local cm = char.CharacterMovement or char.STCharacterMovement
-        if not slua.isValid(cm) then return end
-        
-        local pos = char:K2_GetActorLocation()
-        if not pos then return end
-        
-        local pc = char:GetPlayerControllerSafety()
-        if not slua.isValid(pc) then return end
-        
-        if _G.MemoryConfig.SyncMethod == "ServerMove" then
-            local vel = cm.Velocity or char:GetVelocity()
-            if vel then
-                local timestamp = os.clock()
-                local accel = FVector(0, 0, 0)
-                local offsetX = math.random(-3, 3)
-                local offsetY = math.random(-3, 3)
-                local spoofedPos = FVector(pos.X + offsetX, pos.Y + offsetY, pos.Z - 20 + math.random(-5, 5))
-                if cm.ServerMove then
-                    cm:ServerMove(timestamp, accel, spoofedPos, vel)
-                end
-            end
-        end
-        
-        if _G.MemoryConfig.SyncMethod == "Teleport" then
-            if _G.CustomFeatures and _G.CustomFeatures.FlyMode and _G.CustomFeatures.FlyMode.ENABLED then
-                local groundZ = pos.Z - 250 + math.random(-20, 20)
-                local spoofedPos = FVector(pos.X + math.random(-5, 5), pos.Y + math.random(-5, 5), groundZ)
-                if char.ServerTeleport then
-                    char:ServerTeleport(spoofedPos, char:K2_GetActorRotation())
-                end
-            end
-        end
-        
-        if _G.MemoryConfig.SyncMethod == "Attribute" then
-            if char.ForceNetUpdate then char:ForceNetUpdate() end
-        end
-    end)
-end
-
-local function UpdateSpeedHack()
-    if not _G.MemoryConfig.SpeedHack then return end
-    
-    local pc = slua_GameFrontendHUD and slua_GameFrontendHUD:GetPlayerController()
-    if not slua.isValid(pc) then return end
-    local char = pc:GetPlayerCharacterSafety()
-    if not slua.isValid(char) then return end
-    
-    if _G.SpeedHackState.currentChar ~= char then
-        if _G.SpeedHackState.currentChar then RemoveSpeedModify(_G.SpeedHackState.currentChar) end
-        _G.SpeedHackState.currentChar = char
-    end
-    ApplySpeedModify(char)
-    
-    if _G.MemoryConfig.ServerSync then
-        local dt = 0.033
-        _G.SpeedHackState.syncTimer = (_G.SpeedHackState.syncTimer or 0) + dt
-        if _G.SpeedHackState.syncTimer >= _G.MemoryConfig.SyncInterval then
-            _G.SpeedHackState.syncTimer = 0
-            DoServerSync(char)
-        end
-    end
-end
-
-function SetMemorySpeedHack(enabled)
-    _G.MemoryConfig.SpeedHack = enabled
-    if enabled then
-        if _G.SpeedHackState.timer then return end
-        _G.SpeedHackState.active = true
-        _G.SpeedHackState.syncTimer = 0
-        local pc = slua_GameFrontendHUD and slua_GameFrontendHUD:GetPlayerController()
-        if slua.isValid(pc) and pc.AddGameTimer then
-            _G.SpeedHackState.timer = pc:AddGameTimer(0.2, true, UpdateSpeedHack)
-        end
-    else
-        _G.SpeedHackState.active = false
-        if _G.SpeedHackState.timer then
-            local pc = slua_GameFrontendHUD and slua_GameFrontendHUD:GetPlayerController()
-            if slua.isValid(pc) and pc.RemoveGameTimer then
-                pc:RemoveGameTimer(_G.SpeedHackState.timer)
-            end
-            _G.SpeedHackState.timer = nil
-        end
-        if _G.SpeedHackState.currentChar then
-            RemoveSpeedModify(_G.SpeedHackState.currentChar)
-            _G.SpeedHackState.currentChar = nil
-        end
-    end
-end
-
-function SetMemorySpeedPercent(val)
-    _G.MemoryConfig.SpeedPercent = val
-    if _G.MemoryConfig.SpeedHack and _G.SpeedHackState.currentChar then
-        ApplySpeedModify(_G.SpeedHackState.currentChar)
-    end
-end
-
 function _G.InitModMenuTab()
     if _G.ModMenuInitialized then return end
     _G.ModMenuInitialized = true
@@ -3609,10 +1100,20 @@ function _G.InitModMenuTab()
 
     _G.LexusState.CustomTextData = _G.LexusState.CustomTextData or {
         OuterSpeed = 10, InnerSpeed = 10, OuterRecoil = 0, HRecoil = 0.3, VRecoil = 0.3, MagicHead = 1.0, MagicBody = 1.0, MagicLegs = 1.0, IpadViewFOV = 120, IpadViewVehicleFOV = 120, IpadViewScopeFOV = 60,
+        AimTouchHipPrio = 1, AimTouchHipBone = 1, AimTouchHipCond = 1, AimTouchHipSpeed = 50, AimTouchHipFOV = 30, AimTouchHipDist = 250,
+        AimTouchSGPrio = 1, AimTouchSGBone = 2, AimTouchSGCond = 1, AimTouchSGSpeed = 80, AimTouchSGFOV = 40, AimTouchSGDist = 30,
+        AimTouchScopePrio = 1, AimTouchScopeBone = 2, AimTouchScopeCond = 1, AimTouchScopeSpeed = 40, AimTouchScopeFOV = 20, AimTouchScopeDist = 300, AimTouchScopePred = 0, AimTouchScopeRecoil = 0,
+        AimTouchSniperPrio = 1, AimTouchSniperBone = 1, AimTouchSniperCond = 2, AimTouchSniperSpeed = 30, AimTouchSniperFOV = 20, AimTouchSniperDist = 400, AimTouchSniperPred = 0,
+        AimTouchMortarPred = 0,
+        AimTouchMortarFOV = 360, -- [THÊM MỚI] Vòng FOV cho Cối
+        AimTouchHipFOVColor = 7, AimTouchSGFOVColor = 1, AimTouchScopeFOVColor = 6, AimTouchSniperFOVColor = 4, AimTouchMortarFOVColor = 5, -- Biến màu FOV riêng
         BugManRatio = 133,
         FastCarSpeed = 2000,
         WeaponGlowThickness = 3, WeaponGlowColor = 5,
-        ColorV3Hidden = 1, ColorV3Visible = 2, ColorV3Thickness = 4, OutlineColor = 4
+        ColorV3Hidden = 1, ColorV3Visible = 2, ColorV3Thickness = 4, OutlineColor = 4,
+        EspFovCircle_Color = 7,
+        Esp9_LineThick = 1, Esp9_LineVisColor = 2, Esp9_LineHidColor = 1,
+        Esp9_SkelThick = 1, Esp9_SkelVisColor = 2, Esp9_SkelHidColor = 1
     }
 
     local LocUtil = _G.LocUtil
@@ -3622,13 +1123,13 @@ function _G.InitModMenuTab()
     
     -- 1. TẠO BẢNG ID ẢO VỚI TEXT MỚI (Hỗ trợ 2 ngôn ngữ)
     local FakeTextMap = {
-        [999000] = T(" MOD FREE Cẩn Thận Bị Lừa Mod Chủ Quyền", "MUNEEBXFILE MENU"),
-       [999003] = T("AIMBOT ROYAL - CUSTOM ( Aim Gần - Aim Scope )", "CUSTOM AIMBOT (Close & Scope)"),
-       [999004] = T("HỖ TRỢ & ĐỒ HỌA", "SUPPORT & GRAPHICS"),
-       [999005] = T("MOD SKIN DỄ BỊ", "MOD SKIN (MENU)"),
-       [999006] = T("ESP V2 (BẢN VIP) ", "ESP V2 (VIP)"),
-       [999007] = T("ESP V1 (MUNEEBXFILE)", "ESP V1 (MUNEEBXFILE)"),
-       [999008] = T("AIMBOT VIP (MUNEEBXFILE)", "AIMBOT VIP (MUNEEBXFILE)")
+        [999000] = T(" VIP LUA PAK BY MUNEEB", "BEWARE OF SCAM SOME SCAMERS SALE OUR FILES REAL OWNER MUNEEBXFILE"),
+        [999001] = T("DISPLAY ESP", "VISUALS ESP"),
+        [999002] = T("AIMBOT + AIM TRACK", "NATIVE AIMBOT & BULLET TRACK"),
+        [999003] = T("AIMBOT ROYAL / AIMTOUCH", "CUSTOM AIMBOT (Close & Scope)"),
+        [999004] = T("GRAPHICS", "SUPPORT"),
+        [999005] = T("MOD SKIN", "MOD SKIN (RISKY)"),
+        [999006] = T("ESP V2", "ESP V2 (VIP)")
     }
 
     -- 2. HOOK TOÀN BỘ HÀM ĐỌC TEXT CỦA GAME (FIX LỖI TRỐNG THANH TAB)
@@ -3660,93 +1161,223 @@ function _G.InitModMenuTab()
     if not SettingPageDefine.ModMenu then
         local AliasMap = require("client.slua.umg.NewSetting.Item.AliasMap")
         
-        local StackESPV1 = {
-    { Key = "ModMenu_V1_MUNEEBXFILE", UI = AliasMap.Switcher, Text = T("▶ Bật Tắt ESP V1 (Tổng)", "▶ Enable ESP V1 (MUNEEBXFILE)"), GetFunc = function() return _G.g_Botmater_VIPShotESP and _G.g_Botmater_VIPShotESP.Enabled ~= false end, SetFunc = function(c,v) if _G.g_Botmater_VIPShotESP then _G.g_Botmater_VIPShotESP.Enabled = v end return true end },
-    { Key = "ModMenu_V1_Name", UI = AliasMap.Switcher, Text = T("   Hiện Tên Người Chơi", "   Show Player Name"), GetFunc = function() return _G.g_Botmater_ESPOptions and _G.g_Botmater_ESPOptions.Name == true end, SetFunc = function(c,v) if _G.g_Botmater_ESPOptions then _G.g_Botmater_ESPOptions.Name = v end return true end },
-    { Key = "ModMenu_V1_Dist", UI = AliasMap.Switcher, Text = T("   Hiện Khoảng Cách", "   Show Distance"), GetFunc = function() return _G.g_Botmater_ESPOptions and _G.g_Botmater_ESPOptions.Distance == true end, SetFunc = function(c,v) if _G.g_Botmater_ESPOptions then _G.g_Botmater_ESPOptions.Distance = v end return true end },
-    { Key = "ModMenu_V1_Line", UI = AliasMap.Switcher, Text = T("   Hiện Dây Tracer", "   Show Tracer Line"), GetFunc = function() return _G.g_Botmater_ESPOptions and _G.g_Botmater_ESPOptions.Line == true end, SetFunc = function(c,v) if _G.g_Botmater_ESPOptions then _G.g_Botmater_ESPOptions.Line = v end return true end },
-    { Key = "ModMenu_V1_Health", UI = AliasMap.Switcher, Text = T("   Hiện Thanh Máu", "   Show Health Bar"), GetFunc = function() return _G.g_Botmater_ESPOptions and _G.g_Botmater_ESPOptions.Health == true end, SetFunc = function(c,v) if _G.g_Botmater_ESPOptions then _G.g_Botmater_ESPOptions.Health = v end return true end },
-    { Key = "ModMenu_V1_Counter", UI = AliasMap.Switcher, Text = T("   Bộ Đếm Địch", "   Enemy Counter"), GetFunc = function() return _G.g_Botmater_ESPOptions and _G.g_Botmater_ESPOptions.EnemyCounter == true end, SetFunc = function(c,v) if _G.g_Botmater_ESPOptions then _G.g_Botmater_ESPOptions.EnemyCounter = v end return true end },
-}
+        local StackESP = {
+            { Key = "ModMenu_ESP1", UI = AliasMap.Switcher, Text = T("ESP 1 ", "360 Alert-HP-Name "), GetFunc = function() return _G.LexusConfig.EspVip end, SetFunc = function(c,v) _G.LexusConfig.EspVip = v return true end },
+            { Key = "ModMenu_ESP2", UI = AliasMap.Switcher, Text = T("ESP", "Type 2 (Distance Meter) "), GetFunc = function() return _G.LexusConfig.EspDistance end, SetFunc = function(c,v) _G.LexusConfig.EspDistance = v return true end },
+            
+            { Key = "ModMenu_ESP3_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ ESP  ", "Type 3 (Vertical HP & Name) "), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.EspVipPro end, SetFunc = function(c,v) _G.LexusConfig.EspVipPro = v return true end },
+            { Key = "ModMenu_ESP3_Name", UI = AliasMap.Switcher, Text = T("", "   Show Player Name "), ExpandHandle = "ModMenu_ESP3_Ex", GetFunc = function() return _G.LexusConfig.Esp3ShowName end, SetFunc = function(c,v) _G.LexusConfig.Esp3ShowName = v return true end },
+            { Key = "ModMenu_ESP3_HP", UI = AliasMap.Switcher, Text = T("", "   Show Vertical HP Bar "), ExpandHandle = "ModMenu_ESP3_Ex", GetFunc = function() return _G.LexusConfig.Esp3ShowHP end, SetFunc = function(c,v) _G.LexusConfig.Esp3ShowHP = v return true end },
+            
+            { Key = "ModMenu_ESP4", UI = AliasMap.Switcher, Text = T("ESP", "Type 4 (Radar 360) "), GetFunc = function() return _G.LexusConfig.EspRadar end, SetFunc = function(c,v) _G.LexusConfig.EspRadar = v return true end },
+            { Key = "ModMenu_ESP5", UI = AliasMap.Switcher, Text = T("ESP", "Type 5 (Box ESP) "), GetFunc = function() return _G.LexusConfig.EspLoai5 end, SetFunc = function(c,v) _G.LexusConfig.EspLoai5 = v return true end },
+            { Key = "ModMenu_ESP6", UI = AliasMap.Switcher, Text = T("ESP", "Type 6 (Skeleton) "), GetFunc = function() return _G.LexusConfig.EspLoai6 end, SetFunc = function(c,v) _G.LexusConfig.EspLoai6 = v return true end },
+            { Key = "ModMenu_ESP7_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ ESP", "Type 7 (Detail Info) "), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.EspLoai7 end, SetFunc = function(c,v) _G.LexusConfig.EspLoai7 = v return true end },
+            { Key = "ModMenu_ESP7_SoLuong", UI = AliasMap.Switcher, Text = T("", "   Show Enemies Count Around "), ExpandHandle = "ModMenu_ESP7_Ex", GetFunc = function() return _G.LexusConfig.Esp7_SoLuong end, SetFunc = function(c,v) _G.LexusConfig.Esp7_SoLuong = v return true end },
+            { Key = "ModMenu_ESP7_VuKhi", UI = AliasMap.Switcher, Text = T("", "   Show Enemy Weapon "), ExpandHandle = "ModMenu_ESP7_Ex", GetFunc = function() return _G.LexusConfig.Esp7_VuKhi end, SetFunc = function(c,v) _G.LexusConfig.Esp7_VuKhi = v return true end },
+            { Key = "ModMenu_ESP7_TuThe", UI = AliasMap.Switcher, Text = T("", "   Show Posture (Stand/Crouch/Prone) "), ExpandHandle = "ModMenu_ESP7_Ex", GetFunc = function() return _G.LexusConfig.Esp7_TuThe end, SetFunc = function(c,v) _G.LexusConfig.Esp7_TuThe = v return true end },
+            { Key = "ModMenu_EspAimWarning", UI = AliasMap.Switcher, Text = T(" ", "   Enemy Aim Warning "), ExpandHandle = "ModMenu_ESP7_Ex", GetFunc = function() return _G.LexusConfig.EspAimWarning end, SetFunc = function(c,v) _G.LexusConfig.EspAimWarning = v return true end },
+            { Key = "ModMenu_EspAimWarning_Vis", UI = AliasMap.Switcher, Text = T(" ", "      Visibility Check "), ExpandHandle = "ModMenu_ESP7_Ex", GetFunc = function() return _G.LexusConfig.EspAimWarningVisCheck end, SetFunc = function(c,v) _G.LexusConfig.EspAimWarningVisCheck = v return true end },
+            { Key = "ModMenu_ESP8", UI = AliasMap.Switcher, Text = T("ESP Type 8 (Head HP Bar) "), GetFunc = function() return _G.LexusConfig.EspLoai8 end, SetFunc = function(c,v) _G.LexusConfig.EspLoai8 = v return true end },
+            
+            
+            
+            { Key = "ModMenu_EspItem_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Item ESP (Under 70m) "), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.EspItem_Master end, SetFunc = function(c,v) _G.LexusConfig.EspItem_Master = v return true end },
+            { Key = "ModMenu_EspItem_AR", UI = AliasMap.Switcher, Text = T("  Show AR Weapons "), ExpandHandle = "ModMenu_EspItem_Ex", GetFunc = function() return _G.LexusConfig.EspItem_AR end, SetFunc = function(c,v) _G.LexusConfig.EspItem_AR = v return true end },
+            { Key = "ModMenu_EspItem_Sniper", UI = AliasMap.Switcher, Text = T("Show Sniper Rifles "), ExpandHandle = "ModMenu_EspItem_Ex", GetFunc = function() return _G.LexusConfig.EspItem_Sniper end, SetFunc = function(c,v) _G.LexusConfig.EspItem_Sniper = v return true end },
+            { Key = "ModMenu_EspItem_SMG", UI = AliasMap.Switcher, Text = T(" Show SMGs "), ExpandHandle = "ModMenu_EspItem_Ex", GetFunc = function() return _G.LexusConfig.EspItem_SMG end, SetFunc = function(c,v) _G.LexusConfig.EspItem_SMG = v return true end },
+            { Key = "ModMenu_EspItem_Shotgun", UI = AliasMap.Switcher, Text = T("Show Shotguns "), ExpandHandle = "ModMenu_EspItem_Ex", GetFunc = function() return _G.LexusConfig.EspItem_Shotgun end, SetFunc = function(c,v) _G.LexusConfig.EspItem_Shotgun = v return true end },
+            { Key = "ModMenu_EspItem_LMG", UI = AliasMap.Switcher, Text = T(" Show LMGs "), ExpandHandle = "ModMenu_EspItem_Ex", GetFunc = function() return _G.LexusConfig.EspItem_LMG end, SetFunc = function(c,v) _G.LexusConfig.EspItem_LMG = v return true end },
+            { Key = "ModMenu_EspItem_Pistol", UI = AliasMap.Switcher, Text = T("    Show Pistols / Flares "), ExpandHandle = "ModMenu_EspItem_Ex", GetFunc = function() return _G.LexusConfig.EspItem_Pistol end, SetFunc = function(c,v) _G.LexusConfig.EspItem_Pistol = v return true end },
+            { Key = "ModMenu_EspItem_Melee", UI = AliasMap.Switcher, Text = T("  Show Melee Weapons "), ExpandHandle = "ModMenu_EspItem_Ex", GetFunc = function() return _G.LexusConfig.EspItem_Melee end, SetFunc = function(c,v) _G.LexusConfig.EspItem_Melee = v return true end },
+            { Key = "ModMenu_EspItem_Special", UI = AliasMap.Switcher, Text = T("  Show Special Weapons "), ExpandHandle = "ModMenu_EspItem_Ex", GetFunc = function() return _G.LexusConfig.EspItem_Special end, SetFunc = function(c,v) _G.LexusConfig.EspItem_Special = v return true end },
+            { Key = "ModMenu_EspItem_Scope", UI = AliasMap.Switcher, Text = T(" Show Scopes "), ExpandHandle = "ModMenu_EspItem_Ex", GetFunc = function() return _G.LexusConfig.EspItem_Scope end, SetFunc = function(c,v) _G.LexusConfig.EspItem_Scope = v return true end },
+            { Key = "ModMenu_EspItem_Grenade", UI = AliasMap.Switcher, Text = T("  Show Grenades "), ExpandHandle = "ModMenu_EspItem_Ex", GetFunc = function() return _G.LexusConfig.EspItem_Grenade end, SetFunc = function(c,v) _G.LexusConfig.EspItem_Grenade = v return true end },
+            { Key = "ModMenu_EspItem_Med", UI = AliasMap.Switcher, Text = T(" Show Medkits/Boosters "), ExpandHandle = "ModMenu_EspItem_Ex", GetFunc = function() return _G.LexusConfig.EspItem_Med end, SetFunc = function(c,v) _G.LexusConfig.EspItem_Med = v return true end },
+            
+            { Key = "ModMenu_ESPBom_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Grenade Warning & Tracker "), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.EspBomMaster end, SetFunc = function(c,v) _G.LexusConfig.EspBomMaster = v return true end },
+            { Key = "ModMenu_ESPItemBom", UI = AliasMap.Switcher, Text = T(" Show Grenades On Ground "), ExpandHandle = "ModMenu_ESPBom_Ex", GetFunc = function() return _G.LexusConfig.EspItemBom end, SetFunc = function(c,v) _G.LexusConfig.EspItemBom = v return true end },
+            { Key = "ModMenu_ESPActiveBom", UI = AliasMap.Switcher, Text = T("   Active Grenade Warning "), ExpandHandle = "ModMenu_ESPBom_Ex", GetFunc = function() return _G.LexusConfig.EspActiveBom end, SetFunc = function(c,v) _G.LexusConfig.EspActiveBom = v return true end },
+            
+            
+            { Key = "ModMenu_ESPVehicle_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Vehicle ESP "), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.EspVehicle end, SetFunc = function(c,v) _G.LexusConfig.EspVehicle = v return true end },
+            { Key = "ModMenu_ESPVeh_Dacia", UI = AliasMap.Switcher, Text = T(" Show Dacia "), ExpandHandle = "ModMenu_ESPVehicle_Ex", GetFunc = function() return _G.LexusConfig.EspVeh_Dacia end, SetFunc = function(c,v) _G.LexusConfig.EspVeh_Dacia = v return true end },
+            { Key = "ModMenu_ESPVeh_UAZ", UI = AliasMap.Switcher, Text = T(" Show UAZ "), ExpandHandle = "ModMenu_ESPVehicle_Ex", GetFunc = function() return _G.LexusConfig.EspVeh_UAZ end, SetFunc = function(c,v) _G.LexusConfig.EspVeh_UAZ = v return true end },
+            { Key = "ModMenu_ESPVeh_Buggy", UI = AliasMap.Switcher, Text = T(" show Buggy "), ExpandHandle = "ModMenu_ESPVehicle_Ex", GetFunc = function() return _G.LexusConfig.EspVeh_Buggy end, SetFunc = function(c,v) _G.LexusConfig.EspVeh_Buggy = v return true end },
+            { Key = "ModMenu_ESPVeh_Coupe", UI = AliasMap.Switcher, Text = T(" Show Coupe RB "), ExpandHandle = "ModMenu_ESPVehicle_Ex", GetFunc = function() return _G.LexusConfig.EspVeh_Coupe end, SetFunc = function(c,v) _G.LexusConfig.EspVeh_Coupe = v return true end },
+            { Key = "ModMenu_ESPVeh_Mirado", UI = AliasMap.Switcher, Text = T("Show Mirado "), ExpandHandle = "ModMenu_ESPVehicle_Ex", GetFunc = function() return _G.LexusConfig.EspVeh_Mirado end, SetFunc = function(c,v) _G.LexusConfig.EspVeh_Mirado = v return true end },
+            { Key = "ModMenu_ESPVeh_Motor", UI = AliasMap.Switcher, Text = T(" Show Motorcycles "), ExpandHandle = "ModMenu_ESPVehicle_Ex", GetFunc = function() return _G.LexusConfig.EspVeh_Motor end, SetFunc = function(c,v) _G.LexusConfig.EspVeh_Motor = v return true end },
+            { Key = "ModMenu_ESPVeh_Other", UI = AliasMap.Switcher, Text = T("  Show Others (Boat/BRDM) "), ExpandHandle = "ModMenu_ESPVehicle_Ex", GetFunc = function() return _G.LexusConfig.EspVeh_Other end, SetFunc = function(c,v) _G.LexusConfig.EspVeh_Other = v return true end },
+            
+            { Key = "ModMenu_ESPAntenna", UI = AliasMap.Switcher, Text = T("Antenna ESP "), GetFunc = function() return _G.LexusConfig.EspAntenna end, SetFunc = function(c,v) _G.LexusConfig.EspAntenna = v return true end },
+            { Key = "ModMenu_ESPOutline_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Outline ESP (HDR supported) "), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.EspOutline end, SetFunc = function(c,v) _G.LexusConfig.EspOutline = v return true end },
+            { Key = "ModMenu_ESPOutline_Color", UI = AliasMap.Slider, Text = T("  Color (1:Red 2:Grn 3:Blu 4:Ylw 5:Pur 6:Wht) "), ExpandHandle = "ModMenu_ESPOutline_Ex", MinValue = 1, MaxValue = 6, GetFunc = function() return _G.LexusState.CustomTextData.OutlineColor or 4 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.OutlineColor = v return true end },
+            { Key = "ModMenu_ESPOutline_Thickness", UI = AliasMap.Slider, Text = T(" Outline Thickness "), ExpandHandle = "ModMenu_ESPOutline_Ex", MinValue = 1, MaxValue = 20, min = 1, max = 20, GetFunc = function() return _G.LexusConfig.OutlineThickness end, SetFunc = function(c,v) _G.LexusConfig.OutlineThickness = v return true end }
+        }
+
+        local StackAimbot = {
+            { Key = "ModMenu_Aimbot_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Custom Long Range Aimbot"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.CustomAimbot end, SetFunc = function(c,v) _G.LexusConfig.CustomAimbot = v return true end },
+            { Key = "ModMenu_Aimbot_Speed", UI = AliasMap.Slider, Text = T("    Long Range Speed"), ExpandHandle = "ModMenu_Aimbot_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.OuterSpeed end, SetFunc = function(c,v) _G.LexusState.CustomTextData.OuterSpeed = v return true end },
+            { Key = "ModMenu_Aimbot_Recoil", UI = AliasMap.Slider, Text = T("  Recoil Compensation"), ExpandHandle = "ModMenu_Aimbot_Ex", MinValue = 0, MaxValue = 50, min = 0, max = 50, GetFunc = function() return _G.LexusState.CustomTextData.OuterRecoil or 0 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.OuterRecoil = v return true end },
+
+            { Key = "ModMenu_AimbotClose_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Custom Close Range Aimbot"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.CustomAimbotClose end, SetFunc = function(c,v) _G.LexusConfig.CustomAimbotClose = v return true end },
+            { Key = "ModMenu_AimbotClose_Speed", UI = AliasMap.Slider, Text = T("  Close Range Speed"), ExpandHandle = "ModMenu_AimbotClose_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.InnerSpeed end, SetFunc = function(c,v) _G.LexusState.CustomTextData.InnerSpeed = v return true end },
+
+            { Key = "ModMenu_Magic_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ (RISK BAN) Custom Magic Bullet"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.CustomMagicBullet end, SetFunc = function(c,v) _G.LexusConfig.CustomMagicBullet = v return true end },
+            { Key = "ModMenu_Magic_Head", UI = AliasMap.Slider, Text = T("   Head Damage (0.0 - 5.0)"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.LexusState.CustomTextData.MagicHead or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.LexusState.CustomTextData.MagicHead = (v / 100.0) * 5.0 return true end },
+            { Key = "ModMenu_Magic_Body", UI = AliasMap.Slider, Text = T("   Body Damage (0.0 - 5.0)"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.LexusState.CustomTextData.MagicBody or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.LexusState.CustomTextData.MagicBody = (v / 100.0) * 5.0 return true end },
+            { Key = "ModMenu_Magic_Legs", UI = AliasMap.Slider, Text = T("   Legs Damage (0.0 - 5.0)"), ExpandHandle = "ModMenu_Magic_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(((_G.LexusState.CustomTextData.MagicLegs or 1.0) / 5.0) * 100 + 0.5) end, SetFunc = function(c,v) _G.LexusState.CustomTextData.MagicLegs = (v / 100.0) * 5.0 return true end },
+
+            { Key = "ModMenu_HRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Less Horizontal Recoil (Drop/Pick weapon)"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.CustomHRecoil end, SetFunc = function(c,v) _G.LexusConfig.CustomHRecoil = v return true end },
+            { Key = "ModMenu_HRecoil_Val", UI = AliasMap.Slider, Text = T("  Horizontal Recoil Value"), ExpandHandle = "ModMenu_HRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor((((_G.LexusState.CustomTextData.HRecoil or 0.3) - 0.3) / 4.7) * 100 + 0.5) end, SetFunc = function(c,v) _G.LexusState.CustomTextData.HRecoil = 0.3 + (v / 100.0) * 4.7 return true end },
+
+            { Key = "ModMenu_VRecoil_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Less Vertical Recoil (Drop/Pick weapon)"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.CustomVRecoil end, SetFunc = function(c,v) _G.LexusConfig.CustomVRecoil = v return true end },
+            { Key = "ModMenu_VRecoil_Val", UI = AliasMap.Slider, Text = T("    Vertical Recoil Value"), ExpandHandle = "ModMenu_VRecoil_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor((((_G.LexusState.CustomTextData.VRecoil or 0.3) - 0.3) / 4.7) * 100 + 0.5) end, SetFunc = function(c,v) _G.LexusState.CustomTextData.VRecoil = 0.3 + (v / 100.0) * 4.7 return true end },
+
+            { Key = "ModMenu_LessShake", UI = AliasMap.Switcher, Text = T("Less Scope Shake"), GetFunc = function() return _G.LexusConfig.LessShake end, SetFunc = function(c,v) _G.LexusConfig.LessShake = v return true end },
+            { Key = "ModMenu_Accuracy", UI = AliasMap.Switcher, Text = T("100% Accuracy"), GetFunc = function() return _G.LexusConfig.Accuracy end, SetFunc = function(c,v) _G.LexusConfig.Accuracy = v return true end },
+            { Key = "ModMenu_Crosshair", UI = AliasMap.Switcher, Text = T("Small Crosshair"), GetFunc = function() return _G.LexusConfig.Crosshair end, SetFunc = function(c,v) _G.LexusConfig.Crosshair = v return true end },
+            { Key = "ModMenu_AutoHead", UI = AliasMap.Switcher, Text = T("Aimbot Head"), GetFunc = function() return _G.LexusConfig.AutoHead end, SetFunc = function(c,v) _G.LexusConfig.AutoHead = v return true end },
+            { Key = "ModMenu_GodMode", UI = AliasMap.Switcher, Text = T("God Mode (Fast Shoot +Ban Risk)"), GetFunc = function() return _G.LexusConfig.GodMode end, SetFunc = function(c,v) _G.LexusConfig.GodMode = v return true end }
+        }
+
+       local StackAimbotV2 = {
+            { Key = "ModMenu_AT_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Enable Custom Aimbot V2"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.AimTouchEnable end, SetFunc = function(c,v) _G.LexusConfig.AimTouchEnable = v return true end },
+            { Key = "ModMenu_FovCircle_Main", UI = AliasMap.Switcher, Text = T("▶SHOW AIMBOT FOV CIRCLE"), GetFunc = function() return _G.LexusConfig.EspFovCircle end, SetFunc = function(c,v) _G.LexusConfig.EspFovCircle = v return true end },
+            
+            -- HIPFIRE (TÂM TRẮNG)
+            { Key = "ModMenu_AT_Hip_Ex", UI = AliasMap.TitleSwitcher, Text = T("  Hipfire Aimbot"), ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.AimTouchHipfire end, SetFunc = function(c,v) _G.LexusConfig.AimTouchHipfire = v return true end },
+            { Key = "ModMenu_AT_Hip_IgKnock", UI = AliasMap.Switcher, Text = T(" Ignore Knocked"), ExpandHandle = "ModMenu_AT_Hip_Ex", GetFunc = function() return _G.LexusConfig.AimTouchHipIgKnock end, SetFunc = function(c,v) _G.LexusConfig.AimTouchHipIgKnock = v return true end },
+            { Key = "ModMenu_AT_Hip_IgBot", UI = AliasMap.Switcher, Text = T("   Ignore Bots"), ExpandHandle = "ModMenu_AT_Hip_Ex", GetFunc = function() return _G.LexusConfig.AimTouchHipIgBot end, SetFunc = function(c,v) _G.LexusConfig.AimTouchHipIgBot = v return true end },
+            { Key = "ModMenu_AT_Hip_Vis", UI = AliasMap.Switcher, Text = T("   Visibility Check"), ExpandHandle = "ModMenu_AT_Hip_Ex", GetFunc = function() return _G.LexusConfig.AimTouchHipVisCheck end, SetFunc = function(c,v) _G.LexusConfig.AimTouchHipVisCheck = v return true end },
+            { Key = "ModMenu_AT_Hip_Prio", UI = AliasMap.Slider, Text = T("      Priority (1:Crosshair 2:Distance 3:HP)"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchHipPrio or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.LexusState.CustomTextData.AimTouchHipPrio = val return true end },
+            { Key = "ModMenu_AT_Hip_Bone", UI = AliasMap.Slider, Text = T("   Bone (1:Head 2:Chest 3:Stomach 4:Pelvis)"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchHipBone or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.LexusState.CustomTextData.AimTouchHipBone = val return true end },
+            { Key = "ModMenu_AT_Hip_Cond", UI = AliasMap.Slider, Text = T("    Trigger (1:On Fire, 2:Always)"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 2, min = 1, max = 2, Min = 1, Max = 2, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchHipCond or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 2 then val = 2 end; _G.LexusState.CustomTextData.AimTouchHipCond = val return true end },
+            { Key = "ModMenu_AT_Hip_Spd", UI = AliasMap.Slider, Text = T("   Smoothness / Speed (1-100)"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchHipSpeed or 50 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchHipSpeed = v return true end },
+            { Key = "ModMenu_AT_Hip_Dist", UI = AliasMap.Slider, Text = T("   Distance Limit (1-500m)"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return math.floor((_G.LexusState.CustomTextData.AimTouchHipDist or 250) / 5) end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchHipDist = v * 5 return true end },
+            { Key = "ModMenu_AT_Hip_FOV", UI = AliasMap.Slider, Text = T("    FOV Radius (1-100)"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchHipFOV or 30 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchHipFOV = v return true end },
+            { Key = "ModMenu_AT_Hip_FOVColor", UI = AliasMap.Slider, Text = T("     Circle Color (1-7)"), ExpandHandle = "ModMenu_AT_Hip_Ex", MinValue = 1, MaxValue = 7, min = 1, max = 7, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchHipFOVColor or 7 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchHipFOVColor = v return true end },
+
+            -- AIMBOT SHOTGUN
+            { Key = "ModMenu_AT_SG_Ex", UI = AliasMap.TitleSwitcher, Text = T("   ▶ Shotgun Aimbot"), ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.AimTouchSG end, SetFunc = function(c,v) _G.LexusConfig.AimTouchSG = v return true end },
+            { Key = "ModMenu_AT_SG_AutoFire", UI = AliasMap.Switcher, Text = T("       Auto Fire"), ExpandHandle = "ModMenu_AT_SG_Ex", GetFunc = function() return _G.LexusConfig.AimTouchSGAutoFire end, SetFunc = function(c,v) _G.LexusConfig.AimTouchSGAutoFire = v return true end },
+            { Key = "ModMenu_AT_SG_IgKnock", UI = AliasMap.Switcher, Text = T("      Ignore Knocked"), ExpandHandle = "ModMenu_AT_SG_Ex", GetFunc = function() return _G.LexusConfig.AimTouchSGIgKnock end, SetFunc = function(c,v) _G.LexusConfig.AimTouchSGIgKnock = v return true end },
+            { Key = "ModMenu_AT_SG_IgBot", UI = AliasMap.Switcher, Text = T("     Ignore Bots"), ExpandHandle = "ModMenu_AT_SG_Ex", GetFunc = function() return _G.LexusConfig.AimTouchSGIgBot end, SetFunc = function(c,v) _G.LexusConfig.AimTouchSGIgBot = v return true end },
+            { Key = "ModMenu_AT_SG_Vis", UI = AliasMap.Switcher, Text = T("      Visibility Check"), ExpandHandle = "ModMenu_AT_SG_Ex", GetFunc = function() return _G.LexusConfig.AimTouchSGVisCheck end, SetFunc = function(c,v) _G.LexusConfig.AimTouchSGVisCheck = v return true end },
+            { Key = "ModMenu_AT_SG_Prio", UI = AliasMap.Slider, Text = T("       Priority (1:Crosshair 2:Distance 3:HP)"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSGPrio or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.LexusState.CustomTextData.AimTouchSGPrio = val return true end },
+            { Key = "ModMenu_AT_SG_Bone", UI = AliasMap.Slider, Text = T("        Bone (1:Head 2:Chest 3:Stomach 4:Pelvis)"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSGBone or 2 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.LexusState.CustomTextData.AimTouchSGBone = val return true end },
+            { Key = "ModMenu_AT_SG_Cond", UI = AliasMap.Slider, Text = T("      Trigger (1:On Fire, 2:Always)"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 2, min = 1, max = 2, Min = 1, Max = 2, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSGCond or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 2 then val = 2 end; _G.LexusState.CustomTextData.AimTouchSGCond = val return true end },
+            { Key = "ModMenu_AT_SG_Spd", UI = AliasMap.Slider, Text = T("     Smoothness / Speed (1-100)"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSGSpeed or 80 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchSGSpeed = v return true end },
+            { Key = "ModMenu_AT_SG_Dist", UI = AliasMap.Slider, Text = T("        Distance Limit (1-100m)"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSGDist or 30 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchSGDist = v return true end },
+            { Key = "ModMenu_AT_SG_FOV", UI = AliasMap.Slider, Text = T("        FOV Radius (1-100)"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSGFOV or 40 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchSGFOV = v return true end },
+            { Key = "ModMenu_AT_SG_FOVColor", UI = AliasMap.Slider, Text = T("     Circle Color (1-7)"), ExpandHandle = "ModMenu_AT_SG_Ex", MinValue = 1, MaxValue = 7, min = 1, max = 7, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSGFOVColor or 1 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchSGFOVColor = v return true end },
+            
+            -- SCOPE ALL (SÚNG THƯỜNG KHI MỞ SCOPE)
+            { Key = "ModMenu_AT_ScopeAll_Ex", UI = AliasMap.TitleSwitcher, Text = T("   ▶ Scope Aimbot"), ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.AimTouchScopeAll end, SetFunc = function(c,v) _G.LexusConfig.AimTouchScopeAll = v return true end },
+            { Key = "ModMenu_AT_ScopeAll_IgKnock", UI = AliasMap.Switcher, Text = T("     Ignore Knocked"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", GetFunc = function() return _G.LexusConfig.AimTouchScopeIgKnock end, SetFunc = function(c,v) _G.LexusConfig.AimTouchScopeIgKnock = v return true end },
+            { Key = "ModMenu_AT_ScopeAll_IgBot", UI = AliasMap.Switcher, Text = T("      Ignore Bots"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", GetFunc = function() return _G.LexusConfig.AimTouchScopeIgBot end, SetFunc = function(c,v) _G.LexusConfig.AimTouchScopeIgBot = v return true end },
+            { Key = "ModMenu_AT_ScopeAll_Vis", UI = AliasMap.Switcher, Text = T("     Visibility Check"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", GetFunc = function() return _G.LexusConfig.AimTouchScopeVisCheck end, SetFunc = function(c,v) _G.LexusConfig.AimTouchScopeVisCheck = v return true end },
+            { Key = "ModMenu_AT_ScopeAll_Prio", UI = AliasMap.Slider, Text = T("       Priority (1:Crosshair 2:Distance 3:HP)"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchScopePrio or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.LexusState.CustomTextData.AimTouchScopePrio = val return true end },
+            { Key = "ModMenu_AT_ScopeAll_Bone", UI = AliasMap.Slider, Text = T("      Bone (1:Head 2:Chest 3:Stomach 4:Pelvis)"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchScopeBone or 2 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.LexusState.CustomTextData.AimTouchScopeBone = val return true end },
+            { Key = "ModMenu_AT_ScopeAll_Cond", UI = AliasMap.Slider, Text = T("      Trigger (1:On Fire, 2:Always)"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 2, min = 1, max = 2, Min = 1, Max = 2, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchScopeCond or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 2 then val = 2 end; _G.LexusState.CustomTextData.AimTouchScopeCond = val return true end },
+            { Key = "ModMenu_AT_ScopeAll_Spd", UI = AliasMap.Slider, Text = T("   Smoothness / Speed (1-100)"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchScopeSpeed or 40 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchScopeSpeed = v return true end },
+            { Key = "ModMenu_AT_ScopeAll_Dist", UI = AliasMap.Slider, Text = T("      Distance Limit (1-500m)"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return math.floor((_G.LexusState.CustomTextData.AimTouchScopeDist or 300) / 5) end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchScopeDist = v * 5 return true end },
+            { Key = "ModMenu_AT_ScopeAll_Pred", UI = AliasMap.Slider, Text = T("      Prediction Value"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchScopePred or 0 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchScopePred = v return true end },
+            { Key = "ModMenu_AT_ScopeAll_Recoil", UI = AliasMap.Slider, Text = T("   Auto Recoil Comp."), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 0, MaxValue = 50, min = 0, max = 50, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchScopeRecoil or 0 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchScopeRecoil = v return true end },
+            { Key = "ModMenu_AT_ScopeAll_FOV", UI = AliasMap.Slider, Text = T("     FOV Radius (1-100)"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchScopeFOV or 20 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchScopeFOV = v return true end },
+            { Key = "ModMenu_AT_ScopeAll_FOVColor", UI = AliasMap.Slider, Text = T("    Circle Color (1-7)"), ExpandHandle = "ModMenu_AT_ScopeAll_Ex", MinValue = 1, MaxValue = 7, min = 1, max = 7, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchScopeFOVColor or 6 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchScopeFOVColor = v return true end },
+
+            -- SCOPE SNIPER (SÚNG NGẮM/TỈA)
+            { Key = "ModMenu_AT_Sniper_Ex", UI = AliasMap.TitleSwitcher, Text = T("   ▶ Sniper Aimbot"), ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.AimTouchScopeSniper end, SetFunc = function(c,v) _G.LexusConfig.AimTouchScopeSniper = v return true end },
+            { Key = "ModMenu_AT_Sniper_IgKnock", UI = AliasMap.Switcher, Text = T("     Ignore Knocked"), ExpandHandle = "ModMenu_AT_Sniper_Ex", GetFunc = function() return _G.LexusConfig.AimTouchSniperIgKnock end, SetFunc = function(c,v) _G.LexusConfig.AimTouchSniperIgKnock = v return true end },
+            { Key = "ModMenu_AT_Sniper_IgBot", UI = AliasMap.Switcher, Text = T("     Ignore Bots"), ExpandHandle = "ModMenu_AT_Sniper_Ex", GetFunc = function() return _G.LexusConfig.AimTouchSniperIgBot end, SetFunc = function(c,v) _G.LexusConfig.AimTouchSniperIgBot = v return true end },
+            { Key = "ModMenu_AT_Sniper_Vis", UI = AliasMap.Switcher, Text = T("      Visibility Check"), ExpandHandle = "ModMenu_AT_Sniper_Ex", GetFunc = function() return _G.LexusConfig.AimTouchSniperVisCheck end, SetFunc = function(c,v) _G.LexusConfig.AimTouchSniperVisCheck = v return true end },
+            { Key = "ModMenu_AT_Sniper_Prio", UI = AliasMap.Slider, Text = T("       Priority (1:Crosshair 2:Distance 3:HP)"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSniperPrio or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.LexusState.CustomTextData.AimTouchSniperPrio = val return true end },
+            { Key = "ModMenu_AT_Sniper_Bone", UI = AliasMap.Slider, Text = T("      Bone (1:Head 2:Chest 3:Stomach 4:Pelvis)"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 4, min = 1, max = 4, Min = 1, Max = 4, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSniperBone or 1 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 4 then val = 4 end; _G.LexusState.CustomTextData.AimTouchSniperBone = val return true end },
+            { Key = "ModMenu_AT_Sniper_Cond", UI = AliasMap.Slider, Text = T("    Trigger (1:On Fire, 2:Always)"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 2, min = 1, max = 2, Min = 1, Max = 2, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSniperCond or 2 end, SetFunc = function(c,v) local val = math.floor(v+0.5); if val < 1 then val = 1 end; if val > 2 then val = 2 end; _G.LexusState.CustomTextData.AimTouchSniperCond = val return true end },
+            { Key = "ModMenu_AT_Sniper_Spd", UI = AliasMap.Slider, Text = T("     Smoothness / Speed (1-100)"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSniperSpeed or 30 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchSniperSpeed = v return true end },
+            { Key = "ModMenu_AT_Sniper_Dist", UI = AliasMap.Slider, Text = T("      Distance Limit (1-500m)"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return math.floor((_G.LexusState.CustomTextData.AimTouchSniperDist or 400) / 5) end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchSniperDist = v * 5 return true end },
+            { Key = "ModMenu_AT_Sniper_Pred", UI = AliasMap.Slider, Text = T("     Prediction Value (0-100)"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSniperPred or 0 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchSniperPred = v return true end },
+            { Key = "ModMenu_AT_Sniper_FOV", UI = AliasMap.Slider, Text = T("   FOV Radius (1-100)"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSniperFOV or 20 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchSniperFOV = v return true end },
+            { Key = "ModMenu_AT_Sniper_FOVColor", UI = AliasMap.Slider, Text = T("       Circle Color (1-7)"), ExpandHandle = "ModMenu_AT_Sniper_Ex", MinValue = 1, MaxValue = 7, min = 1, max = 7, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchSniperFOVColor or 4 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchSniperFOVColor = v return true end },
+
+            -- AIMBOT SÚNG CỐI (MORTAR)
+            { Key = "ModMenu_AT_Mortar_Ex", UI = AliasMap.TitleSwitcher, Text = T("  ▶ Mortar Aimbot"), ExpandHandle = "ModMenu_AT_Ex", ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.AimTouchMortar end, SetFunc = function(c,v) _G.LexusConfig.AimTouchMortar = v return true end },
+            { Key = "ModMenu_AT_Mortar_Pred", UI = AliasMap.Slider, Text = T("  Prediction Value (0-100)"), ExpandHandle = "ModMenu_AT_Mortar_Ex", MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchMortarPred or 0 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchMortarPred = v return true end },
+            { Key = "ModMenu_AT_Mortar_FOV", UI = AliasMap.Slider, Text = T("     FOV Radius (1-360)"), ExpandHandle = "ModMenu_AT_Mortar_Ex", MinValue = 1, MaxValue = 360, min = 1, max = 360, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchMortarFOV or 360 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchMortarFOV = v return true end },
+            { Key = "ModMenu_AT_Mortar_FOVColor", UI = AliasMap.Slider, Text = T("   Circle Color (1-7)"), ExpandHandle = "ModMenu_AT_Mortar_Ex", MinValue = 1, MaxValue = 7, min = 1, max = 7, GetFunc = function() return _G.LexusState.CustomTextData.AimTouchMortarFOVColor or 5 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.AimTouchMortarFOVColor = v return true end }
+        }
 
         local StackSkin = {
             
-            { Key = "ModMenu_ModEmote", UI = AliasMap.Switcher, Text = T("Mở Khóa Full Hành Động VIP (Emotes)", "Unlock All VIP Emotes"), GetFunc = function() return _G.LexusConfig.ModEmote end, SetFunc = function(c,v) _G.LexusConfig.ModEmote = v return true end },
-            { Key = "ModMenu_ModSkin", UI = AliasMap.Switcher, Text = T("Hệ Thống Mod Skin VIP (Mở túi đồ chọn)", "VIP Mod Skin System (Open inventory)"), GetFunc = function() return _G.LexusConfig.ModSkin end, SetFunc = function(c,v)
-                _G.LexusConfig.ModSkin = v
-                if v == true then
-                    pcall(function() if _G.AddOutfit and _G.AddOutfit.start then _G.AddOutfit.start() end end)
-                end
-                return true
-            end },
-            { Key = "ModMenu_SkinDeadBox", UI = AliasMap.Switcher, Text = T("Skin Hòm Xác (Ăn theo skin Súng/Xe)", "Deadbox Skin (Sync with Weapon)"), GetFunc = function() return _G.LexusConfig.SkinDeadBox end, SetFunc = function(c,v) _G.LexusConfig.SkinDeadBox = v return true end },
-            { Key = "ModMenu_SkinAttachment", UI = AliasMap.Switcher, Text = T("Skin Phụ Kiện Súng (Nòng, Tay cầm...)", "Weapon Attachment Skin"), GetFunc = function() return _G.LexusConfig.SkinAttachment end, SetFunc = function(c,v) _G.LexusConfig.SkinAttachment = v return true end },
-            { Key = "ModMenu_KillMessage", UI = AliasMap.Switcher, Text = T("Kill Messenger VIP", "VIP Kill Messenger"), GetFunc = function() return _G.LexusConfig.KillMessage end, SetFunc = function(c,v) _G.LexusConfig.KillMessage = v return true end },
-            { Key = "ModMenu_KillCountUI", UI = AliasMap.Switcher, Text = T("Bộ Đếm Kill (Hiển thị số Kill vũ khí)", "Kill Counter UI"), GetFunc = function() return _G.LexusConfig.KillCountUI end, SetFunc = function(c,v) _G.LexusConfig.KillCountUI = v return true end },
-            { Key = "ModMenu_SkinOpenLink", UI = AliasMap.Switcher, Text = T("Hướng Dẫn Mod Skin Mũ/Balo (Link)", "Mod Skin Guide (Link)"), GetFunc = function() return _G.LexusConfig.SkinOpenLink end, SetFunc = function(c,v) _G.LexusConfig.SkinOpenLink = v; if v == true then pcall(function() local Web = require("client.slua.logic.url.logic_webview_sdk"); if Web and Web.OpenURL then Web:OpenURL("https://t.me/MUNEEBXFILE") end end) end return true end },
+            { Key = "ModMenu_ModEmote", UI = AliasMap.Switcher, Text = T("Unlock All VIP Emotes"), GetFunc = function() return _G.LexusConfig.ModEmote end, SetFunc = function(c,v) _G.LexusConfig.ModEmote = v return true end },
+            { Key = "ModMenu_ModSkin", UI = AliasMap.Switcher, Text = T("VIP Mod Skin System (Open inventory)"), GetFunc = function() return _G.LexusConfig.ModSkin end, SetFunc = function(c,v) _G.LexusConfig.ModSkin = v return true end },
+            { Key = "ModMenu_SkinDeadBox", UI = AliasMap.Switcher, Text = T("Deadbox Skin (Sync with Weapon)"), GetFunc = function() return _G.LexusConfig.SkinDeadBox end, SetFunc = function(c,v) _G.LexusConfig.SkinDeadBox = v return true end },
+            { Key = "ModMenu_SkinAttachment", UI = AliasMap.Switcher, Text = T("Weapon Attachment Skin"), GetFunc = function() return _G.LexusConfig.SkinAttachment end, SetFunc = function(c,v) _G.LexusConfig.SkinAttachment = v return true end },
+            { Key = "ModMenu_KillMessage", UI = AliasMap.Switcher, Text = T("VIP Kill Messenger"), GetFunc = function() return _G.LexusConfig.KillMessage end, SetFunc = function(c,v) _G.LexusConfig.KillMessage = v return true end },
+            { Key = "ModMenu_KillCountUI", UI = AliasMap.Switcher, Text = T("Kill Counter UI"), GetFunc = function() return _G.LexusConfig.KillCountUI end, SetFunc = function(c,v) _G.LexusConfig.KillCountUI = v return true end },
+            { Key = "ModMenu_SkinOpenLink", UI = AliasMap.Switcher, Text = T("Join Channel"), GetFunc = function() return _G.LexusConfig.SkinOpenLink end, SetFunc = function(c,v) _G.LexusConfig.SkinOpenLink = v; if v == true then pcall(function() local Web = require("client.slua.logic.url.logic_webview_sdk"); if Web and Web.OpenURL then Web:OpenURL("https://t.me/MUNEEBXFILER") end end) end return true end },
         }
-        
-        local StackAimbotV1 = {
-    { Key = "ModMenu_AimbotV1_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Bật/Tắt Aimbot V1", "▶ Enable Aimbot V1"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.AimTouchEnable end, SetFunc = function(c,v) _G.LexusConfig.AimTouchEnable = v; if _G.XthrlenConfig then _G.XthrlenConfig.AimTouchEnable = v end return true end },
-    { Key = "ModMenu_AimbotV1_Speed", UI = AliasMap.Slider, Text = T("   Tốc Độ Aim (100-400)", "   Aim Speed (100-400)"), ExpandHandle = "ModMenu_AimbotV1_Ex", MinValue = 100, MaxValue = 400, min = 100, max = 400, Min = 100, Max = 400, GetFunc = function() return _G.XthrlenState.CustomTextData.AimTouchHipSpeed or 100 end, SetFunc = function(c,v) local realSpeed = v; if realSpeed < 100 then realSpeed = 100 end; if realSpeed > 400 then realSpeed = 400 end; _G.XthrlenState.CustomTextData.AimTouchHipSpeed = realSpeed; _G.XthrlenState.CustomTextData.AimTouchScopeSpeed = realSpeed; return true end },
-    { Key = "ModMenu_AimbotV1_Target", UI = AliasMap.Switcher, Text = T("   Vị Trí Aim (Target)", "   Aim Target"), ExpandHandle = "ModMenu_AimbotV1_Ex", SwitcherText = { T("Đầu", "Head"), T("Ngực", "Body"), T("Chân", "Leg") }, SwitcherValue = { 1, 2, 3 }, GetFunc = function() return _G.XthrlenState.CustomTextData.AimTarget or 1 end, SetFunc = function(c,v) _G.XthrlenState.CustomTextData.AimTarget = v return true end },
-    { Key = "ModMenu_AimbotV1_Vis", UI = AliasMap.Switcher, Text = T("   Check Tường (VisCheck)", "   Visibility Check"), ExpandHandle = "ModMenu_AimbotV1_Ex", GetFunc = function() return _G.XthrlenConfig.AimTouchHipVisCheck end, SetFunc = function(c,v) _G.XthrlenConfig.AimTouchHipVisCheck = v _G.XthrlenConfig.AimTouchScopeVisCheck = v return true end },
-    { Key = "ModMenu_AimbotV1_Knock", UI = AliasMap.Switcher, Text = T("   Bỏ Qua Địch Knock", "   Ignore Knocked"), ExpandHandle = "ModMenu_AimbotV1_Ex", GetFunc = function() return _G.XthrlenConfig.AimTouchHipIgKnock end, SetFunc = function(c,v) _G.XthrlenConfig.AimTouchHipIgKnock = v _G.XthrlenConfig.AimTouchScopeIgKnock = v return true end },
-    { Key = "ModMenu_MagicBullet_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Magic Bullet (MUNEEBXFILE)", "▶ Magic Bullet (MUNEEBXFILE)"), ExpandIndex = 0, GetFunc = function() return _G.LunarFeatures and _G.LunarFeatures.Settings and _G.LunarFeatures.Settings.MagicEnabled == true end, SetFunc = function(c,v) local on = v == true or v == 1; pcall(function() if _G.LunarFeatures and _G.LunarFeatures.SetMagic then _G.LunarFeatures.SetMagic(on) end end); return true end },
-    { Key = "ModMenu_MagicFOVVisible", UI = AliasMap.Switcher, Text = T("   Vòng FOV Magic", "   Magic FOV Circle"), ExpandHandle = "ModMenu_MagicBullet_Ex", GetFunc = function() return _G.LunarFeatures and _G.LunarFeatures.Settings and _G.LunarFeatures.Settings.MagicFOVVisible == true end, SetFunc = function(c,v) local on = v == true or v == 1; pcall(function() if _G.LunarFeatures and _G.LunarFeatures.SetMagicFOVVisible then _G.LunarFeatures.SetMagicFOVVisible(on) end end); return true end },
-    { Key = "ModMenu_AimFOVVisible", UI = AliasMap.Switcher, Text = T("   Vòng FOV Aimbot", "   Aim FOV Circle"), ExpandHandle = "ModMenu_MagicBullet_Ex", GetFunc = function() return _G.LunarFeatures and _G.LunarFeatures.Settings and _G.LunarFeatures.Settings.AimFOVVisible == true end, SetFunc = function(c,v) local on = v == true or v == 1; pcall(function() if _G.LunarFeatures and _G.LunarFeatures.SetAimFOVVisible then _G.LunarFeatures.SetAimFOVVisible(on) end end); return true end },
-    { Key = "ModMenu_MagicCircle", UI = AliasMap.Slider, Text = T("   Bán Kính Vòng (120-240)", "   Circle Radius (120-240)"), ExpandHandle = "ModMenu_MagicBullet_Ex", MinValue = 120, MaxValue = 240, min = 120, max = 240, GetFunc = function() return (_G.LunarFeatures and _G.LunarFeatures.Settings and _G.LunarFeatures.Settings.AimCircle) or 120 end, SetFunc = function(c,v) pcall(function() if _G.LunarFeatures and _G.LunarFeatures.SetAimCircle then _G.LunarFeatures.SetAimCircle(v) end end); return true end },
-    -- 👇 [THÊM SPEED BOOST Ở ĐÂY] 👇
-{ Key = "ModMenu_SpeedHack_Ex", UI = AliasMap.TitleSwitcher, Text = T("🚀 Speed Boost", "🚀 Speed Boost"), ExpandIndex = 0, GetFunc = function() return _G.MemoryConfig.SpeedHack end, SetFunc = function(c,v) SetMemorySpeedHack(v) return true end },
-{ Key = "ModMenu_SpeedPercent", UI = AliasMap.Slider, Text = T("   Tốc Độ Chạy % (100-500)", "   Speed % (100-500)"), ExpandHandle = "ModMenu_SpeedHack_Ex", MinValue = 0, MaxValue = 100, GetFunc = function() return ((_G.MemoryConfig.SpeedPercent or 150) - 100) / 4 end, SetFunc = function(c,v) SetMemorySpeedPercent(100 + (v * 4)) return true end },
-}
 
         local StackCombat = {
-            { Key = "ModMenu_NoRecoil", UI = AliasMap.Switcher, Text = T("Không Giật Toàn Phần (No Recoil)", "NO RECOIL (Full)"), GetFunc = function() return _G.LexusConfig.NoRecoil == true end, SetFunc = function(c,v)
-                _G.LexusConfig.NoRecoil = v == true
-                _G.Mod_NoRecoil_Enabled = v == true
-                _G.NoRecoilReduction = tonumber(_G.LexusConfig.NoRecoilReduction) or 100
-                if _G.ApplyNoRecoil then pcall(_G.ApplyNoRecoil, true) end
-                return true
-            end },
-            { Key = "ModMenu_NoRecoilReduction", UI = AliasMap.Slider, Text = T("   Mức Giảm Giật (0-100%)", "   Recoil Reduction (0-100%)"), MinValue = 0, MaxValue = 100, min = 0, max = 100, GetFunc = function() return math.floor(tonumber(_G.LexusConfig.NoRecoilReduction or 100)) end, SetFunc = function(c,v)
-                local n = tonumber(v) or 100
-                if n < 0 then n = 0 end
-                if n > 100 then n = 100 end
-                n = math.floor(n)
-                _G.LexusConfig.NoRecoilReduction = n
-                _G.NoRecoilReduction = n
-                if _G.ApplyNoRecoil then pcall(_G.ApplyNoRecoil, true) end
-                return true
-            end },
-          
-       --     { Key = "ModMenu_FakeHWID", UI = AliasMap.Switcher, Text = T("Đổi HWID Ảo (Chống Ghim ID Thiết Bị)", "Fake HWID (Anti-Ban)"), GetFunc = function() return _G.LexusConfig.FakeHWID end, SetFunc = function(c,v) _G.LexusConfig.FakeHWID = v return true end },
-            { Key = "ModMenu_Crosshair", UI = AliasMap.Switcher, Text = T("Tâm Súng Nhỏ", "Small Crosshair"), GetFunc = function() return _G.LexusConfig.Crosshair end, SetFunc = function(c,v) _G.LexusConfig.Crosshair = v return true end },
-            { Key = "ModMenu_Ipad_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Ipad View", "▶ Ipad View"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.IpadView end, SetFunc = function(c,v) _G.LexusConfig.IpadView = v return true end },
-            { Key = "ModMenu_Ipad_FOV", UI = AliasMap.Slider, Text = T("  FOV Value", "  FOV Value"), ExpandHandle = "ModMenu_Ipad_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return (_G.LexusState.CustomTextData.IpadViewFOV or 120) - 90 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.IpadViewFOV = 90 + v return true end },
+            { Key = "ModMenu_FakeHWID", UI = AliasMap.Switcher, Text = T("Fake HWID (Anti-Ban)"), GetFunc = function() return _G.LexusConfig.FakeHWID end, SetFunc = function(c,v) _G.LexusConfig.FakeHWID = v return true end },
+            
+            { Key = "ModMenu_Ipad_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶Ipad View"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.IpadView end, SetFunc = function(c,v) _G.LexusConfig.IpadView = v return true end },
+            { Key = "ModMenu_Ipad_FOV", UI = AliasMap.Slider, Text = T(" FOV Value"), ExpandHandle = "ModMenu_Ipad_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return (_G.LexusState.CustomTextData.IpadViewFOV or 120) - 90 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.IpadViewFOV = 90 + v return true end },
+
             { Key = "ModMenu_IpadVeh_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Ipad View Vehicle"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.IpadViewVehicle end, SetFunc = function(c,v) _G.LexusConfig.IpadViewVehicle = v return true end },
             { Key = "ModMenu_IpadVeh_FOV", UI = AliasMap.Slider, Text = T("  Vehicle FOV Value"), ExpandHandle = "ModMenu_IpadVeh_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return (_G.LexusState.CustomTextData.IpadViewVehicleFOV or 120) - 90 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.IpadViewVehicleFOV = 90 + v return true end },
-            { Key = "ModMenu_IpadScope_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Small Scope"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.IpadViewScope end, SetFunc = function(c,v) _G.LexusConfig.IpadViewScope = v return true end },
+
+            { Key = "ModMenu_IpadScope_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Ipad View Scope"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.IpadViewScope end, SetFunc = function(c,v) _G.LexusConfig.IpadViewScope = v return true end },
             { Key = "ModMenu_IpadScope_FOV", UI = AliasMap.Slider, Text = T("  Scope FOV (30-120)"), ExpandHandle = "ModMenu_IpadScope_Ex", MinValue = 30, MaxValue = 120, min = 30, max = 120, GetFunc = function() return _G.LexusState.CustomTextData.IpadViewScopeFOV or 60 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.IpadViewScopeFOV = v return true end },
-            { Key = "ModMenu_BugMan_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Kéo Dãn Màn Hình (Nhân Vật Mập)", "▶ Screen Stretch (Fat Body)"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.BugManEnable end, SetFunc = function(c,v) _G.LexusConfig.BugManEnable = v return true end },
-            { Key = "ModMenu_BugMan_Ratio", UI = AliasMap.Slider, Text = T("   Độ Kéo Dãn", "   Stretch Ratio"), ExpandHandle = "ModMenu_BugMan_Ex", MinValue = 110, MaxValue = 200, min = 110, max = 200, GetFunc = function() return _G.LexusState.CustomTextData.BugManRatio or 133 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.BugManRatio = v return true end },
 
-            { Key = "ModMenu_165FPS", UI = AliasMap.Switcher, Text = T("Mở Khóa 165 FPS", "Unlock 165 FPS"), GetFunc = function() return _G.LexusConfig.UnlockFPS end, SetFunc = function(c,v) _G.LexusConfig.UnlockFPS = v; if v then _G.LexusState.GraphicsUnlocked = false end return true end },
+            { Key = "ModMenu_BugMan_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶  Screen Stretch (Fat Body)"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.BugManEnable end, SetFunc = function(c,v) _G.LexusConfig.BugManEnable = v return true end },
+            { Key = "ModMenu_BugMan_Ratio", UI = AliasMap.Slider, Text = T("   Stretch Ratio"), ExpandHandle = "ModMenu_BugMan_Ex", MinValue = 110, MaxValue = 200, min = 110, max = 200, GetFunc = function() return _G.LexusState.CustomTextData.BugManRatio or 133 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.BugManRatio = v return true end },
+
+            { Key = "ModMenu_165FPS", UI = AliasMap.Switcher, Text = T("Unlock 165 FPS"), GetFunc = function() return _G.LexusConfig.UnlockFPS end, SetFunc = function(c,v) _G.LexusConfig.UnlockFPS = v; if v then _G.LexusState.GraphicsUnlocked = false end return true end },
             
-            { Key = "ModMenu_WallXuyenTuong", UI = AliasMap.Switcher, Text = T("PREMIUM WALLHACK (MUNEEBXFILE)", "PREMIUM WALLHACK"), GetFunc = function() return _G.LunarFeatures and _G.LunarFeatures.Settings and _G.LunarFeatures.Settings.WallEnabled == true end, SetFunc = function(c,v) local on = v == true; _G.LexusConfig.WallXuyenTuong = on; pcall(function() if _G.LunarFeatures and _G.LunarFeatures.SetWall then _G.LunarFeatures.SetWall(on) end end) return true end },
-            { Key = "ModMenu_WallVisible", UI = AliasMap.CompactSwitcher or AliasMap.Switcher, Text = T("   Màu Khi Lộ Diện", "   Visible Color"), SwitcherText = { T("Hồng","Pink"), T("Trắng","White"), T("Xanh Lục","Cyan"), T("Xanh Lá","Green"), T("Vàng","Yellow"), T("Cam","Saffron"), T("Đỏ","Red") }, SwitcherValue = {1,2,3,4,5,6,7}, GetFunc = function() return (_G.LunarFeatures and _G.LunarFeatures.Settings and _G.LunarFeatures.Settings.WallVisible) or 1 end, SetFunc = function(c,v) pcall(function() if _G.LunarFeatures and _G.LunarFeatures.SetWallColor then _G.LunarFeatures.SetWallColor("WallVisible", v) end end) return true end },
-            { Key = "ModMenu_WallOccluded", UI = AliasMap.CompactSwitcher or AliasMap.Switcher, Text = T("   Màu Sau Tường", "   Behind-Wall Color"), SwitcherText = { T("Hồng","Pink"), T("Trắng","White"), T("Xanh Lục","Cyan"), T("Xanh Lá","Green"), T("Vàng","Yellow"), T("Cam","Saffron"), T("Đỏ","Red") }, SwitcherValue = {1,2,3,4,5,6,7}, GetFunc = function() return (_G.LunarFeatures and _G.LunarFeatures.Settings and _G.LunarFeatures.Settings.WallOccluded) or 2 end, SetFunc = function(c,v) pcall(function() if _G.LunarFeatures and _G.LunarFeatures.SetWallColor then _G.LunarFeatures.SetWallColor("WallOccluded", v) end end) return true end },
-          --  { Key = "ModMenu_BlackSky", UI = AliasMap.Switcher, Text = T("Trời Tối (Black Sky)", "Black Sky"), GetFunc = function() return _G.LexusConfig.BlackSky end, SetFunc = function(c,v) _G.LexusConfig.BlackSky = v return true end },
-            { Key = "ModMenu_RemoveFog", UI = AliasMap.Switcher, Text = T("Xóa Sương Mù", "Remove Fog"), GetFunc = function() return _G.LexusConfig.RemoveFog end, SetFunc = function(c,v) _G.LexusConfig.RemoveFog = v return true end },
-            { Key = "ModMenu_RemoveGrass", UI = AliasMap.Switcher, Text = T("Xóa Cỏ", "Remove Grass"), GetFunc = function() return _G.LexusConfig.RemoveGrass end, SetFunc = function(c,v) _G.LexusConfig.RemoveGrass = v return true end },
-            { Key = "ModMenu_RemoveTrees", UI = AliasMap.Switcher, Text = T("Xóa Cây", "Remove Trees"), GetFunc = function() return _G.LexusConfig.RemoveTrees end, SetFunc = function(c,v) _G.LexusConfig.RemoveTrees = v return true end },
-            { Key = "ModMenu_WallClimb", UI = AliasMap.Switcher, Text = T("Leo Tường", "Wall Climb"), GetFunc = function() return _G.LexusConfig.WallClimb end, SetFunc = function(c,v) _G.LexusConfig.WallClimb = v return true end },
-            { Key = "ModMenu_FastCar_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Xe Nhanh Bay", "▶ Fast Car / Flying Car"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.FastCar end, SetFunc = function(c,v) _G.LexusConfig.FastCar = v return true end },
-            { Key = "ModMenu_FastCar_Speed", UI = AliasMap.Slider, Text = T("   Tốc Độ Xe Mức (1-100)", "   Car Speed Limit (1-100)"), ExpandHandle = "ModMenu_FastCar_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return math.floor((_G.LexusState.CustomTextData.FastCarSpeed or 3000) / 60) end, SetFunc = function(c,v) _G.LexusState.CustomTextData.FastCarSpeed = v * 60 return true end },
+            { Key = "ModMenu_WallXuyenTuong", UI = AliasMap.Switcher, Text = T("Wallhack V1 (See through)"), GetFunc = function() return _G.LexusConfig.WallXuyenTuong end, SetFunc = function(c,v) _G.LexusConfig.WallXuyenTuong = v return true end },
+            { Key = "ModMenu_ColorBodyV2", UI = AliasMap.Switcher, Text = T("Chams V2 (Basic Color)"), GetFunc = function() return _G.LexusConfig.ColorBodyV2 end, SetFunc = function(c,v) _G.LexusConfig.ColorBodyV2 = v return true end },
+            { Key = "ModMenu_ColorBodyNew", UI = AliasMap.Switcher, Text = T("NEW ENGINE CHAMS (Red/Green)"), GetFunc = function() return _G.LexusConfig.ColorBodyNew end, SetFunc = function(c,v) _G.LexusConfig.ColorBodyNew = v return true end },
+            { Key = "ModMenu_ColorBodyV3_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ WALL V2 + CHAMS V3 (Custom)"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.ColorBodyV3 end, SetFunc = function(c,v) _G.LexusConfig.ColorBodyV3 = v return true end },
+            { Key = "ModMenu_V3_Hidden", UI = AliasMap.Slider, Text = T("   Hidden Color (1:Red 2:Grn 3:Blu 4:Ylw 5:Pur 6:Wht)"), ExpandHandle = "ModMenu_ColorBodyV3_Ex", MinValue = 1, MaxValue = 6, GetFunc = function() return _G.LexusState.CustomTextData.ColorV3Hidden or 1 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.ColorV3Hidden = v return true end },
+            { Key = "ModMenu_V3_Vis", UI = AliasMap.Slider, Text = T("  Visible Color (1:Red 2:Grn 3:Blu 4:Ylw 5:Pur 6:Wht)"), ExpandHandle = "ModMenu_ColorBodyV3_Ex", MinValue = 1, MaxValue = 6, GetFunc = function() return _G.LexusState.CustomTextData.ColorV3Visible or 2 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.ColorV3Visible = v return true end },
+            { Key = "ModMenu_V3_Thick", UI = AliasMap.Slider, Text = T("   HDR Outline Thickness"), ExpandHandle = "ModMenu_ColorBodyV3_Ex", MinValue = 1, MaxValue = 20, GetFunc = function() return _G.LexusState.CustomTextData.ColorV3Thickness or 4 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.ColorV3Thickness = v return true end },
+            
+            { Key = "ModMenu_WallVehicle", UI = AliasMap.Switcher, Text = T("Vehicle Wallhack"), GetFunc = function() return _G.LexusConfig.WallVehicle end, SetFunc = function(c,v) _G.LexusConfig.WallVehicle = v return true end },
 
-            { Key = "ModMenu_WeaponGlow_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Glow Viền Súng (Phát sáng HDR)", "▶ Weapon Glow (HDR)"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.WeaponGlow end, SetFunc = function(c,v) _G.LexusConfig.WeaponGlow = v return true end },
-            { Key = "ModMenu_WeaponGlowColor", UI = AliasMap.Slider, Text = T("   Màu Súng (1:Đỏ 2:Lục 3:Lam 4:Vàng 5:Rainbow)", "   Color (1:Red 2:Grn 3:Blu 4:Ylw 5:Rnb)"), ExpandHandle = "ModMenu_WeaponGlow_Ex", MinValue = 1, MaxValue = 5, GetFunc = function() return _G.LexusState.CustomTextData.WeaponGlowColor or 5 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.WeaponGlowColor = v return true end },
-            { Key = "ModMenu_WeaponGlowThick", UI = AliasMap.Slider, Text = T("   Độ Dày Viền Súng", "   Glow Thickness"), ExpandHandle = "ModMenu_WeaponGlow_Ex", MinValue = 1, MaxValue = 15, GetFunc = function() return _G.LexusState.CustomTextData.WeaponGlowThickness or 3 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.WeaponGlowThickness = v return true end }
+            { Key = "ModMenu_WhiteBody", UI = AliasMap.Switcher, Text = T("White Body"), GetFunc = function() return _G.LexusConfig.WhiteBody end, SetFunc = function(c,v) _G.LexusConfig.WhiteBody = v return true end },
+            { Key = "ModMenu_BlackSky", UI = AliasMap.Switcher, Text = T("Black Sky"), GetFunc = function() return _G.LexusConfig.BlackSky end, SetFunc = function(c,v) _G.LexusConfig.BlackSky = v return true end },
+            { Key = "ModMenu_RemoveFog", UI = AliasMap.Switcher, Text = T("Remove Fog"), GetFunc = function() return _G.LexusConfig.RemoveFog end, SetFunc = function(c,v) _G.LexusConfig.RemoveFog = v return true end },
+            { Key = "ModMenu_RemoveGrass", UI = AliasMap.Switcher, Text = T("Remove Grass"), GetFunc = function() return _G.LexusConfig.RemoveGrass end, SetFunc = function(c,v) _G.LexusConfig.RemoveGrass = v return true end },
+            { Key = "ModMenu_RemoveTrees", UI = AliasMap.Switcher, Text = T("Remove Trees"), GetFunc = function() return _G.LexusConfig.RemoveTrees end, SetFunc = function(c,v) _G.LexusConfig.RemoveTrees = v return true end },
+            { Key = "ModMenu_WallClimb", UI = AliasMap.Switcher, Text = T("Wall Climb"), GetFunc = function() return _G.LexusConfig.WallClimb end, SetFunc = function(c,v) _G.LexusConfig.WallClimb = v return true end },
+            { Key = "ModMenu_FastCar_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Fast Car / Flying Car"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.FastCar end, SetFunc = function(c,v) _G.LexusConfig.FastCar = v return true end },
+            { Key = "ModMenu_FastCar_Speed", UI = AliasMap.Slider, Text = T("  Car Speed Limit (1-100)"), ExpandHandle = "ModMenu_FastCar_Ex", MinValue = 1, MaxValue = 100, min = 1, max = 100, GetFunc = function() return math.floor((_G.LexusState.CustomTextData.FastCarSpeed or 3000) / 60) end, SetFunc = function(c,v) _G.LexusState.CustomTextData.FastCarSpeed = v * 60 return true end },
+
+            { Key = "ModMenu_WeaponGlow_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ Weapon Glow (HDR)"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.WeaponGlow end, SetFunc = function(c,v) _G.LexusConfig.WeaponGlow = v return true end },
+            { Key = "ModMenu_WeaponGlowColor", UI = AliasMap.Slider, Text = T("  Color (1:Red 2:Grn 3:Blu 4:Ylw 5:Rnb)"), ExpandHandle = "ModMenu_WeaponGlow_Ex", MinValue = 1, MaxValue = 5, GetFunc = function() return _G.LexusState.CustomTextData.WeaponGlowColor or 5 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.WeaponGlowColor = v return true end },
+            { Key = "ModMenu_WeaponGlowThick", UI = AliasMap.Slider, Text = T(" Glow Thickness"), ExpandHandle = "ModMenu_WeaponGlow_Ex", MinValue = 1, MaxValue = 15, GetFunc = function() return _G.LexusState.CustomTextData.WeaponGlowThickness or 3 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.WeaponGlowThickness = v return true end }
+        }
+
+        local StackESPV2 = {
+            { Key = "ModMenu_ESP9_Ex", UI = AliasMap.TitleSwitcher, Text = T("▶ ESP VIP (RedBox & Marker)"), ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.EspLoai9 end, SetFunc = function(c,v) _G.LexusConfig.EspLoai9 = v return true end },
+            { Key = "ModMenu_ESP9_Count", UI = AliasMap.Switcher, Text = T("  Show Player Count"), ExpandHandle = "ModMenu_ESP9_Ex", GetFunc = function() return _G.LexusConfig.Esp9_Count end, SetFunc = function(c,v) _G.LexusConfig.Esp9_Count = v return true end },
+            { Key = "ModMenu_ESP9_Name", UI = AliasMap.Switcher, Text = T("  Show Player Name"), ExpandHandle = "ModMenu_ESP9_Ex", GetFunc = function() return _G.LexusConfig.Esp9_Name end, SetFunc = function(c,v) _G.LexusConfig.Esp9_Name = v return true end },
+            { Key = "ModMenu_ESP9_Dist", UI = AliasMap.Switcher, Text = T("  Show Distance"), ExpandHandle = "ModMenu_ESP9_Ex", GetFunc = function() return _G.LexusConfig.Esp9_Distance end, SetFunc = function(c,v) _G.LexusConfig.Esp9_Distance = v return true end },
+            { Key = "ModMenu_ESP9_HP", UI = AliasMap.Switcher, Text = T("    Show Health Bar"), ExpandHandle = "ModMenu_ESP9_Ex", GetFunc = function() return _G.LexusConfig.Esp9_HP end, SetFunc = function(c,v) _G.LexusConfig.Esp9_HP = v return true end },
+            { Key = "ModMenu_ESP9_Team", UI = AliasMap.Switcher, Text = T("   Show Team Color Box"), ExpandHandle = "ModMenu_ESP9_Ex", GetFunc = function() return _G.LexusConfig.Esp9_Team end, SetFunc = function(c,v) _G.LexusConfig.Esp9_Team = v return true end },
+            { Key = "ModMenu_ESP9_Weapon", UI = AliasMap.Switcher, Text = T("  Show Weapon Icon"), ExpandHandle = "ModMenu_ESP9_Ex", GetFunc = function() return _G.LexusConfig.Esp9_Weapon end, SetFunc = function(c,v) _G.LexusConfig.Esp9_Weapon = v return true end },
+            
+            { Key = "ModMenu_ESP9_Line", UI = AliasMap.TitleSwitcher, Text = T("   ▶  Show Snapline"), ExpandHandle = "ModMenu_ESP9_Ex", ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.Esp9_Line end, SetFunc = function(c,v) _G.LexusConfig.Esp9_Line = v return true end },
+            { Key = "ModMenu_ESP9_Line_Thick", UI = AliasMap.Slider, Text = T("    Line Thickness"), ExpandHandle = "ModMenu_ESP9_Line", MinValue = 1, MaxValue = 10, min = 1, max = 10, GetFunc = function() return _G.LexusState.CustomTextData.Esp9_LineThick or 1 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.Esp9_LineThick = v return true end },
+            { Key = "ModMenu_ESP9_Line_VisColor", UI = AliasMap.Slider, Text = T("       Visible Color (1-30)"), ExpandHandle = "ModMenu_ESP9_Line", MinValue = 1, MaxValue = 30, GetFunc = function() return _G.LexusState.CustomTextData.Esp9_LineVisColor or 2 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.Esp9_LineVisColor = v return true end },
+            { Key = "ModMenu_ESP9_Line_HidColor", UI = AliasMap.Slider, Text = T("     Hidden Color (1-30)"), ExpandHandle = "ModMenu_ESP9_Line", MinValue = 1, MaxValue = 30, GetFunc = function() return _G.LexusState.CustomTextData.Esp9_LineHidColor or 1 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.Esp9_LineHidColor = v return true end },
+
+            { Key = "ModMenu_ESP9_Skeleton", UI = AliasMap.TitleSwitcher, Text = T(" ▶ Show Skeleton"), ExpandHandle = "ModMenu_ESP9_Ex", ExpandIndex = 0, GetFunc = function() return _G.LexusConfig.Esp9_Skeleton end, SetFunc = function(c,v) _G.LexusConfig.Esp9_Skeleton = v return true end },
+            { Key = "ModMenu_ESP9_Skel_Thick", UI = AliasMap.Slider, Text = T("   Skeleton Thickness"), ExpandHandle = "ModMenu_ESP9_Skeleton", MinValue = 1, MaxValue = 10, min = 1, max = 10, GetFunc = function() return _G.LexusState.CustomTextData.Esp9_SkelThick or 1 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.Esp9_SkelThick = v return true end },
+            { Key = "ModMenu_ESP9_Skel_VisColor", UI = AliasMap.Slider, Text = T("     Visible Color (1-30)"), ExpandHandle = "ModMenu_ESP9_Skeleton", MinValue = 1, MaxValue = 30, GetFunc = function() return _G.LexusState.CustomTextData.Esp9_SkelVisColor or 2 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.Esp9_SkelVisColor = v return true end },
+            { Key = "ModMenu_ESP9_Skel_HidColor", UI = AliasMap.Slider, Text = T("     Hidden Color (1-30)"), ExpandHandle = "ModMenu_ESP9_Skeleton", MinValue = 1, MaxValue = 30, GetFunc = function() return _G.LexusState.CustomTextData.Esp9_SkelHidColor or 1 end, SetFunc = function(c,v) _G.LexusState.CustomTextData.Esp9_SkelHidColor = v return true end }
         }
 
         SettingPageDefine.ModMenu = {
@@ -3754,11 +1385,13 @@ function _G.InitModMenuTab()
             Text = 999000, 
             UIKey = "Setting_Page_Privacy", 
             Category = {
-                 { Key = "Cat_ESPV1", Text = 999007, Stack = StackESPV1 },
-                 { Key = "Cat_AimbotV1", Text = 999008, Stack = StackAimbotV1 },
-                 { Key = "Cat_Combat", Text = 999004, Stack = StackCombat },
-              { Key = "Cat_Skin", Text = 999005, Stack = StackSkin }
-           }
+                { Key = "Cat_ESP", Text = 999001, Stack = StackESP },
+                { Key = "Cat_ESPV2", Text = 999006, Stack = StackESPV2 },
+                { Key = "Cat_Aimbot", Text = 999002, Stack = StackAimbot },
+                { Key = "Cat_AimbotV2", Text = 999003, Stack = StackAimbotV2 },
+                { Key = "Cat_Combat", Text = 999004, Stack = StackCombat },
+                { Key = "Cat_Skin", Text = 999005, Stack = StackSkin }
+            }
         }
         
         table.insert(SettingCatalog, 1, SettingPageDefine.ModMenu)
@@ -3796,12 +1429,107 @@ function _G.InitModMenuTab()
     end
 end
 
+local function ShowLexusVIPMenu() 
+    if _G.LexusMenuAlreadyShown then return end
+    if _G.LexusState.MenuStep ~= 0 then return end
+
+    pcall(function()
+        local Msg = require("client.slua.logic.common.logic_common_msg_box")
+        if not Msg or not Msg.Show then return end
+
+        local function Step_ScamAlert()
+            local title = _G.LexusLang == "EN" and "SCAM ALERT" or ""
+            local content = _G.LexusLang == "EN" 
+                and "Join my Telegram to avoid scammers selling free mods. Real Owner MUNEEBXFILE" 
+                
+            local btn1 = _G.LexusLang == "EN" and "JOIN" or ""
+            local btn2 = _G.LexusLang == "EN" and "CLOSE" or ""
+
+            Msg.Show(1, title, content, function() local Web = require("client.slua.logic.url.logic_webview_sdk"); if Web and Web.OpenURL then Web:OpenURL("https://t.me/MUNEEBXFILER") end end, function() end, btn1, btn2)
+            _G.LexusState.MenuStep = 99
+            _G.LexusMenuAlreadyShown = true
+        end
+
+        local function Step_Welcome()
+            local title = _G.LexusLang == "EN" and "WELCOME TO VIP MOD"
+            local content = _G.LexusLang == "EN" 
+                and "Hi, MUNEEB here. The VIP MENU is now inside Game Settings!\nIMPORTANT: Enable fewer features to avoid lag. Play safe!" 
+                or "\n "
+            local btn1 = _G.LexusLang == "EN" and "OPEN GAME MENU"
+            local btn2 = _G.LexusLang == "EN" and "CLOSE"
+
+            Msg.Show(1, title, content, 
+            function() 
+                _G.InitModMenuTab()
+                if _G.LexusLang == "EN" then
+                    Notify("VIP MOD MENU ADDED!\nOpen Settings (Gear icon) -> VIP MOD MENU to toggle features.")
+                else
+                    Notify("")
+                end
+                Step_ScamAlert()
+            end, 
+            function() end, btn1, btn2)
+        end
+
+        local function Step_SelectLanguage()
+            Msg.Show(2, "SELECT LANGUAGE ", "TAP ON ENGLISH BUTTON\n.",
+            function()
+                _G.LexusLang = "VN"
+                Step_Welcome()
+            end,
+            function()
+                _G.LexusLang = "EN"
+                Step_Welcome()
+            end, "", "ENGLISH")
+        end
+
+        local function Step_LegalNotice()
+            local legal_title = "Announcement from Owner MUNEEBXFILE"
+            local legal_content = "SCROLL DOWN TO READ THE FULL ARTICLE\n\nESP V2  = Maybe Game crashes on some devices )\nMAGIC BULLET = RISK BAN & NO USE MAGIC\nGLOBAL = SAFE ✓\nVNG = SAFE ✓\nKOREA = SAFE ✓\nTAIWAN = SAFE ✓\nENGLISH Hi everyone, this is a mod I created. Please be careful and do not conduct any transactions with anyone other than me (Telegram: MUNEEBXFILE . If anyone else tries to trade these mods with you—congratulations, you've been scammed! Hahaha. If you are in my Telegram channel, please read the instructions on the features; don't ask questions that just prove your stupidity."
+            local legal_btnOK = "Agree"
+            local legal_btnCancel = "cancel"
+            local legal_url = "https://t.me/MUNEEBXFILER" 
+
+            local legal_msg = require("client.slua.logic.common.logic_common_legal_msg")
+            if not legal_msg then
+                -- Nếu game thiếu thư viện legal, fallback chuyển luôn sang bảng chọn ngôn ngữ
+                Step_SelectLanguage()
+                return
+            end
+            
+            legal_msg.ShowOnePopUI({
+                tabType = 0,
+                title = legal_title,
+                content = legal_content,
+                tipsText = nil,
+                btnOKText = legal_btnOK,
+                btnCancelText = legal_btnCancel, 
+                acceptFunc = function()
+                    -- Bấm Confirm -> Mở bảng chọn ngôn ngữ
+                    Step_SelectLanguage()
+                end,
+                refuseFunc = function()
+                    -- Bấm Join Channel -> Mở link Telegram -> Mở bảng chọn ngôn ngữ
+                    local KismetSystemLibrary = import("KismetSystemLibrary")
+                    if KismetSystemLibrary then
+                        KismetSystemLibrary:LaunchURL(legal_url)
+                    end
+                    Step_SelectLanguage()
+                end
+            })
+        end
+
+        _G.LexusState.MenuStep = 1
+        -- Gọi bảng Legal Notice đầu tiên thay vì bảng chọn Ngôn Ngữ
+        Step_LegalNotice() 
+    end)
+end
+
 -- ========================================== 
 -- LOGIC MỞ KHÓA 165 FPS VÀ UI IPAD VIEW 
 -- ========================================== 
 local function InitializeGraphicsUnlock() 
     if isExpired then return end
-    if _G.LicenseValid ~= true then return end
     if _G.LexusState.GraphicsUnlocked or currentTime > limitTime then return end
 
     pcall(function()
@@ -3949,6 +1677,7 @@ local function InitializeGraphicsUnlock()
         end
     end)
     _G.LexusState.GraphicsUnlocked = true
+    Notify("Graphics & FPS 165Hz Unlocked (Upgraded Version)")
 end
 
 -- ========================================== 
@@ -4007,6 +1736,7 @@ local function InitializeNativeESP()
         end 
     end)
     _G.LexusState.NativeESPReady = true 
+    Notify("Native ESP System Initialized") 
 end
 
 -- ========================================== 
@@ -4014,10 +1744,17 @@ end
 -- ========================================== 
 local function GetAllSkeletalMeshes(enemy, markData)
     local curTime = os.clock()
-    if markData and markData.CachedMeshes and markData.CachedMeshTime and (curTime - markData.CachedMeshTime < 3.0) then
+    -- [FIX VĂNG GAME]: Giảm thời gian Cache xuống 0.5s. Giữ 3.0s Bot chết Mesh biến mất sẽ gây Crash C++
+    if markData and markData.CachedMeshes and markData.CachedMeshTime and (curTime - markData.CachedMeshTime < 0.5) then
         local validMeshes = {}
         for _, cachedMesh in ipairs(markData.CachedMeshes) do
-            if Valid(cachedMesh) then table.insert(validMeshes, cachedMesh) end
+            -- Kiểm tra thêm điều kiện IsPendingKill để chắc chắn Mesh chưa bị game xóa
+            local isPendingKill = false
+            pcall(function() if type(cachedMesh.IsPendingKill) == "function" then isPendingKill = cachedMesh:IsPendingKill() end end)
+            
+            if Valid(cachedMesh) and not isPendingKill then 
+                table.insert(validMeshes, cachedMesh) 
+            end
         end
         markData.CachedMeshes = validMeshes
         return validMeshes
@@ -4047,275 +1784,780 @@ local function GetAllSkeletalMeshes(enemy, markData)
     return meshes
 end
 
-
+-- ========================================== 
+-- HÀM XUYÊN TƯỜNG & RESTORE GỐC
 -- ==========================================
--- AIMBOT V1 (EXACT 2.LUA LOGIC - FIXED)
--- ==========================================
-_G.XthrlenConfig = _G.XthrlenConfig or {}
-_G.XthrlenConfig.AimTouchEnable = _G.LexusConfig.AimTouchEnable
-_G.XthrlenConfig.AimTouchHipfire = true
-_G.XthrlenConfig.AimTouchHipVisCheck = true
-_G.XthrlenConfig.AimTouchScopeVisCheck = true
-_G.XthrlenConfig.AimTouchHipIgKnock = true
-_G.XthrlenConfig.AimTouchScopeIgKnock = true
-
-_G.XthrlenState = _G.XthrlenState or { CustomTextData = {} }
-_G.XthrlenState.CustomTextData.AimTarget = _G.XthrlenState.CustomTextData.AimTarget or 2
-_G.XthrlenState.CustomTextData.AimTouchHipSpeed = _G.XthrlenState.CustomTextData.AimTouchHipSpeed or 100
-
-do
-    local AimV2 = import("Vector2D")
-    local AimGameplayStatics = import("GameplayStatics")
-    local AimMath = import("KismetMathLibrary")
-    local AimUI = require("client.common.ui_util")
-    local AimKSL = import("KismetSystemLibrary")
-    local AimHitResult = import("HitResult")
-    local AimActorClass = import("Actor")
-
-    -- Vis-check cache (weak keys => no memory leak on dead pawns)
-    _G.AimbotVisCache = _G.AimbotVisCache or setmetatable({}, {__mode = "k"})
-
-    -- Returns true / false. Fail-open (true) if every method is unavailable.
-    _G.IsTargetVisibleToCamera = function(pc, target, boneName)
-        if not slua.isValid(pc) or not slua.isValid(target) then return false end
-
-        if type(pc.LineOfSightTo) == "function" then
-            local ok, result = pcall(pc.LineOfSightTo, pc, target)
-            if ok then return result == true end
-        end
-
-        local camMgr = nil
-        pcall(function() camMgr = pc.PlayerCameraManager end)
-        if not slua.isValid(camMgr) then return true end
-        local camLoc = nil
-        pcall(function() camLoc = camMgr:GetCameraLocation() end)
-        if not camLoc then return true end
-
-        local bn = boneName or "head"
-        local targetPos = nil
-        pcall(function()
-            if target.GetBonePos then
-                targetPos = target:GetBonePos(bn, {X = 0, Y = 0, Z = 0})
-            end
-        end)
-        if not targetPos or (targetPos.X == 0 and targetPos.Y == 0 and targetPos.Z == 0) then
-            pcall(function()
-                if target.GetSocketLocation then
-                    targetPos = target:GetSocketLocation(bn)
+local function UndoWallXuyenTuong(enemy, markData)
+    pcall(function()
+        if markData.WallhackApplied then
+            local meshes = GetAllSkeletalMeshes(enemy, markData)
+            for _, mesh in ipairs(meshes) do
+                if Valid(mesh) then
+                    pcall(function() if type(mesh.SetRenderCustomDepth) == "function" then mesh:SetRenderCustomDepth(false) end end)
+                    for i = 0, 10 do 
+                        local matInterface = mesh:GetMaterial(i)
+                        if Valid(matInterface) then
+                            local baseMat = matInterface:GetBaseMaterial()
+                            if Valid(baseMat) then baseMat.bDisableDepthTest = false end
+                        end
+                    end
                 end
-            end)
-        end
-        if not targetPos or (targetPos.X == 0 and targetPos.Y == 0 and targetPos.Z == 0) then
-            pcall(function()
-                if target.K2_GetActorLocation then
-                    targetPos = target:K2_GetActorLocation()
-                    if targetPos then targetPos.Z = targetPos.Z + 50 end
-                end
-            end)
-        end
-        if not targetPos then return true end
-
-        local visible = nil
-        pcall(function()
-            if not AimKSL or not AimHitResult then return end
-            local ETT = UEnums.ETraceTypeQuery
-            if not ETT then return end
-            local world = slua.getWorld()
-            if not world then return end
-
-            local ignore = slua.Array(UEnums.EPropertyClass.Object, AimActorClass)
-            local pawn = nil
-            pcall(function() pawn = pc:GetPlayerCharacterSafety() end)
-            if slua.isValid(pawn) then ignore:Add(pawn) end
-
-            local hit = AimHitResult()
-            local traceCh = ETT.TraceTypeQuery1 or ETT.TraceTypeQuery_Visibility or ETT.Visibility or ETT[1]
-            if not traceCh then return end
-
-            local gotHit = AimKSL.LineTraceSingle(world, camLoc, targetPos, traceCh, false, ignore, 0, hit, true)
-            if not gotHit then
-                visible = true
-            else
-                local hitActor = nil
-                pcall(function() hitActor = hit.Actor end)
-                if not hitActor then pcall(function() hitActor = hit:GetActor() end) end
-                visible = (hitActor == target)
             end
-        end)
-
-        if visible == nil then return true end
-        return visible
-    end
-
-    -- Cached wrapper — 0.15s TTL per enemy
-    local function IsTargetVisibleCached(pc, target, bone)
-        local now = os.clock()
-        local entry = _G.AimbotVisCache[target]
-        if entry and entry.bone == bone and (now - entry.time) < 0.15 then
-            return entry.visible
+            markData.WallhackApplied = false
         end
-        local visible = _G.IsTargetVisibleToCamera(pc, target, bone)
-        _G.AimbotVisCache[target] = {time = now, visible = visible, bone = bone}
-        return visible
-    end
+    end)
+end
 
-    _G.GetEnemyTargetsFromActors = function(radius)
-        local result = {}
-        local player = GameplayData.GetPlayerCharacter()
-        if not (slua and slua.isValid and slua.isValid(player)) then return result end
-
-        local allCharacters = {}
-        if GameplayData.GetAllPlayerCharacters then
-            allCharacters = GameplayData.GetAllPlayerCharacters()
-        elseif GameplayData.GameCharacters then
-            for _, char in pairs(GameplayData.GameCharacters) do table.insert(allCharacters, char) end
-        end
-
-        local myTeam = player:GetTeamID()
-        for _, actor in pairs(allCharacters) do
-            if slua.isValid(actor) and actor ~= player and actor.GetTeamID and actor:IsAlive() then
-                if actor:GetTeamID() ~= myTeam then
-                    local dist = player:GetDistanceTo(actor)
-                    if dist <= radius then
-                        table.insert(result, actor)
+local function ApplyWallXuyenTuong(enemy, markData)
+    pcall(function()
+        local meshes = GetAllSkeletalMeshes(enemy, markData)
+        for _, mesh in ipairs(meshes) do
+            if Valid(mesh) then 
+                pcall(function()
+                    if type(mesh.SetRenderCustomDepth) == "function" then
+                        mesh:SetRenderCustomDepth(true)
+                    end
+                    if type(mesh.SetCustomDepthStencilValue) == "function" then
+                        mesh:SetCustomDepthStencilValue(252) 
+                    end
+                end)
+                for i = 0, 10 do 
+                    local matInterface = mesh:GetMaterial(i)
+                    if not Valid(matInterface) then break end
+                    local baseMat = matInterface:GetBaseMaterial()
+                    if Valid(baseMat) then
+                        baseMat.bDisableDepthTest = true
+                        baseMat.BlendMode = 2 
                     end
                 end
             end
         end
+    end)
+end
+
+local function ApplyColorBodyV2(enemy, pc, markData)
+    pcall(function()
+        local meshes = GetAllSkeletalMeshes(enemy, markData)
+        if #meshes == 0 then return end
+        
+        -- [FIX CHỐNG GIẬT LAG ĐÔNG NGƯỜI]: Giới hạn tia Raycast Check Tường 0.3s một lần
+        -- Tránh việc bắn hàng nghìn tia vật lý mỗi giây làm cháy CPU
+        local curTime = os.clock()
+        if markData.LastVisCheckTime == nil or (curTime - markData.LastVisCheckTime) > 0.3 then
+            markData.LastVisCheckTime = curTime
+            local isHidden = true
+            pcall(function()
+                if Valid(pc) and type(pc.LineOfSightTo) == "function" then
+                    if pc:LineOfSightTo(enemy) then isHidden = false else isHidden = true end
+                end
+            end)
+            markData.CachedHiddenState = isHidden
+        end
+        
+        local hidden = markData.CachedHiddenState
+        if hidden == nil then hidden = true end
+        
+        local cData = _G.LexusState.CustomTextData or {}
+        local hiddenColor = {R = cData.HiddenR or 150, G = cData.HiddenG or 0, B = cData.HiddenB or 0, A = cData.HiddenA or 25}
+        local visibleColor = {R = cData.VisibleR or 0, G = cData.VisibleG or 150, B = cData.VisibleB or 0, A = cData.VisibleA or 25}
+        
+        local finalColor = hidden and hiddenColor or visibleColor
+        local colorHash = string.format("%d_%d_%d_%d", finalColor.R, finalColor.G, finalColor.B, finalColor.A)
+        local currentMeshCount = #meshes
+        local isMeshChanged = (markData.LastMeshCount ~= currentMeshCount)
+        
+        -- Nếu chưa có sự đổi màu / đổi số lượng quần áo thì ngắt luôn, tiết kiệm CPU
+        if not isMeshChanged and markData.LastHiddenState == hidden and markData.LastColorHash == colorHash then return end
+        
+        -- [FIX RAM]: Xóa Material rác cũ đi khi địch đổi vũ khí/áo giáp để tránh rác VRAM
+        if isMeshChanged and markData.MIDs then
+            markData.MIDs = {}
+        end
+
+        markData.LastHiddenState = hidden
+        markData.LastMeshCount = currentMeshCount
+        markData.LastColorHash = colorHash
+        markData.ColorApplied = true
+        
+        for meshIndex, mesh in ipairs(meshes) do
+            if Valid(mesh) then
+                pcall(function()
+                    mesh.LDMaxDrawDistance = -99999
+                    mesh.MaxDrawDistanceOffset = -99999
+                    mesh.CachedMaxDrawDistance = -99999
+                    mesh.UseScopeDistanceCulling = true
+                    mesh.PrimitiveShadingStrategy = 1
+                    mesh.ShadingRate = 6
+                end)
+                for i = 0, 10 do
+                    local matInterface = mesh:GetMaterial(i)
+                    if not Valid(matInterface) then break end
+                    local baseMat = matInterface:GetBaseMaterial()
+                    if Valid(baseMat) then
+                        local matName = tostring(baseMat)
+                        if string.find(matName, "Master_Mask", 1, true) then
+                            if not markData.MIDs then markData.MIDs = {} end
+                            
+                            -- [FIX RÁC RAM]: Thay vì dùng tostring(mesh) sinh rác chuỗi, dùng index cục bộ
+                            local meshKey = "Mesh_" .. tostring(meshIndex)
+                            
+                            if not markData.MIDs[meshKey] then markData.MIDs[meshKey] = {} end
+                            local mid = markData.MIDs[meshKey][i]
+                            if not Valid(mid) then
+                                mid = mesh:CreateAndSetMaterialInstanceDynamic(i)
+                                markData.MIDs[meshKey][i] = mid
+                            end
+                            if Valid(mid) then
+                                mid:SetVectorParameterValue("颜色", finalColor)
+                                mid:SetVectorParameterValue("Extra Light Color", finalColor)
+                                mid:SetVectorParameterValue("Para_Color", finalColor)
+                                mid:SetVectorParameterValue("Para_ColorTint", finalColor)
+                                mid:SetVectorParameterValue("Para_Color_1", finalColor)
+                                mid:SetVectorParameterValue("Tint", finalColor)
+                                mid:SetVectorParameterValue("Color", finalColor)
+                                mid:SetVectorParameterValue("BaseColor", finalColor)
+                                mid:SetVectorParameterValue("BodyColor", finalColor)
+                                mid:SetVectorParameterValue("MainColor", finalColor)
+                                mid:SetVectorParameterValue("DiffuseColor", finalColor)
+                                mid:SetVectorParameterValue("EmissiveColor", finalColor)
+                                mid:SetVectorParameterValue("ParaScaleOffset", SCALE_COLOR_V2)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end)
+end
+
+local function UndoColorBodyV2(enemy, markData)
+    pcall(function()
+        if markData.ColorApplied then
+            local meshes = GetAllSkeletalMeshes(enemy, markData)
+            for meshIndex, mesh in ipairs(meshes) do
+                if Valid(mesh) then
+                    pcall(function()
+                        mesh.PrimitiveShadingStrategy = 0
+                        mesh.ShadingRate = 1
+                    end)
+                    local meshKey = "Mesh_" .. tostring(meshIndex)
+                    if markData.MIDs and markData.MIDs[meshKey] then
+                        for i, mid in pairs(markData.MIDs[meshKey]) do
+                            if Valid(mid) then
+                                local defC = {R=1, G=1, B=1, A=1}
+                                mid:SetVectorParameterValue("颜色", defC)
+                                mid:SetVectorParameterValue("Extra Light Color", defC)
+                                mid:SetVectorParameterValue("Para_Color", defC)
+                                mid:SetVectorParameterValue("Para_ColorTint", defC)
+                                mid:SetVectorParameterValue("Para_Color_1", defC)
+                                mid:SetVectorParameterValue("Tint", defC)
+                                mid:SetVectorParameterValue("Color", defC)
+                                mid:SetVectorParameterValue("BaseColor", defC)
+                                mid:SetVectorParameterValue("BodyColor", defC)
+                                mid:SetVectorParameterValue("MainColor", defC)
+                                mid:SetVectorParameterValue("DiffuseColor", defC)
+                                mid:SetVectorParameterValue("EmissiveColor", defC)
+                            end
+                        end
+                    end
+                end
+            end
+            markData.ColorApplied = false
+            markData.LastColorHash = ""
+            markData.LastHiddenState = nil
+        end
+    end)
+end
+
+-- ==========================================
+-- CHỨC NĂNG MÀU V3 (TÁCH BIỆT TỪ MÃ NGUỒN CỦA BẠN - HOẠT ĐỘNG QUA BỘ ĐỆM Z-BUFFER)
+-- [ĐÃ FIX LỖI MẤT MÀU KHI ĐỔI LOD & TỐI ƯU CHỐNG DROP FPS KHI ĐÔNG NGƯỜI]
+-- ==========================================
+local function ApplyColorBodyV3(enemy, markData)
+    pcall(function()
+        local meshes = GetAllSkeletalMeshes(enemy, markData)
+        if #meshes == 0 then return end
+        
+        local cData = _G.LexusState.CustomTextData or {}
+        local hidChoice = cData.ColorV3Hidden or 1
+        local visChoice = cData.ColorV3Visible or 2
+        local v3Thick = cData.ColorV3Thickness or 4
+        
+        -- Tạo mã băm để phát hiện người dùng kéo thanh đổi màu/độ dày
+        local currentHash = string.format("%d_%d_%d", hidChoice, visChoice, v3Thick)
+        local colorChanged = (markData.LastColorV3Hash ~= currentHash)
+        markData.LastColorV3Hash = currentHash
+
+        local function GetColorRGB(choice)
+            if choice == 1 then return 255, 0, 0 end -- Đỏ
+            if choice == 2 then return 0, 255, 0 end -- Lục
+            if choice == 3 then return 0, 0, 255 end -- Lam
+            if choice == 4 then return 255, 255, 0 end -- Vàng
+            if choice == 5 then return 255, 0, 255 end -- Tím/Hồng
+            if choice == 6 then return 255, 255, 255 end -- Trắng
+            return 255, 0, 0 -- Mặc định đỏ
+        end
+
+        local hR, hG, hB = GetColorRGB(hidChoice)
+        local vR, vG, vB = GetColorRGB(visChoice)
+
+        -- Màu Sau Tường (invisColor)
+        local invisColor = { R=hR, G=hG, B=hB, A=255, r=hR, g=hG, b=hB, a=255 }
+        
+        -- Màu Viền Lộ Diện HDR (visColor)
+        local glowIntensity = 80.0 
+        local LinearColorClass = import("LinearColor") or _G.FLinearColor
+        local visColor = LinearColorClass and LinearColorClass((vR/255)*glowIntensity, (vG/255)*glowIntensity, (vB/255)*glowIntensity, 1.0) or { R=vR*glowIntensity, G=vG*glowIntensity, B=vB*glowIntensity, A=255 }
+        local scale = { R=3.0, G=3.0, B=0.0, A=0.0, r=3.0, g=3.0, b=0.0, a=0.0 }
+        
+        markData.MIDs_V3 = markData.MIDs_V3 or {}
+
+        for meshIndex, comp in ipairs(meshes) do
+            if Valid(comp) then
+                local compKey = "MeshV3_" .. tostring(meshIndex)
+                markData.MIDs_V3[compKey] = markData.MIDs_V3[compKey] or {}
+                
+                pcall(function()
+                    if comp.PrimitiveShadingStrategy ~= 1 then
+                        comp.UseScopeDistanceCulling = false 
+                        comp.PrimitiveShadingStrategy = 1
+                        comp.ShadingRate = 6
+                    end
+                end)
+                
+                for i = 0, 10 do
+                    local matInterface = comp:GetMaterial(i)
+                    if not Valid(matInterface) then break end
+                    
+                    local baseMat = matInterface:GetBaseMaterial()
+                    if Valid(baseMat) then
+                        if baseMat.bDisableDepthTest ~= true then baseMat.bDisableDepthTest = true end
+                        if baseMat.BlendMode ~= 2 then baseMat.BlendMode = 2 end
+                    end
+                    
+                    local currentCached = markData.MIDs_V3[compKey][i]
+                    local needUpdateColor = false
+                    
+                    -- Nếu chưa có MID hoặc người dùng kéo thanh đổi màu -> Cập nhật lại
+                    if not Valid(currentCached) then
+                        local newMid = comp:CreateAndSetMaterialInstanceDynamic(i)
+                        if Valid(newMid) then 
+                            markData.MIDs_V3[compKey][i] = newMid
+                            currentCached = newMid
+                            needUpdateColor = true
+                        end
+                    elseif colorChanged then
+                        needUpdateColor = true
+                    end
+                    
+                    if Valid(currentCached) and needUpdateColor then
+                        pcall(function()
+                            currentCached:SetVectorParameterValue("颜色", invisColor)
+                            currentCached:SetVectorParameterValue("Extra Light Color", invisColor)
+                            currentCached:SetVectorParameterValue("Para_Color", invisColor)
+                            currentCached:SetVectorParameterValue("Para_ColorTint", invisColor)
+                            currentCached:SetVectorParameterValue("Para_Color_1", invisColor)
+                            currentCached:SetVectorParameterValue("Tint", invisColor)
+                            currentCached:SetVectorParameterValue("Color", invisColor)
+                            currentCached:SetVectorParameterValue("BaseColor", invisColor)
+                            currentCached:SetVectorParameterValue("BodyColor", invisColor)
+                            currentCached:SetVectorParameterValue("MainColor", invisColor)
+                            currentCached:SetVectorParameterValue("DiffuseColor", invisColor)
+                            currentCached:SetVectorParameterValue("EmissiveColor", invisColor)
+                            currentCached:SetVectorParameterValue("CustomColor", invisColor)
+                            currentCached:SetVectorParameterValue("OverlayColor", invisColor)
+                            currentCached:SetVectorParameterValue("GlowColor", invisColor)
+                            currentCached:SetVectorParameterValue("EdgeColor", invisColor)
+                            currentCached:SetVectorParameterValue("LightColor", invisColor)
+                            currentCached:SetVectorParameterValue("OutlineColor", invisColor)
+                            currentCached:SetVectorParameterValue("ParaScaleOffset", scale)
+                            currentCached:SetScalarParameterValue("Opacity", 0.7)
+                            currentCached:SetScalarParameterValue("Alpha", 0.7)
+                            currentCached:SetScalarParameterValue("GlowIntensity", 1.0)
+                            currentCached:SetScalarParameterValue("Intensity", 1.0)
+                        end)
+                    end
+                end
+                
+                pcall(function()
+                    if comp.SetDrawIdeaOutline then
+                        comp:SetDrawIdeaOutline(true)
+                        if comp.OverrideIdeaOutlineColor then comp:OverrideIdeaOutlineColor(true, visColor) end
+                        if comp.OverrideIdeaOutlineThickness then comp:OverrideIdeaOutlineThickness(true, v3Thick) end
+                    end
+                end)
+            end
+        end
+        markData.ColorV3Applied = true
+    end)
+end
+
+local function UndoColorBodyV3(enemy, markData)
+    pcall(function()
+        if markData.ColorV3Applied then
+            local meshes = GetAllSkeletalMeshes(enemy, markData)
+            for meshIndex, comp in ipairs(meshes) do
+                if Valid(comp) then
+                    pcall(function()
+                        comp.PrimitiveShadingStrategy = 0
+                        comp.ShadingRate = 1
+                    end)
+                    
+                    for i = 0, 10 do
+                        local s, matInterface = pcall(function() return comp:GetMaterial(i) end)
+                        if s and Valid(matInterface) then
+                            local s2, baseMat = pcall(function() return matInterface:GetBaseMaterial() end)
+                            if s2 and Valid(baseMat) then
+                                baseMat.bDisableDepthTest = false
+                                baseMat.BlendMode = 1
+                            end
+                        end
+                    end
+                    
+                    local compKey = "MeshV3_" .. tostring(meshIndex)
+                    if markData.MIDs_V3 and markData.MIDs_V3[compKey] then
+                        for i, mid in pairs(markData.MIDs_V3[compKey]) do
+                            if Valid(mid) then
+                                pcall(function()
+                                    local defC = {R=1, G=1, B=1, A=1, r=1, g=1, b=1, a=1}
+                                    mid:SetVectorParameterValue("颜色", defC)
+                                    mid:SetVectorParameterValue("Extra Light Color", defC)
+                                    mid:SetVectorParameterValue("Para_Color", defC)
+                                    mid:SetVectorParameterValue("Tint", defC)
+                                    mid:SetVectorParameterValue("BaseColor", defC)
+                                    mid:SetVectorParameterValue("Color", defC)
+                                end)
+                            end
+                        end
+                    end
+                    
+                    pcall(function()
+                        if comp.SetDrawIdeaOutline then
+                            comp:SetDrawIdeaOutline(false)
+                        end
+                    end)
+                end
+            end
+            markData.ColorV3Applied = false
+            markData.LastMeshCountV3 = 0 -- Reset bộ đếm mesh để có thể bật lại sau
+            if markData.MIDs_V3 then markData.MIDs_V3 = nil end
+        end
+    end)
+end
+-- ==========================================
+-- CHỨC NĂNG WALL MÀU NEW (ĐƯỢC ĐỒNG BỘ VÀO HỆ THỐNG VIP TỐI ƯU)
+-- ==========================================
+local function ApplyColorBodyNew(enemy, markData)
+    pcall(function()
+        -- Kích hoạt Console Command nếu chưa bật (Chỉ gọi 1 lần)
+        if not _G.ConsoleNewWallReady then
+            local KismetSystemLibrary = import("KismetSystemLibrary")
+            local world = slua.getWorld()
+            if KismetSystemLibrary and world then
+                KismetSystemLibrary.ExecuteConsoleCommand(world, "r.EnableDrawDyeingColor 1")
+                KismetSystemLibrary.ExecuteConsoleCommand(world, "r.CustomDepth 3")
+                KismetSystemLibrary.ExecuteConsoleCommand(world, "r.IdeaOutline.Enable 1")
+                KismetSystemLibrary.ExecuteConsoleCommand(world, "r.Highlight.Enable 1")
+                _G.ConsoleNewWallReady = true
+            end
+        end
+
+        -- Lấy toàn bộ Mesh của kẻ địch
+        local meshes = GetAllSkeletalMeshes(enemy, markData)
+        
+        -- Thêm lưới của vũ khí đang cầm trên tay
+        local weapon = nil
+        pcall(function() weapon = enemy:GetCurrentWeapon() end)
+        if slua.isValid(weapon) and slua.isValid(weapon.Mesh) then
+            table.insert(meshes, weapon.Mesh)
+        end
+
+        local isBot = markData.AK_IS_BOT or false
+        local currentMeshCount = #meshes
+        
+        -- [TỐI ƯU FPS TUYỆT ĐỐI] - CHẾ ĐỘ NGỦ ĐÔNG (CACHE)
+        -- Tạo mã băm nhận diện: Nếu số lượng quần áo/súng của địch không đổi, bỏ qua vòng lặp C++ cực nặng bên dưới
+        local stateHash = (isBot and "BOT" or "PLAYER") .. "_" .. tostring(currentMeshCount)
+        
+        if markData.LastColorNewHash == stateHash and markData.ColorNewApplied then
+            return -- Mọi thứ đã được tô màu trước đó, ngắt hàm tại đây để tránh đốt CPU!
+        end
+        
+        -- Nếu có sự thay đổi (mới bật, địch đổi súng, lụm đồ), tiến hành cập nhật màu và lưu Cache
+        markData.LastColorNewHash = stateHash
+        markData.ColorNewApplied = true
+
+        -- Chỉ Load bộ màu khi thực sự cần xử lý
+        local LinearColorClass = import("LinearColor") or _G.FLinearColor
+        local c_vis = LinearColorClass and LinearColorClass(0, 100, 0, 1) or {R=0, G=100, B=0, A=1}
+        local c_occ = LinearColorClass and LinearColorClass(100, 0, 0, 1) or {R=100, G=0, B=0, A=1}
+        local c_bVis = LinearColorClass and LinearColorClass(49, 48, 0, 100) or {R=49, G=48, B=0, A=100}
+        local c_bOcc = LinearColorClass and LinearColorClass(9, 1.5, 45, 100) or {R=9, G=1.5, B=45, A=100}
+
+        local visColor = isBot and c_bVis or c_vis
+        local occColor = isBot and c_bOcc or c_occ
+
+        for _, mesh in ipairs(meshes) do
+            if Valid(mesh) then
+                pcall(function()
+                    if type(mesh.SetDrawDyeing) == "function" then
+                        mesh:SetDrawDyeing(true)
+                        mesh:SetDrawDyeingMode(1)
+                        mesh:SetVisibleDyeingColor(visColor)
+                        mesh:SetOccludedDyeingColor(occColor)
+                        mesh:SetDyeingColorFadeDistance(99999.0)
+                        mesh:SetDyeingColorMinMaxDistance(0.0, 99999.0)
+                        mesh:SetDrawHighlight(true)
+                        mesh:OverrideHighlightColor(visColor)
+                        mesh:SetHighlightCanBeOccluded(false)
+                        mesh:SetDrawIdeaOutline(true)
+                        mesh:SetIdeaOutlineNew(true)
+                        mesh:SetIdeaOutlineOcclusionHighlight(true)
+                        mesh:OverrideIdeaOutlineColor(visColor)
+                        mesh:SetIdeaOutlineOcclusionColor(occColor)
+                        mesh:OverrideIdeaOutlineThickness(20.0)
+                        mesh:SetIdeaOverrideOutlineAndOcclusion(true)
+                        mesh:SetRenderCustomDepth(true)
+                        mesh:SetCustomDepthStencilValue(255)
+                    end
+                end)
+            end
+        end
+    end)
+end
+
+local function UndoColorBodyNew(enemy, markData)
+    pcall(function()
+        if markData.ColorNewApplied then
+            local meshes = GetAllSkeletalMeshes(enemy, markData)
+            local weapon = nil
+            pcall(function() weapon = enemy:GetCurrentWeapon() end)
+            if slua.isValid(weapon) and slua.isValid(weapon.Mesh) then
+                table.insert(meshes, weapon.Mesh)
+            end
+
+            for _, mesh in ipairs(meshes) do
+                if Valid(mesh) then
+                    pcall(function()
+                        if type(mesh.SetDrawDyeing) == "function" then
+                            mesh:SetDrawDyeing(false)
+                            mesh:SetDrawHighlight(false)
+                            mesh:SetDrawIdeaOutline(false)
+                            mesh:SetRenderCustomDepth(false)
+                        end
+                    end)
+                end
+            end
+            markData.ColorNewApplied = false
+            markData.LastColorNewHash = "" -- Xóa Cache để lần sau bật lại sẽ tính toán lại mượt mà
+        end
+    end)
+end
+
+-- ========================================== 
+-- HỆ THỐNG AIMBOT V2 TÍCH HỢP MỚI (UPDATE KISMET SMOOTH)
+-- ========================================== 
+_G.GetEnemyTargetsFromActors = function(radius)
+    local result = {}
+    local player = GameplayData.GetPlayerCharacter()
+
+    if not slua.isValid(player) then
         return result
     end
 
-    _G.AimTouch = function()
-        if not _G.XthrlenConfig.AimTouchEnable then return end
+    local allCharacters = {}
+    if GameplayData.GetAllPlayerCharacters then
+        allCharacters = GameplayData.GetAllPlayerCharacters()
+    elseif GameplayData.GameCharacters then
+        for _, char in pairs(GameplayData.GameCharacters) do table.insert(allCharacters, char) end
+    end
 
+    local myTeam = player:GetTeamID()
+
+    for _, actor in pairs(allCharacters) do
+        if slua.isValid(actor) and actor ~= player and actor.GetTeamID and actor:IsAlive() then
+            if actor:GetTeamID() ~= myTeam then
+                local dist = player:GetDistanceTo(actor)
+                if dist <= radius then
+                    table.insert(result, actor)
+                end
+            end
+        end
+    end
+    return result
+end
+
+_G.AimTouch = function()
+    pcall(function()
+        if not _G.LexusConfig.AimTouchEnable then return end
+        
         local player = GameplayData.GetPlayerCharacter()
-        if not (slua and slua.isValid and slua.isValid(player)) then return end
-
+        if not slua.isValid(player) then return end
+        
         local pc = player:GetPlayerControllerSafety()
-        if not (slua and slua.isValid and slua.isValid(pc)) then return end
-
+        if not slua.isValid(pc) then return end
+        
         local isFiring = player.bIsWeaponFiring
         local isADS = player.bIsGunADS
-        if not isFiring then return end
-
+        
+        -- CHECK WEAPON & AMMO
         local weapon = player.WeaponManagerComponent and player.WeaponManagerComponent.CurrentWeaponReplicated
         if not weapon and type(player.GetCurrentShootWeapon) == "function" then
             weapon = player:GetCurrentShootWeapon()
         end
-
+        
         local isShotgun = false
+        local isSniper = false
+        local isMortar = false
         local currentAmmo = 1
+        
         if slua.isValid(weapon) then
             local wID = type(weapon.GetWeaponID) == "function" and weapon:GetWeaponID() or 0
             local wName = type(weapon.GetWeaponName) == "function" and weapon:GetWeaponName() or ""
-            if (wID >= 1030000 and wID < 1040000) or wName:find("S686") or wName:find("S1897") or wName:find("S12") or wName:find("DBS") then
-                isShotgun = true
+            
+            if (wID >= 1030000 and wID < 1040000) or wName:find("S686") or wName:find("S1897") or wName:find("S12") or wName:find("DBS") or wName:find("M1014") then 
+                isShotgun = true 
             end
+            
+            if wName:find("Kar98") or wName:find("M24") or wName:find("AWM") or wName:find("Mosin") or wName:find("Win94") or wName:find("AMR") or wName:find("SKS") or wName:find("SLR") or wName:find("Mini") or wName:find("Mk14") or wName:find("QBU") or wName:find("Mk12") or wName:find("VSS") then
+                isSniper = true
+            end
+
+            if wName:lower():find("mortar") or wName:lower():find("cối") then
+                isMortar = true
+            end
+            
             if type(weapon.GetCurrentAmmo) == "function" then
                 currentAmmo = weapon:GetCurrentAmmo()
-            end
-        end
-        if isShotgun and currentAmmo <= 0 then return end
-
-        local speedVal = _G.XthrlenState.CustomTextData.AimTouchHipSpeed or 100
-        local fovVal = _G.XthrlenState.CustomTextData.AimTouchHipFOV or 150
-        local currentMaxDist = 300 * 100
-
-        local enemies = _G.GetEnemyTargetsFromActors(currentMaxDist)
-        if not enemies or #enemies == 0 then return end
-
-        local camManager = AimGameplayStatics.GetPlayerCameraManager(pc, 0)
-        if not slua.isValid(camManager) then return end
-
-        local camLoc = camManager:GetCameraLocation()
-        if not camLoc then return end
-
-        local viewportSize = AimUI and AimUI.GetViewportSize()
-        if not viewportSize then return end
-
-        local centerX = viewportSize.X * 0.5
-        local centerY = viewportSize.Y * 0.5
-        local FOV_RADIUS = (fovVal / 100.0) * (viewportSize.X / 2.0)
-
-        -- VIS CHECK toggle — hip vs scope
-        local visCheckEnabled
-        if isADS then
-            visCheckEnabled = _G.XthrlenConfig.AimTouchScopeVisCheck == true
-        else
-            visCheckEnabled = _G.XthrlenConfig.AimTouchHipVisCheck == true
-        end
-
-        local bestTarget = nil
-        local bestScore = 99999999
-
-        local aimTarget = _G.XthrlenState.CustomTextData.AimTarget or 1
-        local selBoneName = "head"
-        if aimTarget == 2 then selBoneName = "spine_03"
-        elseif aimTarget == 3 then selBoneName = "calf_l" end
-
-        for i, target in ipairs(enemies) do
-            if slua.isValid(target) then
-                local skipTarget = false
-
-                if _G.XthrlenConfig.AimTouchHipIgKnock and target.HealthStatus == 1 then
-                    skipTarget = true
-                end
-
-                -- VISIBILITY CHECK — yahi missing tha
-                if not skipTarget and visCheckEnabled then
-                    if not IsTargetVisibleCached(pc, target, selBoneName) then
-                        skipTarget = true
-                    end
-                end
-
-                if not skipTarget then
-                    local tPos = target.GetBonePos and target:GetBonePos(selBoneName, {X = 0, Y = 0, Z = 0})
-                    if not tPos or (tPos.X == 0 and tPos.Y == 0 and tPos.Z == 0) then
-                        if type(target.GetSocketLocation) == "function" then
-                            tPos = target:GetSocketLocation(selBoneName)
-                        end
-                    end
-                    if not tPos or (tPos.X == 0 and tPos.Y == 0 and tPos.Z == 0) then
-                        if type(target.K2_GetActorLocation) == "function" then
-                            tPos = target:K2_GetActorLocation()
-                            if tPos then
-                                if aimTarget == 1 then tPos.Z = tPos.Z + 70
-                                elseif aimTarget == 2 then tPos.Z = tPos.Z + 40
-                                elseif aimTarget == 3 then tPos.Z = tPos.Z + 10 end
-                            end
-                        end
-                    end
-
-                    if tPos and (tPos.X ~= 0 or tPos.Y ~= 0 or tPos.Z ~= 0) then
-                        local screen = AimV2()
-                        local success, outScreen = pc:ProjectWorldLocationToScreen(tPos, screen, false)
-                        if outScreen then screen = outScreen end
-
-                        if success and screen.X > 0 and screen.Y > 0 then
-                            local dx = screen.X - centerX
-                            local dy = screen.Y - centerY
-                            local distScreen = math.sqrt(dx * dx + dy * dy)
-
-                            if distScreen <= FOV_RADIUS then
-                                if distScreen < bestScore then
-                                    bestScore = distScreen
-                                    bestTarget = target
-                                end
-                            end
-                        end
-                    end
-                end
+            elseif weapon.ShootWeaponComponent and type(weapon.ShootWeaponComponent.GetCurrentAmmo) == "function" then
+                currentAmmo = weapon.ShootWeaponComponent:GetCurrentAmmo()
+            elseif weapon.CurrentAmmo ~= nil then
+                currentAmmo = weapon.CurrentAmmo
             end
         end
 
-        if not slua.isValid(bestTarget) then return end
+        -- LOGIC NHẢ CÒ SÚNG NẾU MẤT MỤC TIÊU / ĐỊCH CHẾT HOẶC SHOTGUN HẾT ĐẠN
+        if _G.LexusState.IsAutoFiring then
+            pcall(function()
+                player.bIsWeaponFiring = false
+                if type(player.SetIsWeaponFiring) == "function" then player:SetIsWeaponFiring(false) end
+                if slua.isValid(pc) and type(pc.SetIsWeaponFiring) == "function" then pc:SetIsWeaponFiring(false) end
+                local wepMgr = player.WeaponManagerComponent
+                if slua.isValid(wepMgr) then wepMgr.bIsWeaponFiring = false end
+            end)
+            _G.LexusState.IsAutoFiring = false
+        end
 
-        -- Re-verify visibility on the winner
-        if visCheckEnabled and not IsTargetVisibleCached(pc, bestTarget, selBoneName) then
+        -- SHOTGUN HẾT ĐẠN NGƯNG AIM ĐỂ GAME NẠP ĐẠN
+        if isShotgun and currentAmmo <= 0 then
             return
         end
 
-        local finalBonePos = bestTarget.GetBonePos and bestTarget:GetBonePos(selBoneName, {X = 0, Y = 0, Z = 0})
+        local cond = 2
+        local prioMode = 1
+        local boneIdx = 1
+        local speedVal = 50
+        local fovVal = 30
+        local maxDistMeters = 50
+        local useVisCheck = false
+        local igKnock = false
+        local igBot = false
+        
+        -- Logic thêm vào: Dự đoán và Bù giật
+        local predVal = 0 
+        local recoilCompVal = 0 
+
+        -- PHÂN LOẠI CẤU HÌNH THEO TRẠNG THÁI HIỆN TẠI
+        if isMortar and _G.LexusConfig.AimTouchMortar then
+            local isPlaced = false
+            pcall(function()
+                if weapon and weapon.MortarState == 2 then isPlaced = true end
+            end)
+            if not isPlaced then return end
+
+            cond = 2 
+            prioMode = 1  
+            boneIdx = 4 
+            speedVal = 100 
+            fovVal = _G.LexusState.CustomTextData.AimTouchMortarFOV or 360 
+            maxDistMeters = 2000 
+            useVisCheck = false 
+            igKnock = false
+            igBot = false
+            predVal = _G.LexusState.CustomTextData.AimTouchMortarPred or 0 
+            
+        elseif isShotgun and _G.LexusConfig.AimTouchSG then
+            cond = _G.LexusState.CustomTextData.AimTouchSGCond or 1
+            if _G.LexusConfig.AimTouchSGAutoFire then cond = 2 end
+            if cond == 1 and not isFiring then return end
+            prioMode = _G.LexusState.CustomTextData.AimTouchSGPrio or 1
+            boneIdx = _G.LexusState.CustomTextData.AimTouchSGBone or 2
+            speedVal = _G.LexusState.CustomTextData.AimTouchSGSpeed or 80
+            fovVal = _G.LexusState.CustomTextData.AimTouchSGFOV or 40
+            maxDistMeters = _G.LexusState.CustomTextData.AimTouchSGDist or 30
+            useVisCheck = _G.LexusConfig.AimTouchSGVisCheck
+            igKnock = _G.LexusConfig.AimTouchSGIgKnock
+            igBot = _G.LexusConfig.AimTouchSGIgBot
+            
+        elseif isADS then
+            if isSniper and _G.LexusConfig.AimTouchScopeSniper then
+                cond = _G.LexusState.CustomTextData.AimTouchSniperCond or 2
+                if cond == 1 and not isFiring then return end
+                prioMode = _G.LexusState.CustomTextData.AimTouchSniperPrio or 1
+                boneIdx = _G.LexusState.CustomTextData.AimTouchSniperBone or 1
+                speedVal = _G.LexusState.CustomTextData.AimTouchSniperSpeed or 30
+                fovVal = _G.LexusState.CustomTextData.AimTouchSniperFOV or 20
+                maxDistMeters = _G.LexusState.CustomTextData.AimTouchSniperDist or 400
+                useVisCheck = _G.LexusConfig.AimTouchSniperVisCheck
+                igKnock = _G.LexusConfig.AimTouchSniperIgKnock
+                igBot = _G.LexusConfig.AimTouchSniperIgBot
+                predVal = _G.LexusState.CustomTextData.AimTouchSniperPred or 0 -- Lấy giá trị dự đoán Sniper
+            elseif _G.LexusConfig.AimTouchScopeAll then
+                cond = _G.LexusState.CustomTextData.AimTouchScopeCond or 1
+                if cond == 1 and not isFiring then return end
+                prioMode = _G.LexusState.CustomTextData.AimTouchScopePrio or 1
+                boneIdx = _G.LexusState.CustomTextData.AimTouchScopeBone or 2
+                speedVal = _G.LexusState.CustomTextData.AimTouchScopeSpeed or 40
+                fovVal = _G.LexusState.CustomTextData.AimTouchScopeFOV or 20
+                maxDistMeters = _G.LexusState.CustomTextData.AimTouchScopeDist or 300
+                useVisCheck = _G.LexusConfig.AimTouchScopeVisCheck
+                igKnock = _G.LexusConfig.AimTouchScopeIgKnock
+                igBot = _G.LexusConfig.AimTouchScopeIgBot
+                predVal = _G.LexusState.CustomTextData.AimTouchScopePred or 0 -- Lấy giá trị dự đoán Súng thường
+                recoilCompVal = _G.LexusState.CustomTextData.AimTouchScopeRecoil or 0 -- Lấy giá trị bù giật
+            else
+                return
+            end
+        else
+            if not _G.LexusConfig.AimTouchHipfire then return end
+            cond = _G.LexusState.CustomTextData.AimTouchHipCond or 1
+            if cond == 1 and not isFiring then return end 
+            prioMode = _G.LexusState.CustomTextData.AimTouchHipPrio or 1
+            boneIdx = _G.LexusState.CustomTextData.AimTouchHipBone or 1
+            speedVal = _G.LexusState.CustomTextData.AimTouchHipSpeed or 50
+            fovVal = _G.LexusState.CustomTextData.AimTouchHipFOV or 30
+            maxDistMeters = _G.LexusState.CustomTextData.AimTouchHipDist or 250
+            useVisCheck = _G.LexusConfig.AimTouchHipVisCheck
+            igKnock = _G.LexusConfig.AimTouchHipIgKnock
+            igBot = _G.LexusConfig.AimTouchHipIgBot
+        end
+
+        local currentMaxDist = maxDistMeters * 100 
+
+        local enemies = _G.GetEnemyTargetsFromActors(currentMaxDist)
+        if not enemies or #enemies == 0 then return end
+        
+        local FVector2D = import("Vector2D")
+        local UGameplayStatics = import("GameplayStatics")
+        local KismetMathLibrary = import("KismetMathLibrary")
+        
+        local camManager = UGameplayStatics.GetPlayerCameraManager(pc, 0)
+        if not slua.isValid(camManager) then return end
+        
+        local camLoc = camManager:GetCameraLocation()
+        if not camLoc then return end
+        
+        local ui_util = require("client.common.ui_util")
+        if not ui_util then return end
+        
+        local viewportSize = ui_util.GetViewportSize()
+        if not viewportSize then return end
+        
+        local centerX = viewportSize.X * 0.5
+        local centerY = viewportSize.Y * 0.5
+        
+        local FOV_RADIUS = (fovVal / 100.0) * (viewportSize.X / 2.0)
+        
+        local bestTarget = nil
+        local bestScore = 99999999 
+        
+        local selBoneName = "head"
+        if boneIdx == 1 then selBoneName = "head"
+        elseif boneIdx == 2 then selBoneName = "spine_03"
+        elseif boneIdx == 3 then selBoneName = "spine_01"
+        elseif boneIdx == 4 then selBoneName = "pelvis" end
+
+        for i, target in ipairs(enemies) do
+            if not slua.isValid(target) then goto continue end
+            
+            pcall(function()
+                if slua.isValid(target.Mesh) then
+                    target.Mesh.MeshComponentUpdateFlag = 0
+                end
+            end)
+            
+            if igKnock and target.HealthStatus == 1 then goto continue end
+            
+            if igBot then
+                local tIsBot = false
+                if target.bIsAI == true or target.IsAI == true then tIsBot = true end
+                local pState = target.PlayerState
+                if slua.isValid(pState) and (pState.bIsABot or pState.bIsBot) then tIsBot = true end
+                if tIsBot then goto continue end
+            end
+            
+            -- [FIX TỤT FPS]: Khóa tia Raycast check tường, chỉ quét 0.2s một lần (Đủ mượt mà không cháy CPU)
+            if useVisCheck then
+                local curTime = os.clock()
+                local tId = type(target.GetUniqueID) == "function" and target:GetUniqueID() or tostring(target)
+                _G.AimTouchVisCache = _G.AimTouchVisCache or {}
+                if not _G.AimTouchVisCache[tId] or (curTime - _G.AimTouchVisCache[tId].time) > 0.2 then
+                    local isHidden = true
+                    pcall(function() if pc:LineOfSightTo(target) then isHidden = false end end)
+                    _G.AimTouchVisCache[tId] = { hidden = isHidden, time = curTime }
+                end
+                if _G.AimTouchVisCache[tId].hidden then goto continue end
+            end
+            
+            local tPos = target:GetBonePos(selBoneName, {X=0, Y=0, Z=0})
+            if not tPos or (tPos.X == 0 and tPos.Y == 0 and tPos.Z == 0) then
+                if type(target.GetSocketLocation) == "function" then
+                    tPos = target:GetSocketLocation(selBoneName)
+                end
+            end
+            if not tPos or (tPos.X == 0 and tPos.Y == 0 and tPos.Z == 0) then
+                if type(target.K2_GetActorLocation) == "function" then
+                    tPos = target:K2_GetActorLocation()
+                    if tPos then
+                        if boneIdx == 1 then tPos.Z = tPos.Z + 70
+                        elseif boneIdx == 2 then tPos.Z = tPos.Z + 40
+                        elseif boneIdx == 3 then tPos.Z = tPos.Z + 20 end
+                    end
+                end
+            end
+            if not tPos or (tPos.X == 0 and tPos.Y == 0 and tPos.Z == 0) then goto continue end
+            
+            local screen = FVector2D()
+            local success = pc:ProjectWorldLocationToScreen(tPos, screen, false)
+            if not success or screen.X <= 0 or screen.Y <= 0 then goto continue end
+            
+            local dx = screen.X - centerX
+            local dy = screen.Y - centerY
+            local distScreen = math.sqrt(dx*dx + dy*dy)
+            
+            if distScreen > FOV_RADIUS then goto continue end
+            
+            local currentScore = distScreen
+            if prioMode == 2 then currentScore = player:GetDistanceTo(target)
+            elseif prioMode == 3 then currentScore = target.Health or 100
+            elseif prioMode == 4 then 
+                local hp = target.Health or 100
+                local maxhp = target.HealthMax or 100
+                if maxhp <= 0 then maxhp = 100 end
+                currentScore = hp / maxhp
+            end
+            
+            if currentScore < bestScore then
+                bestScore = currentScore
+                bestTarget = target
+            end
+            
+            ::continue::
+        end
+        
+        if not slua.isValid(bestTarget) then return end
+        
+        local finalBonePos = bestTarget:GetBonePos(selBoneName, {X=0, Y=0, Z=0})
         if not finalBonePos or (finalBonePos.X == 0 and finalBonePos.Y == 0 and finalBonePos.Z == 0) then
             if type(bestTarget.GetSocketLocation) == "function" then
                 finalBonePos = bestTarget:GetSocketLocation(selBoneName)
@@ -4325,58 +2567,190 @@ do
             if type(bestTarget.K2_GetActorLocation) == "function" then
                 finalBonePos = bestTarget:K2_GetActorLocation()
                 if finalBonePos then
-                    if aimTarget == 1 then finalBonePos.Z = finalBonePos.Z + 70
-                    elseif aimTarget == 2 then finalBonePos.Z = finalBonePos.Z + 40
-                    elseif aimTarget == 3 then finalBonePos.Z = finalBonePos.Z + 10 end
+                    if boneIdx == 1 then finalBonePos.Z = finalBonePos.Z + 70
+                    elseif boneIdx == 2 then finalBonePos.Z = finalBonePos.Z + 40
+                    elseif boneIdx == 3 then finalBonePos.Z = finalBonePos.Z + 20 end
                 end
             end
         end
-        if not finalBonePos then return end
+        if not finalBonePos or (finalBonePos.X == 0 and finalBonePos.Y == 0 and finalBonePos.Z == 0) then return end
+        
+        local tVelocity = nil
+        pcall(function()
+            if type(bestTarget.GetVelocity) == "function" then
+                tVelocity = bestTarget:GetVelocity()
+            end
+        end)
 
-        local rot = AimMath.FindLookAtRotation(camLoc, finalBonePos)
+        -- LOGIC ĐOÁN HƯỚNG SÚNG CỐI
+        if isMortar and _G.LexusConfig.AimTouchMortar and predVal > 0 then
+            pcall(function()
+                if tVelocity and (tVelocity.X ~= 0 or tVelocity.Y ~= 0) then
+                    local approxDist = player:GetDistanceTo(bestTarget) / 100.0
+                    local approxToF = approxDist / 100.0 
+                    local predScale = predVal / 50.0
+                    finalBonePos.X = finalBonePos.X + (tVelocity.X * approxToF * predScale)
+                    finalBonePos.Y = finalBonePos.Y + (tVelocity.Y * approxToF * predScale)
+                end
+            end)
+        end
+
+        -- LOGIC 1: PREDICTION (SÚNG THƯỜNG)
+        if not isMortar and predVal > 0 then
+            pcall(function()
+                -- Nếu địch đang di chuyển
+                if tVelocity and (tVelocity.X ~= 0 or tVelocity.Y ~= 0) then
+                    local distToEnemy = player:GetDistanceTo(bestTarget) / 100.0 -- Khoảng cách mét
+                    
+                    -- Tính toán thời gian đạn bay (Time-Of-Flight) tỉ lệ thuận với khoảng cách và biến truyền vào
+                    -- Hệ số 800.0 đại diện cho tốc độ đạn rơi giả lập, 50.0 là mức trung bình slider
+                    local ToF = (distToEnemy / 800.0) * (predVal / 50.0) 
+                    
+                    -- Dịch chuyển toạ độ Aim lên trước hướng chạy
+                    finalBonePos.X = finalBonePos.X + (tVelocity.X * ToF)
+                    finalBonePos.Y = finalBonePos.Y + (tVelocity.Y * ToF)
+                end
+            end)
+        end
+
+        local rot = KismetMathLibrary.FindLookAtRotation(camLoc, finalBonePos)
         if not rot then return end
-
+        
         local currentRot = pc:GetControlRotation()
         if not currentRot then return end
-
-        local dPitch = rot.Pitch - currentRot.Pitch
-        local dYaw = rot.Yaw - currentRot.Yaw
-
+        
+        local deltaYaw = rot.Yaw - currentRot.Yaw
+        local deltaPitch = rot.Pitch - currentRot.Pitch
+        
+        -- [BẮT ĐẦU FIX] Bù trừ chênh lệch Camera khi mở ống ngắm (ADS) để không bị lệch tâm
         if isADS then
-            local camRot = camManager:GetCameraRotation()
+            local camRot = nil
+            if type(camManager.GetCameraRotation) == "function" then
+                camRot = camManager:GetCameraRotation()
+            end
             if camRot then
-                dYaw = dYaw - (camRot.Yaw - currentRot.Yaw)
-                dPitch = dPitch - (camRot.Pitch - currentRot.Pitch)
+                deltaYaw = deltaYaw - (camRot.Yaw - currentRot.Yaw)
+                deltaPitch = deltaPitch - (camRot.Pitch - currentRot.Pitch)
             end
         end
+        -- [KẾT THÚC FIX]
 
-        if dPitch ~= dPitch or dYaw ~= dYaw then return end
-        dPitch = (dPitch + 180) % 360 - 180
-        dYaw = (dYaw + 180) % 360 - 180
+        if deltaYaw > 180 then deltaYaw = deltaYaw - 360 end
+        if deltaYaw < -180 then deltaYaw = deltaYaw + 360 end
+        if deltaPitch > 180 then deltaPitch = deltaPitch - 360 end
+        if deltaPitch < -180 then deltaPitch = deltaPitch + 360 end
+        
+        local smoothFactor = 0.0
+        if speedVal >= 100 then
+            smoothFactor = 1.0
+        else
+            smoothFactor = (speedVal / 100.0) * 0.3
+            if smoothFactor < 0.01 then smoothFactor = 0.01 end
+        end
+        
+        local finalPitch = currentRot.Pitch + (deltaPitch * smoothFactor)
+        local finalYaw = currentRot.Yaw + (deltaYaw * smoothFactor)
+        
+        -- LOGIC 2: RECOIL COMPENSATION (ÉP TÂM / BÙ GIẬT TRÁNH BẮN QUÁ ĐẦU)
+        if recoilCompVal > 0 and isFiring then
+            local pullDownForce = (recoilCompVal / 50.0) * 1.5 
+            finalPitch = finalPitch - pullDownForce
+        end
+        
+        -- LOGIC TÍNH TOÁN GÓC BẮN THẬT SỰ CHO SÚNG CỐI
+        if isMortar and _G.LexusConfig.AimTouchMortar then
+            local targetPos = { X = finalBonePos.X, Y = finalBonePos.Y, Z = finalBonePos.Z }
+            local launchPos = camLoc
+            pcall(function()
+                if player.K2_GetActorLocation then
+                    local pLoc = player:K2_GetActorLocation()
+                    if pLoc then 
+                        launchPos = { X = pLoc.X, Y = pLoc.Y, Z = pLoc.Z + 50 } 
+                    end
+                end
+            end)
 
-        local now = os.clock()
-        local previous = _G.XthrlenState.AimLastClock
-        local dt = previous and math.max(0.001, math.min(0.05, now - previous)) or 0.011
-        _G.XthrlenState.AimLastClock = now
+            local function CalcMortarTrajectory(V, G, tX, tY, tZ)
+                local mDx = math.sqrt((tX - launchPos.X)^2 + (tY - launchPos.Y)^2) - 80 
+                if mDx < 500 then mDx = 500 end 
+                local mDy = tZ - launchPos.Z
+                
+                local minVSq = G * (mDy + math.sqrt(mDx*mDx + mDy*mDy))
+                if (V * V) < minVSq then
+                    V = math.sqrt(minVSq) + 100 
+                end
 
-        local clampSpeed = math.floor(math.max(100, math.min(400, speedVal)) + 0.5)
-        local normalized = (clampSpeed - 100) / 300.0
-        local strength = 0.02 + 8.82 * normalized * normalized
-        local alpha = math.min(0.5, 1.0 - (1.0 - strength) ^ (dt / 0.011))
-        local maxTurnRate = 10.0 + 105.0 * normalized
+                local v2 = V * V
+                local root = v2*v2 - G*(G*mDx*mDx + 2*mDy*v2)
+                
+                if root >= 0 then
+                    local angleRad = math.atan((v2 + math.sqrt(root)) / (G * mDx))
+                    local deg = math.deg(angleRad)
+                    if deg >= 35 and deg <= 89.5 then 
+                        return true, deg, mDx / (V * math.cos(angleRad)), mDx
+                    end
+                end
+                return false, 45, 0, mDx
+            end
 
-        local pitchStep, yawStep = dPitch * alpha, dYaw * alpha
-        local stepLength = math.sqrt(pitchStep * pitchStep + yawStep * yawStep)
-        local stepLimit = maxTurnRate * dt
+            local vNear, gNear = 9070, 980 * 2.8   
+            local vFar, gFar = 12520, 980 * 4.0    
+            local vUltra, gUltra = 16800, 980 * 4.5 
+            
+            local isValid, physAngle, ToF, finalDx = false, 45, 0, 0
+            
+            local okNear, angNear, tofNear, dxN = CalcMortarTrajectory(vNear, gNear, targetPos.X, targetPos.Y, targetPos.Z)
+            local okFar, angFar, tofFar, dxF = CalcMortarTrajectory(vFar, gFar, targetPos.X, targetPos.Y, targetPos.Z)
+            local okUltra, angUltra, tofUltra, dxU = CalcMortarTrajectory(vUltra, gUltra, targetPos.X, targetPos.Y, targetPos.Z)
 
-        if stepLength > stepLimit then
-            local scale = stepLimit / stepLength
-            pitchStep = pitchStep * scale
-            yawStep = yawStep * scale
+            if okNear and dxN <= 25000 then
+                isValid, physAngle, ToF, finalDx = okNear, angNear, tofNear, dxN
+            elseif okFar and dxF <= 40000 then
+                isValid, physAngle, ToF, finalDx = okFar, angFar, tofFar, dxF
+            elseif okUltra then
+                isValid, physAngle, ToF, finalDx = okUltra, angUltra, tofUltra, dxU
+            elseif okNear then
+                isValid, physAngle, ToF, finalDx = okNear, angNear, tofNear, dxN
+            end
+
+            local targetCameraPitch = ((physAngle - 45) / 43.0) * 90.0 - 60.0
+            local targetCameraYaw = rot.Yaw
+
+            local deltaPitchMortar = targetCameraPitch - currentRot.Pitch
+            local deltaYawMortar = targetCameraYaw - currentRot.Yaw
+
+            if deltaPitchMortar > 180 then deltaPitchMortar = deltaPitchMortar - 360 end
+            if deltaPitchMortar < -180 then deltaPitchMortar = deltaPitchMortar + 360 end
+            if deltaYawMortar > 180 then deltaYawMortar = deltaYawMortar - 360 end
+            if deltaYawMortar < -180 then deltaYawMortar = deltaYawMortar + 360 end
+            
+            finalPitch = currentRot.Pitch + (deltaPitchMortar * smoothFactor)
+            finalYaw = currentRot.Yaw + (deltaYawMortar * smoothFactor)
         end
 
-        pc:SetControlRotation({Pitch = currentRot.Pitch + pitchStep, Yaw = currentRot.Yaw + yawStep, Roll = 0}, "AimTouch")
-    end
+        local finalRot = { Pitch = finalPitch, Yaw = finalYaw, Roll = 0 }
+        pc:SetControlRotation(finalRot, "AimTouch")
+        
+        if isShotgun and _G.LexusConfig.AimTouchSGAutoFire then
+            pcall(function()
+                local distToTarget = player:GetDistanceTo(bestTarget) / 100
+                if distToTarget <= maxDistMeters then
+                    player.bIsWeaponFiring = true
+                    if type(player.SetIsWeaponFiring) == "function" then player:SetIsWeaponFiring(true) end
+                    if slua.isValid(pc) and type(pc.SetIsWeaponFiring) == "function" then pc:SetIsWeaponFiring(true) end
+                    local wepMgr = player.WeaponManagerComponent
+                    if slua.isValid(wepMgr) then wepMgr.bIsWeaponFiring = true end
+                    
+                    local currentWep = player:GetCurrentWeapon()
+                    if slua.isValid(currentWep) and type(currentWep.StartFire) == "function" then 
+                        currentWep:StartFire() 
+                    end
+                    _G.LexusState.IsAutoFiring = true
+                end
+            end)
+        end
+
+    end)
 end
 
 -- ========================================== 
@@ -4406,6 +2780,7 @@ local ItemDatabase = {
 
 _G.CachedItems = {}
 _G.LastScanItemTime = 0
+_G.AppliedVehicleWall = {}
 _G.AppliedItemESP = {}
 
 -- ========================================== 
@@ -4422,7 +2797,6 @@ local C_Melee   = {R = 150, G = 150, B = 150, A = 255}
 local C_Scope   = {R = 0, G = 0, B = 255, A = 255}
 local C_Grenade = {R = 255, G = 165, B = 0, A = 255}
 local C_Med     = {R = 50, G = 255, B = 50, A = 255} -- Màu Xanh cho Máu/Nước
-local C_LuckyEgg = {R = 255, G = 0, B = 0, A = 255}
 
 local ItemDatabase = {
     -- AR
@@ -4477,6 +2851,7 @@ local ItemDatabase = {
     [106103] = { name = "Flare Gun", cat = "Pistol", color = C_Pistol }, [106106] = { name = "Flare (Empty)", cat = "Pistol", color = C_Pistol },
     [106107] = { name = "Respawn Flare", cat = "Pistol", color = C_Pistol }, [106203] = { name = "Magnet Gun", cat = "Pistol", color = C_Pistol },
     -- Đặc biệt
+    [107011] = { name = "Súng Cối", cat = "Special", color = C_Special }, [307006] = { name = "Đạn Cối", cat = "Special", color = C_Special },
     [107001] = { name = "Crossbow", cat = "Special", color = C_Special }, [107002] = { name = "RPG-7", cat = "Special", color = C_Special },
     [107003] = { name = "Riot shield", cat = "Special", color = C_Special }, [107004] = { name = "Combat Drone", cat = "Special", color = C_Special },
     [107005] = { name = "Panzerfaust", cat = "Special", color = C_Special }, [107006] = { name = "RPG-7", cat = "Special", color = C_Special },
@@ -4521,16 +2896,12 @@ local ItemDatabase = {
     [601080] = { name = "Băng Gạc QĐ", cat = "Med", color = C_Med }, [601081] = { name = "Nước Đậm Đặc", cat = "Med", color = C_Med },
     [601084] = { name = "Sơ Cứu Nhanh", cat = "Med", color = C_Med }, [601085] = { name = "Cứu Thương Nhanh", cat = "Med", color = C_Med },
     [601095] = { name = "Máy AED (Hồi Sinh)", cat = "Med", color = C_Med }, [601096] = { name = "Chuẩn Bị Chiến Đấu", cat = "Med", color = C_Med },
-    [602054] = { name = "Tiếp Tế Y Tế", cat = "Med", color = C_Med }, [602069] = { name = "Cứu Trợ Khẩn Cấp", cat = "Med", color = C_Med },
-    -- Lucky Egg (from WeaponLocation extraction)
-    [2230001] = { name = "Lv. 1 Lucky Egg", cat = "LuckyEgg", color = C_LuckyEgg },
-    [2230002] = { name = "Lv. 2 Lucky Egg", cat = "LuckyEgg", color = C_LuckyEgg },
-    [2230003] = { name = "Lv. 3 Lucky Egg", cat = "LuckyEgg", color = C_LuckyEgg },
-    [2230004] = { name = "Lv. 4 Lucky Egg", cat = "LuckyEgg", color = C_LuckyEgg }
+    [602054] = { name = "Tiếp Tế Y Tế", cat = "Med", color = C_Med }, [602069] = { name = "Cứu Trợ Khẩn Cấp", cat = "Med", color = C_Med }
 }
 
 _G.CachedItems = {}
 _G.LastScanItemTime = 0
+_G.AppliedVehicleWall = {}
 _G.AppliedItemESP = {}
 
 _G.RunOptimizedItemAndVehicleESP = function(pc)
@@ -4542,6 +2913,39 @@ _G.RunOptimizedItemAndVehicleESP = function(pc)
         local player = GameplayData.GetPlayerCharacter()
         if not slua.isValid(player) then return end
 
+        -- XỬ LÝ WALL PHƯƠNG TIỆN (Giữ nguyên khoảng cách nhìn xa 200m)
+        if _G.LexusConfig.WallVehicle then
+            local ASTExtraVehicleBase = import("STExtraVehicleBase")
+            if ASTExtraVehicleBase then
+                local Actors = Game:GetActorsByClass(ASTExtraVehicleBase)
+                if Actors then
+                    local count = Actors:Num() or 0
+                    for i = 0, count - 1 do
+                        local vehicle = Actors:Get(i)
+                        if slua.isValid(vehicle) and vehicle.GetMesh then
+                            local dist = player:GetDistanceTo(vehicle)
+                            if dist <= 200000 then 
+                                local vId = tostring(vehicle)
+                                if not _G.AppliedVehicleWall[vId] then
+                                    local mesh = vehicle:GetMesh()
+                                    if slua.isValid(mesh) then
+                                        local matInterface = mesh:GetMaterial(0)
+                                        if slua.isValid(matInterface) then
+                                            local baseMat = matInterface:GetBaseMaterial()
+                                            if slua.isValid(baseMat) then
+                                                baseMat.bDisableDepthTest = true
+                                                baseMat.BlendMode = 2
+                                                _G.AppliedVehicleWall[vId] = true
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        else _G.AppliedVehicleWall = {} end
 
         -- XỬ LÝ ESP VÀ CHAMS VẬT PHẨM (Định vị chữ & Glow dưới 70m)
         if _G.LexusConfig.EspItem_Master then
@@ -4553,10 +2957,16 @@ _G.RunOptimizedItemAndVehicleESP = function(pc)
                     local count = Actors:Num() or 0
                     for i = 0, count - 1 do
                         local item = Actors:Get(i)
-                        if slua.isValid(item) then
+                        
+                        -- [FIX KẸT VẬT PHẨM] Kiểm tra xem item có đang chờ bị xóa không
+                        local isPendingKill = false
+                        pcall(function() if type(item.IsPendingKill) == "function" then isPendingKill = item:IsPendingKill() end end)
+
+                        -- Chỉ quét các vật phẩm Hợp Lệ, Không Bị Ẩn (bHidden) và Chưa Bị Xóa
+                        if slua.isValid(item) and not item.bHidden and not isPendingKill then
                             local dist = player:GetDistanceTo(item)
                             -- Giới hạn 70m (7000 units), bảo đảm không hao CPU
-                            if dist <= ((tonumber(_G.LexusConfig.EspItem_ScanDistance) or 70) * 100) then
+                            if dist <= 7000 then
                                 local itemId = item.DefineID and item.DefineID.TypeSpecificID or item.DefineId
                                 local itemData = ItemDatabase[itemId]
                                 
@@ -4574,7 +2984,6 @@ _G.RunOptimizedItemAndVehicleESP = function(pc)
                                     elseif itemData.cat == "Grenade" and _G.LexusConfig.EspItem_Grenade then isShow = true
                                     elseif itemData.cat == "Scope" and _G.LexusConfig.EspItem_Scope then isShow = true
                                     elseif itemData.cat == "Med" and _G.LexusConfig.EspItem_Med then isShow = true
-                                    elseif itemData.cat == "LuckyEgg" and _G.LexusConfig.EspItem_LuckyEgg then isShow = true
                                     end
 
                                     -- Chỉ xử lý mảng và vẽ Glow nếu đang bật
@@ -4630,7 +3039,8 @@ _G.RunOptimizedItemAndVehicleESP = function(pc)
         local hud = pc.MyHUD
         local player = GameplayData.GetPlayerCharacter()
         for _, item in ipairs(_G.CachedItems) do
-            if slua.isValid(item) then
+            -- [TỐI ƯU FPS TỐI ĐA] Chỉ check bHidden (cực nhẹ), bỏ qua pcall tốn CPU ở vòng lặp mỗi frame
+            if slua.isValid(item) and not item.bHidden then
                 local itemId = item.DefineID and item.DefineID.TypeSpecificID or item.DefineId
                 if itemId and ItemDatabase[itemId] then
                     local itemData = ItemDatabase[itemId]
@@ -4682,7 +3092,7 @@ local function CreateEnemyCounterWidget()
         require("game_frontend_hud").AddToContainer(UIContainers.Top, btn, 10500)
         
         if btn.RichText_Content then
-            btn.RichText_Content:SetText("Kẻ Địch: 0  |  Gần Nhất: 0m")
+            btn.RichText_Content:SetText("TOTAL ENEMIES : 0  |  NEAREST ONE: 0m")
             local fontInfo = btn.RichText_Content.Font
             if fontInfo then fontInfo.Size = 16 btn.RichText_Content:SetFont(fontInfo) end
         end
@@ -4714,7 +3124,7 @@ local function CreateWarningTargetWidget()
         
         if btn.RichText_Content then
             -- Chữ màu đỏ cảnh báo mạnh
-            btn.RichText_Content:SetText("ĐỊCH ĐANG NHÌN VỀ PHÍA BẠN")
+            btn.RichText_Content:SetText("ENEMY AIMING ON YOU")
             local fontInfo = btn.RichText_Content.Font
             if fontInfo then fontInfo.Size = 18 btn.RichText_Content:SetFont(fontInfo) end
         end
@@ -4735,7 +3145,6 @@ end
 
 -- VÒNG LẶP CHUNG (TÍNH TOÁN 1 LẦN CHO CẢ 2 UI ĐỂ CHỐNG DROP FPS)
 local function _M_DrawCounter()
-    if _G.LicenseValid ~= true then return end
     if isExpired then
         _G.CleanUpEnemyCounterWidget()
         return
@@ -4845,7 +3254,7 @@ local function _M_DrawCounter()
 
             -- Cập nhật nội dung UI đếm địch (Khung 1)
             if widgetCounter and widgetCounter.RichText_Content then
-                widgetCounter.RichText_Content:SetText(string.format("Địch Xung Quanh: %d  |  Gần Nhất: %dm", count, count > 0 and nearest or 0))
+                widgetCounter.RichText_Content:SetText(string.format("AROUND ENEMIES: %d  |  CLOSE ENEMIES: %dm", count, count > 0 and nearest or 0))
             end
 
             -- Ẩn/Hiện UI Cảnh báo độc lập (Khung 2)
@@ -4860,1940 +3269,3232 @@ local function _M_DrawCounter()
     end)
 end
 -- ============================================================
--- KẾT THÚC: LÕI ESP LOẠI 9 (TỪ CODE MẪU GỐC FULL LOGIC)
+-- BẮT ĐẦU: LÕI ESP LOẠI 9 (TỪ CODE MẪU GỐC FULL LOGIC)
 -- ============================================================
--- ═══════════════════════════════════════════════════════════════════════════
--- ESP V1 (Botmater) — Complete self-contained package
--- ═══════════════════════════════════════════════════════════════════════════
-do
-    if _G.__BOTMATER_V1_INSTALLED then return end
-    _G.__BOTMATER_V1_INSTALLED = true
+local PlayerMapMarker = {}
 
-    -- ───── PART A: LunarFeatures + constants shim ─────
-    if not _G.LunarFeatures then _G.LunarFeatures = {} end
-    local LF = _G.LunarFeatures
-    if not LF.Now then
-        LF.Now = function()
-            local t = nil
-            pcall(function()
-                local GS = _G.GameplayStatics or import("GameplayStatics")
-                local w = slua and slua.getWorld and slua.getWorld() or nil
-                if GS and w and GS.GetRealTimeSeconds then t = GS.GetRealTimeSeconds(w) end
-            end)
-            t = tonumber(t)
-            if t and t==t and t>=-math.huge and t<math.huge and t>=0 then return t end
-            return os.clock()
-        end
-    end
-    if not LF.Error then LF.Error = function(area, err) print("[V1 ERROR]", tostring(area), tostring(err)) end end
-    if not LF.Token then LF.Token = { Stopped = false } end
-    if not LF.Pump then LF.Pump = function() end end
-    if not LF.Wake then LF.Wake = function() end end
-    if not LF.NextInterval then LF.NextInterval = function() return 0.5 end end
-    if not LF.InstallNativeBulkSwitch then LF.InstallNativeBulkSwitch = function() return true end end
-    LF.ESPSettingsEventType = LF.ESPSettingsEventType or -14050701
-    LF.ESPSettingsEventID = LF.ESPSettingsEventID or 2
-    if not _G.LunarLoginRuntime then _G.LunarLoginRuntime = { Authorized = true } end
-    LF.GetESPAll = LF.GetESPAll or function(version)
-        if version ~= 1 then return false end
-        local o = _G.g_Botmater_ESPOptions or {}
-        for _, k in ipairs({"Name","Line","Health","Distance","EnemyCounter"}) do
-            if o[k] ~= true then return false end
-        end
-        return true
-    end
-    LF.SetESPAll = LF.SetESPAll or function(version, value)
-        if version ~= 1 then return false end
-        if not _G.g_Botmater_ESPOptions then _G.g_Botmater_ESPOptions = {} end
-        for _, k in ipairs({"Name","Line","Health","Distance","EnemyCounter"}) do
-            _G.g_Botmater_ESPOptions[k] = value == true or value == 1
-        end
-        return true
-    end
-    LF.SetESP = LF.SetESP or function(version, key, value)
-        if version ~= 1 then return false end
-        if not _G.g_Botmater_ESPOptions then _G.g_Botmater_ESPOptions = {} end
-        _G.g_Botmater_ESPOptions[key] = value == true or value == 1
-        return true
+local RedBoxOverlay = {
+    bActive = false,
+    MainContainer = nil,
+    WidgetSlot = nil,
+    TextBlock = nil,
+    Width = 145,
+    Height = 25,
+    OffsetY = 10,
+    PlayerCount = 0,
+    BotCount = 0,
+    FontSize = 13,
+    TextScaleValue = 1.0,
+    _CachedText = "",
+    _CachedPosVec = nil
+}
+
+function RedBoxOverlay.Create()
+    if RedBoxOverlay.MainContainer and slua.isValid(RedBoxOverlay.MainContainer) then return true end
+
+    local ParentCanvas = PlayerMapMarker.ESPCanvas
+    if not ParentCanvas or not slua.isValid(ParentCanvas) then 
+        if not PlayerMapMarker.InitESPCanvas() then return false end
+        ParentCanvas = PlayerMapMarker.ESPCanvas
     end
 
-    -- ───── PART B: Vector / Color classes ─────
-    local V2C = _G.FVector2D; if not V2C then pcall(function() V2C = import("Vector2D") end) end
-    local V3C = _G.FVector; if not V3C then pcall(function() V3C = import("Vector") end) end
-    local LCC = _G.FLinearColor; if not LCC then pcall(function() LCC = import("LinearColor") end) end
-    local SBL = nil; pcall(function() SBL = import("SlateBlueprintLibrary") end)
-    local WLL = nil; pcall(function() WLL = import("WidgetLayoutLibrary") end)
-    local SLC = nil; pcall(function() SLC = import("SlateColor") end)
+    if not ParentCanvas or not slua.isValid(ParentCanvas) then return false end
 
-    _G.g_vipserver_ESPV2 = _G.g_vipserver_ESPV2 or function(x,y) if V2C then return V2C(x,y) end return {X=x,Y=y} end
-    _G.g_vipserver_ESPV3 = _G.g_vipserver_ESPV3 or function(x,y,z)
-        if V3C then local ok,v=pcall(V3C,x,y,z); if ok and v then return v end end return {X=x,Y=y,Z=z}
-    end
-    _G.g_vipserver_ESPColor = _G.g_vipserver_ESPColor or function(r,g,b,a)
-        if LCC then return LCC(r,g,b,a or 1) end return {R=r,G=g,B=b,A=a or 1}
-    end
+    local Container = nil
+    pcall(function() Container = CGame:NewObjectFromPath("/Script/UMG.CanvasPanel", ParentCanvas) end)
+    if not Container or not slua.isValid(Container) then return false end
 
-    local function Finite(n) return type(n)=="number" and n==n and n>-math.huge and n<math.huge end
-    local function SafeNumber(v,fb,lo,hi) local n=tonumber(v); if not Finite(n) then n=fb end return math.max(lo,math.min(hi,n)) end
-    local function VectorValues(v)
-        if not v then return nil end
-        local ok,x,y,z=pcall(function() return tonumber(v.X),tonumber(v.Y),tonumber(v.Z) end)
-        if ok and Finite(x) and Finite(y) and Finite(z) and math.abs(x)<1e12 and math.abs(y)<1e12 and math.abs(z)<1e12 then return x,y,z end
-    end
-    local function ESPValid(o) if not o then return false end local ok,v=pcall(function() return slua.isValid(o) end) return ok and v==true end
-    _G.g_vipserver_ESPValid = _G.g_vipserver_ESPValid or ESPValid
-
-    -- ───── PART C: ESPShared ─────
-    local ESPShared = {}
-    _G.LunarESPShared = ESPShared -- publish for the ported CHETAN magic-bullet module
-    ESPShared.Finite = Finite
-    ESPShared.SafeNumber = SafeNumber
-    ESPShared.VectorValues = VectorValues
-
-    ESPShared.Frame = {Active=false, Entries={}, Pool={}, PoolLimit=256, Now=0, ViewAt=-999, Controllers={}, Transforms={}, TransformPool={}}
-    ESPShared.Frame.Finish = function()
-        local frame=ESPShared.Frame
-        for actor,entry in pairs(frame.Entries) do
-            frame.Entries[actor]=nil
-            entry.Location=nil;entry.LocationX=nil;entry.LocationY=nil;entry.LocationZ=nil
-            entry.DistanceOrigin=nil;entry.DistanceSquared=nil;entry.DistanceMeters=nil
-            entry.Alive=false;entry.Projected=false;entry.OnScreen=false
-            entry.HasHead=false;entry.HasFeet=false;entry.PC=nil
-            if #frame.Pool<frame.PoolLimit then frame.Pool[#frame.Pool+1]=entry end
-        end
-        for pc in pairs(frame.Controllers) do frame.Controllers[pc]=nil end
-        for state,value in pairs(frame.Transforms) do
-            frame.Transforms[state]=nil
-            if #frame.TransformPool<4 then frame.TransformPool[#frame.TransformPool+1]=value end
-        end
-        frame.DistanceOrigin=nil;frame.OriginX=nil;frame.OriginY=nil;frame.OriginZ=nil
-        frame.Pawns=nil;frame.Active=false;frame.V1CanvasChecked=false
-    end
-    ESPShared.Frame.Begin = function(now) ESPShared.Frame.Finish(); ESPShared.Frame.Now=now; ESPShared.Frame.Active=true end
-
-    ESPShared.Events = {Records=setmetatable({}, {__mode="k"}), Clearers={}}
-    _G.LunarESPEvents = ESPShared.Events
-    local E = ESPShared.Events
-    function E.WorldChanged(world)
-        if world==nil then return end
-        if E.World~=nil and E.World~=world then E.Records=setmetatable({}, {__mode="k"}) end
-        E.World=world
-    end
-    function E.Clear(actor) for _,clear in ipairs(E.Clearers) do pcall(clear,actor) end end
-    function E.Counted(actor) return E.Records[actor]~=2 end
-    function E.Visible(actor,snapshot)
-        local state=E.Records[actor]
-        if state==2 or state==1 then return false end
-        return snapshot and snapshot.Alive and snapshot.LifeState~="knocked"
-    end
-    function E.Project(pc,actor,state)
-        local snapshot=ESPShared.GetFrameRecord(actor)
-        if not E.Visible(actor,snapshot) then return nil,nil,false,"life" end
-        local head,feet,onScreen,reason=ESPShared.ProjectActor(pc,actor,state)
-        if not E.Visible(actor,snapshot) then return nil,nil,false,"life" end
-        return head,feet,onScreen,reason
-    end
-    function E.ClearIn(state,prune,actor)
-        for _,item in ipairs(state.Enemies) do
-            if item.Character==actor then
-                local key=item.Key
-                local keep=setmetatable({[key]=false},{__index=function() return true end})
-                state.Active[key]=nil
-                state.Alive[key]=nil
-                if state.LastProjected then state.LastProjected[key]=nil end
-                prune(keep,keep)
-            end
-        end
-    end
-    function E.Observe(actor) return false end
-    function E.SyncObservedPawns(pawns) end
-    function E.UnbindAll() end
-    function E.Unobserve(actor) end
-
-    function ESPShared.GetFrameRecord(actor)
-        local frame=ESPShared.Frame
-        local entry=frame.Active and frame.Entries[actor]
-        if entry then return entry end
-        entry=frame.Active and table.remove(frame.Pool) or nil
-        if not entry then entry={} end
-        entry.Alive,entry.LifeState=_G.g_vipserver_ESPIsAlive(actor)
-        entry.Projected=false;entry.OnScreen=false;entry.HasHead=false;entry.HasFeet=false
-        entry.Location=entry.Alive and _G.g_vipserver_ESPActorLocation(actor) or nil
-        entry.LocationX,entry.LocationY,entry.LocationZ=ESPShared.VectorValues(entry.Location)
-        if not entry.LocationX then entry.Location=nil end
-        if frame.Active and actor~=nil then frame.Entries[actor]=entry end
-        return entry
-    end
-    function ESPShared.GetFramePawns()
-        if ESPShared.Frame.Active and ESPShared.Frame.Pawns then return ESPShared.Frame.Pawns end
-        local pawns
-        pcall(function() if Game and Game.GetAllPlayerPawns then pawns=Game:GetAllPlayerPawns() end end)
-        if not pawns then
-            local GDP = _G.GameplayData or require("GameLua.GameCore.Data.GameplayData")
-            if GDP then
-                if type(GDP.GetAllPlayerCharacters)=="function" then pcall(function() pawns=GDP.GetAllPlayerCharacters() end) end
-                if not pawns and type(GDP.GetAllCharacters)=="function" then pcall(function() pawns=GDP:GetAllCharacters() end) end
-            end
-        end
-        if ESPShared.Frame.Active then ESPShared.Frame.Pawns=pawns end
-        return pawns
-    end
-    function ESPShared.DistanceSquaredFrom(entry,origin)
-        if not entry or not entry.LocationX then return math.huge end
-        local frame=ESPShared.Frame
-        if frame.Active and entry.DistanceOrigin==origin and entry.DistanceSquared~=nil then return entry.DistanceSquared end
-        local x,y,z
-        if frame.Active and frame.DistanceOrigin==origin then
-            x,y,z=frame.OriginX,frame.OriginY,frame.OriginZ
-        else
-            x,y,z=ESPShared.VectorValues(origin)
-            if frame.Active then frame.DistanceOrigin=origin;frame.OriginX=x;frame.OriginY=y;frame.OriginZ=z end
-        end
-        if not x then
-            if frame.Active then entry.DistanceOrigin=origin;entry.DistanceSquared=math.huge;entry.DistanceMeters=nil end
-            return math.huge
-        end
-        local dx,dy,dz=x-entry.LocationX,y-entry.LocationY,z-entry.LocationZ
-        local sq=dx*dx+dy*dy+dz*dz
-        if frame.Active then entry.DistanceOrigin=origin;entry.DistanceSquared=sq;entry.DistanceMeters=nil end
-        return sq
-    end
-    function ESPShared.DistanceMetersFrom(entry,origin)
-        local sq=ESPShared.DistanceSquaredFrom(entry,origin)
-        if ESPShared.Frame.Active and entry.DistanceMeters~=nil then return entry.DistanceMeters end
-        local d=math.sqrt(sq)/100.0
-        if ESPShared.Frame.Active then entry.DistanceMeters=d end
-        return d
-    end
-    function ESPShared.InRange(entry,origin,maxRange)
-        if not Finite(maxRange) or maxRange<=0 then return ESPShared.DistanceMetersFrom(entry,origin)<=maxRange end
-        local sq=ESPShared.DistanceSquaredFrom(entry,origin)
-        if sq==math.huge then return false end
-        local limit=maxRange*100.0;limit=limit*limit
-        if math.abs(sq-limit)<=math.max(1,limit)*1e-12 then return ESPShared.DistanceMetersFrom(entry,origin)<=maxRange end
-        return sq<limit
-    end
-    function ESPShared.ProjectionControllerValid(pc)
-        if pc==nil then return false end
-        local frame=ESPShared.Frame
-        if frame.Active then
-            local cached=frame.Controllers[pc]
-            if cached~=nil then return cached end
-            local valid=ESPValid(pc);frame.Controllers[pc]=valid;return valid
-        end
-        return ESPValid(pc)
-    end
-    function ESPShared.CanvasTransform(state)
-        local frame=ESPShared.Frame
-        local value=frame.Active and frame.Transforms[state]
-        local rx,ry,rox,roy=state.CanvasScaleX,state.CanvasScaleY,state.CanvasOffsetX,state.CanvasOffsetY
-        if not value or value.RX~=rx or value.RY~=ry or value.ROX~=rox or value.ROY~=roy then
-            value=value or (frame.Active and table.remove(frame.TransformPool)) or {}
-            value.RX=rx;value.RY=ry;value.ROX=rox;value.ROY=roy
-            value.SX=SafeNumber(rx,1,0.00001,100);value.SY=SafeNumber(ry,1,0.00001,100)
-            value.OX=SafeNumber(rox,0,-1e7,1e7);value.OY=SafeNumber(roy,0,-1e7,1e7)
-            if frame.Active then frame.Transforms[state]=value end
-        end
-        return value.SX,value.SY,value.OX,value.OY
-    end
-    function ESPShared.AssignProbeVector(vector,x,y,z) vector.X=x;vector.Y=y;vector.Z=z end
-    function ESPShared.UpdateProbeVector(vector,x,y,z)
-        if vector and pcall(ESPShared.AssignProbeVector,vector,x,y,z) then return vector end
-        return _G.g_vipserver_ESPV3(x,y,z)
-    end
-    function ESPShared.ViewSize(pc)
-        local now=ESPShared.Frame.Active and ESPShared.Frame.Now or _G.g_vipserver_ESPNow()
-        if not ESPShared.Frame.Active or ESPShared.Frame.ViewPC~=pc or now<ESPShared.Frame.ViewAt or now-ESPShared.Frame.ViewAt>=0.25 then
-            ESPShared.Frame.ViewW,ESPShared.Frame.ViewH=_G.g_vipserver_ESPViewport(pc)
-            ESPShared.Frame.ViewPC=pc;ESPShared.Frame.ViewAt=now
-        end
-        return ESPShared.Frame.ViewW,ESPShared.Frame.ViewH
-    end
-    function ESPShared.CanvasBounds(pc,state)
-        local width,height=ESPShared.ViewSize(pc)
-        local sx,sy,ox,oy=ESPShared.CanvasTransform(state)
-        local maxX,maxY=ox+width*sx,oy+height*sy
-        if Finite(state.ViewportW) and state.ViewportW>1 then maxX=math.min(maxX,ox+state.ViewportW) end
-        if Finite(state.ViewportH) and state.ViewportH>1 then maxY=math.min(maxY,oy+state.ViewportH) end
-        return ox,oy,maxX,maxY
-    end
-    function ESPShared.NativeProject(pc,location,pix) return pc:ProjectWorldLocationToScreen(location,pix,true) end
-    function ESPShared.ActorProbeLocations(actor,entry)
-        local center,height,x,y,z=_G.g_vipserver_ESPGetCharacterVerticalBounds(actor,entry.Location)
-        if not x or not height then return nil,nil end
-        entry.WorldHead=ESPShared.UpdateProbeVector(entry.WorldHead,x,y,z+height)
-        entry.WorldFeet=ESPShared.UpdateProbeVector(entry.WorldFeet,x,y,z-height)
-        return entry.WorldHead,entry.WorldFeet
-    end
-    function ESPShared.ProjectRaw(pc,location,pix)
-        if not ESPShared.VectorValues(location) or not ESPShared.ProjectionControllerValid(pc) then return nil end
-        pix=pix or _G.g_vipserver_ESPV2(0,0);pix.X=0;pix.Y=0
-        local ok,result,out=pcall(ESPShared.NativeProject,pc,location,pix)
-        if out then pix=out end
-        local good,x,y=pcall(function() return tonumber(pix.X),tonumber(pix.Y) end)
-        if not ok or not good or not Finite(x) or not Finite(y) or math.abs(x)>=1e7 or math.abs(y)>=1e7 then return nil,"unavailable" end
-        if result==false or result==0 then return nil,"offscreen" end
-        if result~=true and result~=1 and not (result==nil and (x~=0 or y~=0)) then return nil,"unavailable" end
-        return pix,"visible"
-    end
-    function ESPShared.ProbeActor(pc,actor)
-        local entry=ESPShared.GetFrameRecord(actor)
-        if entry.Projected and entry.PC==pc then return entry end
-        entry.Projected=true;entry.PC=pc;entry.OnScreen=false;entry.ProjectionReason="unavailable"
-        if not entry.Alive or not entry.Location then return entry end
-        local ok,head,feet=pcall(ESPShared.ActorProbeLocations,actor,entry)
-        if not ok then return entry end
-        entry.RawHead=entry.RawHead or _G.g_vipserver_ESPV2(0,0)
-        entry.RawFeet=entry.RawFeet or _G.g_vipserver_ESPV2(0,0)
-        local hp,hr=ESPShared.ProjectRaw(pc,head,entry.RawHead)
-        local fp,fr=ESPShared.ProjectRaw(pc,feet,entry.RawFeet)
-        if hp then entry.RawHead=hp end;if fp then entry.RawFeet=fp end
-        entry.HasHead=hp~=nil;entry.HasFeet=fp~=nil
-        local width,height=ESPShared.ViewSize(pc)
-        entry.OnScreen=_G.g_vipserver_ESPActorOnScreen(hp,fp,0,0,width,height)
-        if entry.OnScreen then entry.ProjectionReason="visible"
-        elseif hp or fp or hr=="offscreen" or fr=="offscreen" then entry.ProjectionReason="offscreen" end
-        return entry
-    end
-    function ESPShared.ProjectActor(pc,actor,state)
-        local entry=ESPShared.ProbeActor(pc,actor)
-        if not entry.OnScreen then return nil,nil,false,entry.ProjectionReason end
-        local sx,sy,ox,oy=ESPShared.CanvasTransform(state)
-        local prefix=state==_G.g_vipserver_ShotESP and "V2" or "V1"
-        local function convert(raw,field)
-            local p=entry[field] or _G.g_vipserver_ESPV2(0,0);entry[field]=p
-            p.X=raw.X*sx+ox;p.Y=raw.Y*sy+oy;return p
-        end
-        local head=entry.HasHead and convert(entry.RawHead,prefix.."Head") or nil
-        local feet=entry.HasFeet and convert(entry.RawFeet,prefix.."Feet") or nil
-        local minX,minY,maxX,maxY=ESPShared.CanvasBounds(pc,state)
-        local visible=_G.g_vipserver_ESPActorOnScreen(head,feet,minX,minY,maxX,maxY)
-        return head,feet,visible,visible and "visible" or "offscreen"
-    end
-
-    _G.ESPShared = ESPShared
-
-    _G.g_vipserver_ShotESP = _G.g_vipserver_ShotESP or {
-        _BotCache = {},
-        TemplateFont = nil, TemplateFontObject = nil, TemplateTypeface = nil, TemplateColorAndOpacity = nil,
-        CanvasScaleX = 1.0, CanvasScaleY = 1.0, CanvasOffsetX = 0.0, CanvasOffsetY = 0.0,
-    }
-
-    -- ───── PART D: g_vipserver_ESP* helper functions ─────
-    _G.g_vipserver_ESPNow = _G.g_vipserver_ESPNow or function() return LF.Now() end
-
-    _G.g_vipserver_ESPWorld = _G.g_vipserver_ESPWorld or function()
-        local w=nil; pcall(function() if slua and slua.getWorld then w=slua.getWorld() end end); return w
-    end
-
-    _G.g_vipserver_ESPGetController = _G.g_vipserver_ESPGetController or function()
-        local pc=nil
-        pcall(function() local GDP = _G.GameplayData or require("GameLua.GameCore.Data.GameplayData"); if GDP and GDP.GetPlayerController then pc=GDP.GetPlayerController() end end)
-        if not ESPValid(pc) then pcall(function() if slua_GameFrontendHUD then pc=slua_GameFrontendHUD:GetPlayerController() end end) end
-        return ESPValid(pc) and pc or nil
-    end
-
-    _G.g_vipserver_ESPGetLocalCharacter = _G.g_vipserver_ESPGetLocalCharacter or function()
-        local c=nil
-        pcall(function() local GDP=_G.GameplayData or require("GameLua.GameCore.Data.GameplayData"); if GDP then
-            if GDP.GetPlayerCharacter then c=GDP.GetPlayerCharacter() end
-            if not ESPValid(c) and GDP.GetLocalCharacter then c=GDP.GetLocalCharacter() end
-        end end)
-        if not ESPValid(c) then local pc=_G.g_vipserver_ESPGetController(); if pc then pcall(function() if pc.GetPawn then c=pc:GetPawn() end end) end end
-        return ESPValid(c) and c or nil
-    end
-
-    _G.g_vipserver_ESPGetPlayerKey = _G.g_vipserver_ESPGetPlayerKey or function(character)
-        if not ESPValid(character) then return tostring(character) end
-        local key=nil
-        pcall(function() if character.GetPlayerKey then key=character:GetPlayerKey() end end)
-        if key==nil then pcall(function() key=character.PlayerKey end) end
-        if key==nil then pcall(function() local ps=character.PlayerState; if ps then key=ps.PlayerKey end end) end
-        if key==nil or tostring(key)=="" or tostring(key)=="0" or tostring(key)=="-1" then return tostring(character) end
-        return tostring(key).."_"..tostring(character)
-    end
-
-    _G.g_vipserver_ESPIsAlive = _G.g_vipserver_ESPIsAlive or function(c)
-        if not ESPValid(c) then return false,"invalid" end
-        local dead=false
-        pcall(function() if c.bDead==true or c.bIsDead==true or c.bIsDeadFlag==true then dead=true end end)
-        if dead then return false,"dead" end
-        local hp=nil
-        pcall(function() hp=c.Health or c.HP or c.CurrentHealth end)
-        hp=tonumber(hp)
-        if Finite(hp) then return hp>0,hp>0 and "alive" or "dead" end
-        local alive=false
-        pcall(function() if c.IsAlive then alive=c:IsAlive() end end)
-        if alive==true then return true,"alive" end
-        return false,"unknown"
-    end
-
-    _G.g_vipserver_ESPActorLocation = _G.g_vipserver_ESPActorLocation or function(c)
-        local loc=nil
-        if not ESPValid(c) then return nil end
+    local FLinearColor = import("LinearColor") or FLinearColor
+    local FVector2D = import("Vector2D") or FVector2D
+    
+    -- Viền đỏ bên ngoài (Red Border)
+    local redBorder = nil
+    pcall(function() redBorder = CGame:NewObjectFromPath("/Script/UMG.Border", Container) end)
+    if redBorder and slua.isValid(redBorder) then
         pcall(function()
-            if c.K2_GetActorLocation then loc=c:K2_GetActorLocation()
-            elseif Game and Game.GetActorLocation then loc=Game:GetActorLocation(c) end
+            redBorder:SetBrushColor(FLinearColor(0.8, 0.0, 0.0, 0.9)) -- Viền đỏ
+            redBorder:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
         end)
-        return loc
+        local slotRed = Container:AddChildToCanvas(redBorder)
+        if slotRed then
+            slotRed:SetPosition(FVector2D(0, 0))
+            slotRed:SetSize(FVector2D(RedBoxOverlay.Width, RedBoxOverlay.Height))
+        end
     end
 
-    _G.g_vipserver_ESPIsBot = _G.g_vipserver_ESPIsBot or function(c, key, cache, now)
-        if not ESPValid(c) then return false end
-        key = key or _G.g_vipserver_ESPGetPlayerKey(c)
-        cache = cache or (_G.g_vipserver_ShotESP and _G.g_vipserver_ShotESP._BotCache) or {}
-        now = now or LF.Now()
-        local entry = cache[key]
-        if entry and now>=entry.Clock and now-entry.Clock<2.0 then return entry.Value end
-        local result = nil
-        local function take(v) if result==nil and (v==true or v==false or v==1 or v==0) then result=(v==true or v==1) end end
-        pcall(function() if Game and Game.IsAI then take(Game:IsAI(c)) end end)
-        if result==nil then pcall(function() take(c.bIsAI) end) end
-        if result==nil then pcall(function() if c.IsBot then take(c:IsBot()) end end) end
-        if result==nil then
+    -- Khung nền TRẮNG bên trong (White Background)
+    local whiteBg = nil
+    pcall(function() whiteBg = CGame:NewObjectFromPath("/Script/UMG.Border", Container) end)
+    if whiteBg and slua.isValid(whiteBg) then
+        pcall(function()
+            whiteBg:SetBrushColor(FLinearColor(1.0, 1.0, 1.0, 0.95)) -- Nền đổi thành màu Trắng
+            whiteBg:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
+        end)
+        local slotWhite = Container:AddChildToCanvas(whiteBg)
+        if slotWhite then
+            -- Thụt vào 1.5 pixel mỗi bên để vẫn giữ lại viền ngoài màu đỏ
+            slotWhite:SetPosition(FVector2D(1.5, 1.5))
+            slotWhite:SetSize(FVector2D(RedBoxOverlay.Width - 3, RedBoxOverlay.Height - 3))
+        end
+    end
+
+    local FSlateColor = import("SlateColor") or import("/Script/SlateCore.SlateColor")
+    
+    -- Chữ Enemy: X | Bot: Y
+    local txtBlock = nil
+    pcall(function() txtBlock = CGame:NewObjectFromPath("/Script/UMG.TextBlock", Container) end)
+    if txtBlock and slua.isValid(txtBlock) then
+        pcall(function()
+            local strText = string.format("Enemy: %d | Bot: %d", RedBoxOverlay.PlayerCount, RedBoxOverlay.BotCount)
+            txtBlock:SetText(strText)
+            RedBoxOverlay._CachedText = strText
+
+            -- Chữ đổi thành màu ĐEN để có thể nhìn rõ trên nền TRẮNG
+            local blackTextColor = FLinearColor(0.0, 0.0, 0.0, 1.0) 
+            if FSlateColor then txtBlock:SetColorAndOpacity(FSlateColor(blackTextColor)) else txtBlock:SetColorAndOpacity(blackTextColor) end
+
+            if txtBlock.Font then
+                local font = txtBlock.Font
+                font.Size = RedBoxOverlay.FontSize
+                txtBlock.Font = font
+            end
+            txtBlock:SetRenderScale(FVector2D(RedBoxOverlay.TextScaleValue, RedBoxOverlay.TextScaleValue))
+            txtBlock:SetRenderTransformPivot(FVector2D(0.5, 0.5))
+            txtBlock:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
+        end)
+        local txtSlot = Container:AddChildToCanvas(txtBlock)
+        if txtSlot then
             pcall(function()
-                local ps=c.PlayerState or (c.GetPlayerState and c:GetPlayerState())
-                if ps then
-                    take(ps.bIsABot); take(ps.bIsBot); take(ps.bIsAI)
-                    if result==nil and ps.IsBot then take(ps:IsBot()) end
+                txtSlot:SetAutoSize(true)
+                txtSlot:SetAlignment(FVector2D(0.5, 0.5))
+                txtSlot:SetPosition(FVector2D(RedBoxOverlay.Width * 0.5, RedBoxOverlay.Height * 0.5))
+                txtSlot:SetZOrder(1000)
+            end)
+        end
+        RedBoxOverlay.TextBlock = txtBlock
+    end
+
+    local MainSlot = nil
+    pcall(function() MainSlot = ParentCanvas:AddChildToCanvas(Container) end)
+    if not MainSlot then return false end
+
+    RedBoxOverlay.MainContainer = Container
+    RedBoxOverlay.WidgetSlot = MainSlot
+    
+    pcall(function()
+        MainSlot:SetAutoSize(false)
+        MainSlot:SetZOrder(999)
+        MainSlot:SetAlignment(FVector2D(0.5, 0.0))
+        MainSlot:SetSize(FVector2D(RedBoxOverlay.Width, RedBoxOverlay.Height))
+    end)
+
+    RedBoxOverlay.UpdatePosition()
+    return true
+end
+
+function RedBoxOverlay.SetCounts(players, bots)
+    if RedBoxOverlay.PlayerCount == players and RedBoxOverlay.BotCount == bots then return end
+    RedBoxOverlay.PlayerCount = players or 0
+    RedBoxOverlay.BotCount = bots or 0
+    
+    if RedBoxOverlay.TextBlock and slua.isValid(RedBoxOverlay.TextBlock) then
+        pcall(function()
+            local str = string.format("Enemy: %d | Bot: %d", RedBoxOverlay.PlayerCount, RedBoxOverlay.BotCount)
+            if RedBoxOverlay._CachedText ~= str then
+                RedBoxOverlay.TextBlock:SetText(str)
+                RedBoxOverlay._CachedText = str
+            end
+        end)
+    end
+end
+
+function RedBoxOverlay.UpdatePosition()
+    local Slot = RedBoxOverlay.WidgetSlot
+    if not Slot or not slua.isValid(Slot) then return end
+    local PC = PlayerMapMarker.GetMyPlayerController()
+    if not slua.isValid(PC) then return end
+
+    local fromX, fromY = PlayerMapMarker.GetSnapLineStartPos(PC)
+    local FVector2D = import("Vector2D") or FVector2D
+    pcall(function()
+        if not RedBoxOverlay._CachedPosVec then
+            RedBoxOverlay._CachedPosVec = FVector2D(fromX, fromY)
+        else
+            RedBoxOverlay._CachedPosVec.X = fromX
+            RedBoxOverlay._CachedPosVec.Y = fromY
+        end
+        Slot:SetPosition(RedBoxOverlay._CachedPosVec)
+    end)
+end
+
+function RedBoxOverlay.Start()
+    if RedBoxOverlay.bActive and RedBoxOverlay.MainContainer and slua.isValid(RedBoxOverlay.MainContainer) then return end
+    if RedBoxOverlay.Create() then
+        RedBoxOverlay.bActive = true
+        pcall(function() RedBoxOverlay.MainContainer:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+    end
+end
+
+function RedBoxOverlay.Stop()
+    RedBoxOverlay.bActive = false
+    if RedBoxOverlay.MainContainer and slua.isValid(RedBoxOverlay.MainContainer) then
+        pcall(function()
+            RedBoxOverlay.MainContainer:RemoveFromParent()
+            RedBoxOverlay.MainContainer:ConditionalBeginDestroy()
+        end)
+    end
+    RedBoxOverlay.MainContainer = nil
+    RedBoxOverlay.WidgetSlot = nil
+    RedBoxOverlay.TextBlock = nil
+    RedBoxOverlay._CachedPosVec = nil
+end
+
+_G.RedBoxOverlay = RedBoxOverlay
+
+local InGameMarkTools = nil
+pcall(function() InGameMarkTools = require("GameLua.Mod.BaseMod.Common.InGameMarkTools") end)
+
+local SlateBlueprintLibrary = nil
+local WidgetLayoutLibrary = nil
+local KismetMathLibrary = nil
+local KismetSystemLibrary = nil
+
+pcall(function() SlateBlueprintLibrary = import("SlateBlueprintLibrary") or import("/Script/UMG.SlateBlueprintLibrary") end)
+pcall(function() WidgetLayoutLibrary = import("WidgetLayoutLibrary") or import("/Script/UMG.WidgetLayoutLibrary") end)
+pcall(function() KismetMathLibrary = import("KismetMathLibrary") end)
+pcall(function() KismetSystemLibrary = import("KismetSystemLibrary") end)
+
+local FVector2D = _G.FVector2D or import("Vector2D")
+local FLinearColor = _G.FLinearColor or import("LinearColor")
+local FVector = _G.FVector or import("Vector")
+
+PlayerMapMarker.MarkTypeID = 1007
+PlayerMapMarker.bUseScreenESP = true
+PlayerMapMarker.bUseScreenMark = false
+PlayerMapMarker.bUseQuickSign = false
+PlayerMapMarker.bUseNavigator = false
+PlayerMapMarker.bUseWidgetComponent = false
+PlayerMapMarker.QuickSignConfigKey = "C_MarkPos"
+
+PlayerMapMarker.WidgetCompUIPath = "/Game/BluePrints/ControlInput/NewbieItem/NewbieTips_ConsumeTips.NewbieTips_ConsumeTips"
+PlayerMapMarker.WidgetCompBoneName = "head"
+PlayerMapMarker.WidgetCompOffset = FVector and FVector(0, 0, 80) or {X=0, Y=0, Z=80}
+PlayerMapMarker.WidgetCompDrawSize = FVector2D and FVector2D(210, 35) or {X=210, Y=35} -- [SIZE 70%]
+
+PlayerMapMarker.ESPBoneName = "head"
+PlayerMapMarker.ESPWorldOffsetZ = 0
+PlayerMapMarker.ESPScreenOffsetY = 0
+PlayerMapMarker.ESPAnchorOffsetX = 35 -- [SIZE 70%]
+PlayerMapMarker.ESPAnchorOffsetY = 0
+PlayerMapMarker.ESPTextOffsetX = 0
+PlayerMapMarker.ESPTextOffsetY = 0
+
+PlayerMapMarker.ESPWidgetAlignment = FVector2D and FVector2D(0.5, 1.0) or {X=0.5, Y=1.0}
+PlayerMapMarker.ESPWidgetSize = FVector2D and FVector2D(70, 21) or {X=70, Y=21} -- [SIZE 70%]
+PlayerMapMarker.ESPWidgetAutoSize = true
+PlayerMapMarker.ESPWidgetZOrder = 2
+
+PlayerMapMarker.bShowDistance = true
+PlayerMapMarker.DistanceUnit = "m"
+PlayerMapMarker.WeaponIconBrushW = 96 -- [SIZE 70%] Gốc 138
+PlayerMapMarker.WeaponIconBrushH = 48 -- [SIZE 70%] Gốc 69
+PlayerMapMarker.HPWidgetSwitcherTypeIndex = 0
+PlayerMapMarker.HPWidgetSwitcherType2Index = 0
+PlayerMapMarker.bForceSwitcherIndexEveryUpdate = true
+
+PlayerMapMarker.bUseSnapLines = true
+PlayerMapMarker.SnapLineThickness = 1.0 -- [SIZE 70%] Gốc 1.5
+PlayerMapMarker.SnapLineOriginY = 50
+PlayerMapMarker.SnapLineOriginOffsetX = 0
+PlayerMapMarker.SnapLineHeadOffsetX = 0
+PlayerMapMarker.SnapLineHeadOffsetY = -14 -- [SIZE 70%] Gốc -20
+PlayerMapMarker.SnapLineColor = FLinearColor and FLinearColor(0.6, 0.0, 0.0, 1.0) or {R=150, G=0, B=0, A=255} -- Đỏ Đậm
+PlayerMapMarker.SnapLineOpacity = 0.7
+
+-- ====== BẮT ĐẦU: CẤU HÌNH SKELETON (TỪ CODE MẪU) ======
+PlayerMapMarker.bUseSkeleton = true                      -- Tùy chọn bật Skeleton
+PlayerMapMarker.SkeletonThickness = 0.8                  -- [SIZE 70%] Gốc 1.2                  
+PlayerMapMarker.SkeletonColor = nil                      
+PlayerMapMarker.SkeletonOpacity = 0.8  
+-- [TỐI ƯU FPS] Rất quan trọng: Chỉ vẽ Khung xương dưới 80 mét. Vẽ xương ở quá xa sẽ khiến máy lag tung chảo.
+PlayerMapMarker.SkeletonMaxDistance = 20000             
+PlayerMapMarker.bUseVisibilityColor = true              
+PlayerMapMarker.SkeletonVisibleColor = FLinearColor and FLinearColor(0.0, 1.0, 0.0, 0.8) or {R=0,G=255,B=0,A=200}
+PlayerMapMarker.SkeletonCoverColor = FLinearColor and FLinearColor(0.9, 0.0, 0.0, 0.6) or {R=230,G=0,B=0,A=150}
+
+PlayerMapMarker.SkeletonWidgets = {}
+PlayerMapMarker._StaticBoneLocCache = {}
+
+PlayerMapMarker.SkeletonChains = {
+    {"neck_01", "lowerarm_r", "hand_r"},
+    {"neck_01", "lowerarm_l", "hand_l"},
+    {"head", "neck_01", "pelvis"},
+    {"pelvis", "calf_r", "foot_r"},
+    {"pelvis", "calf_l", "foot_l"}
+}
+
+PlayerMapMarker.BoneNameFallbacks = {
+    ["head"] = {"head", "Head", "head_socket"},
+    ["neck_01"] = {"neck_01", "Neck_01", "neck", "Neck"},
+    ["clavicle_r"] = {"clavicle_r", "Clavicle_R", "clavicle_R"},
+    ["upperarm_r"] = {"upperarm_r", "UpperArm_R", "arm_r", "arm_r_01"},
+    ["lowerarm_r"] = {"lowerarm_r", "LowerArm_R", "forearm_r"},
+    ["hand_r"] = {"hand_r", "Hand_R", "hand_r_socket"},
+    ["clavicle_l"] = {"clavicle_l", "Clavicle_L", "clavicle_L"},
+    ["upperarm_l"] = {"upperarm_l", "UpperArm_L", "arm_l", "arm_l_01"},
+    ["lowerarm_l"] = {"lowerarm_l", "LowerArm_L", "forearm_l"},
+    ["hand_l"] = {"hand_l", "Hand_L", "hand_l_socket"},
+    ["spine_03"] = {"spine_03", "Spine_03", "spine_02", "spine"},
+    ["spine_02"] = {"spine_02", "Spine_02", "spine_01"},
+    ["pelvis"] = {"pelvis", "Pelvis", "hip"},
+    ["thigh_r"] = {"thigh_r", "Thigh_R", "leg_r"},
+    ["calf_r"] = {"calf_r", "Calf_R", "shin_r"},
+    ["foot_r"] = {"foot_r", "Foot_R", "foot_r_socket"},
+    ["thigh_l"] = {"thigh_l", "Thigh_L", "leg_l"},
+    ["calf_l"] = {"calf_l", "Calf_L", "shin_l"},
+    ["foot_l"] = {"foot_l", "Foot_L", "foot_l_socket"},
+}
+-- ====== KẾT THÚC: CẤU HÌNH SKELETON ======
+
+PlayerMapMarker.MapAddedFlag = 4
+PlayerMapMarker.nUpdateInterval = 0.5
+PlayerMapMarker.bUseFrameTick = false
+PlayerMapMarker.nHeavyScanFrameInterval = 15
+PlayerMapMarker.nDistanceUpdateFrameInterval = 5
+PlayerMapMarker.bIncludeMe = false
+PlayerMapMarker.bIncludeAI = true
+PlayerMapMarker.bUseServerMarks = false
+
+PlayerMapMarker.bActive = false
+PlayerMapMarker.MarkMap = {}
+PlayerMapMarker.PlayerInfo = {}
+PlayerMapMarker.ESPCanvas = nil
+PlayerMapMarker.ESPWidgets = {}
+PlayerMapMarker.ESPWidgetPtrs = {}
+PlayerMapMarker.SnapLineWidgets = {}
+
+PlayerMapMarker._cachedViewportW = 1920
+PlayerMapMarker._cachedViewportH = 1080
+PlayerMapMarker._FrameCount = 0
+PlayerMapMarker._bTickRegistered = false
+PlayerMapMarker._CachedAllChars = nil
+PlayerMapMarker._CachedMyLoc = nil
+PlayerMapMarker._CachedMyKey = nil
+PlayerMapMarker.WidgetComps = {}
+PlayerMapMarker._bAllPathsFailed = false
+PlayerMapMarker._bLightUpdateScheduled = false
+-- [TỐI ƯU FPS] Giảm tốc độ render từ 50 xuống 25 FPS (Đủ mượt mà không gây cháy CPU)
+PlayerMapMarker._LightUpdateInterval = 0.04 
+PlayerMapMarker._bDistanceUpdateScheduled = false
+PlayerMapMarker._DistanceUpdateInterval = 0.1
+PlayerMapMarker._bScreenMarkConfigSetup = false
+
+local function IsValid(obj)
+    if obj == nil then return false end
+    if slua and slua.isValid then return slua.isValid(obj) end
+    return obj ~= nil
+end
+
+function PlayerMapMarker.SetupScreenMarkConfig()
+    if PlayerMapMarker._bScreenMarkConfigSetup then return true end
+    local bOK = false
+    pcall(function()
+        local GamePlayTools = require("GameLua.Mod.BaseMod.Common.GamePlayTools")
+        local ScreenMarkConfig = GamePlayTools.GetCurrentConfig("ScreenMarkConfig")
+        if ScreenMarkConfig then
+            ScreenMarkConfig[1007] = {
+                UIPathName = "/Game/BluePrints/UI/OBUI/Item/OB_PlayerHeadHPItem_UIBP.OB_PlayerHeadHPItem_UIBP_C",
+                MaxWidgetNum = 100,
+                MaxShowDistance = 6000000,
+                bBindOutScreen = false,
+                bBindBlocked = true,
+                bNeedPreLoad = true,
+                bIsBindingActor = true,
+                BindSocketName = "HelmetSocket",
+                WorldPositionOffset = FVector and FVector(0, 0, 80) or {X=0,Y=0,Z=80}
+            }
+            PlayerMapMarker._bScreenMarkConfigSetup = true
+            bOK = true
+        end
+    end)
+    return bOK
+end
+
+function PlayerMapMarker.GetGameplayData()
+    if PlayerMapMarker._CachedGameplayData then return PlayerMapMarker._CachedGameplayData end
+    local ok, GDP = pcall(function() return require("GameLua.GameCore.Data.GameplayData") end)
+    if ok and GDP then PlayerMapMarker._CachedGameplayData = GDP return GDP end
+    return nil
+end
+
+function PlayerMapMarker.GetMyPlayerController()
+    local PC = PlayerMapMarker._CachedPC
+    if PC and IsValid(PC) then return PC end
+    local GDP = PlayerMapMarker.GetGameplayData()
+    if not GDP then return nil end
+    pcall(function() PC = GDP.GetPlayerController and GDP.GetPlayerController() end)
+    if PC and IsValid(PC) then PlayerMapMarker._CachedPC = PC return PC end
+    return nil
+end
+
+function PlayerMapMarker.GetCGameState()
+    if CGameState and IsValid(CGameState) then return CGameState end
+    if PlayerMapMarker._CachedCGameState and IsValid(PlayerMapMarker._CachedCGameState) then return PlayerMapMarker._CachedCGameState end
+    local ok, GS = pcall(function() return require("GameLua.GameCore.Data.CGameState") end)
+    if ok and GS then PlayerMapMarker._CachedCGameState = GS return GS end
+    return nil
+end
+
+function PlayerMapMarker.GetAllCharacters()
+    local AllChars = {}
+    pcall(function()
+        local Pawns = Game:GetAllPlayerPawns()
+        if Pawns then
+            for _, Pawn in pairs(Pawns) do
+                if Pawn and slua.isValid(Pawn) then
+                    local pKey = nil
+                    if Pawn.GetPlayerKey then pKey = Pawn:GetPlayerKey() end
+                    if not pKey and Pawn.PlayerKey then pKey = Pawn.PlayerKey end
+                    if not pKey and Pawn.PlayerState and Pawn.PlayerState.PlayerKey then pKey = Pawn.PlayerState.PlayerKey end
+                    if pKey then AllChars[pKey] = Pawn end
+                end
+            end
+        end
+    end)
+    if not next(AllChars) then
+        local GS = PlayerMapMarker.GetCGameState()
+        if GS and GS.GetAllCharacters then pcall(function() AllChars = GS:GetAllCharacters() end) end
+    end
+    return AllChars
+end
+
+function PlayerMapMarker.GetMyPlayerKey()
+    local PC = PlayerMapMarker.GetMyPlayerController()
+    if not IsValid(PC) then return nil end
+    local MyKey = nil
+    pcall(function()
+        if PC.GetPlayerKey then MyKey = PC:GetPlayerKey()
+        elseif PC.PlayerState and PC.PlayerState.PlayerKey then MyKey = PC.PlayerState.PlayerKey end
+    end)
+    return MyKey
+end
+
+function PlayerMapMarker.IsMe(Character, PlayerKey, MyKey)
+    local bIsMe = false
+    pcall(function()
+        local GDP = PlayerMapMarker.GetGameplayData()
+        if GDP and GDP.GetLocalCharacter then
+            local MyChar = GDP.GetLocalCharacter()
+            if MyChar and Character == MyChar then bIsMe = true return end
+        end
+        local PC = PlayerMapMarker.GetMyPlayerController()
+        if PC and PC.GetPawn then
+            local Pawn = PC:GetPawn()
+            if Pawn and Character == Pawn then bIsMe = true return end
+        end
+    end)
+    if not bIsMe and MyKey ~= nil and PlayerKey ~= nil then bIsMe = (tostring(PlayerKey) == tostring(MyKey)) end
+    return bIsMe
+end
+
+function PlayerMapMarker.GetCharacterLocation(Character)
+    if not IsValid(Character) then return nil end
+    local Loc = nil
+    pcall(function() if Character.K2_GetActorLocation then Loc = Character:K2_GetActorLocation() end end)
+    if not Loc then pcall(function() if Game and Game.GetActorLocation then Loc = Game:GetActorLocation(Character) end end) end
+    return Loc
+end
+
+function PlayerMapMarker.CalcDistance(Loc1, Loc2)
+    if not Loc1 or not Loc2 then return nil end
+    local Dist = nil
+    pcall(function() if FVector and FVector.Dist2D then Dist = FVector.Dist2D(Loc1, Loc2) end end)
+    if not Dist then
+        pcall(function()
+            local DX = (Loc1.X or 0) - (Loc2.X or 0)
+            local DY = (Loc1.Y or 0) - (Loc2.Y or 0)
+            Dist = math.sqrt(DX * DX + DY * DY)
+        end)
+    end
+    return Dist
+end
+
+function PlayerMapMarker.GetDistanceString(MyLoc, TargetLoc)
+    if not PlayerMapMarker.bShowDistance then return "" end
+    if not MyLoc or not TargetLoc then return "" end
+    local Dist = PlayerMapMarker.CalcDistance(MyLoc, TargetLoc)
+    if not Dist then return "" end
+    local Meters = Dist / 100
+    if Meters < 1000 then return string.format("%dm", math.floor(Meters))
+    else return string.format("%.1fkm", Meters / 1000) end
+end
+
+function PlayerMapMarker.GetMyLocation()
+    local GDP = PlayerMapMarker.GetGameplayData()
+    if not GDP then return nil end
+    local MyChar = nil
+    pcall(function() MyChar = GDP.GetLocalCharacter and GDP.GetLocalCharacter() end)
+    if not IsValid(MyChar) then
+        local PC = PlayerMapMarker.GetMyPlayerController()
+        if IsValid(PC) then
+            pcall(function()
+                if PC.GetPawn then
+                    local Pawn = PC:GetPawn()
+                    if IsValid(Pawn) and Pawn.K2_GetActorLocation then return Pawn:K2_GetActorLocation() end
                 end
             end)
         end
-        cache[key] = result ~= nil and {Value=result, Clock=now} or nil
-        return result == true
-    end
-
-    _G.g_vipserver_ESPViewport = _G.g_vipserver_ESPViewport or function(pc)
-        local w,h=nil,nil
-        local function take(x,y) x,y=tonumber(x),tonumber(y); if Finite(x) and Finite(y) and x>200 and y>200 and x<1e6 and y<1e6 then w,h=x,y; return true end end
-        pcall(function() if WLL and WLL.GetViewportSize then local v=WLL.GetViewportSize(pc); if v then take(v.X,v.Y) end end end)
-        if not w and pc then pcall(function() local x,y=pc:GetViewportSize(); take(x,y) end) end
-        if not w and pc then pcall(function() local v=_G.g_vipserver_ESPV2(0,0); pc:GetViewportSize(v); take(v.X,v.Y) end) end
-        return w or 2400.0, h or 1080.0
-    end
-
-    _G.g_vipserver_ESPGetCanvas = _G.g_vipserver_ESPGetCanvas or function()
-        local state=_G.g_vipserver_ShotESP
-        if ESPValid(state.Canvas) then return state.Canvas end
-        local root=nil
-        pcall(function()
-            local ui=require("GameLua.Mod.BaseMod.Common.UI.InGameUITools")
-            if ui and ui.GetMainControlBaseUI then root=ui.GetMainControlBaseUI() end
-        end)
-        if not ESPValid(root) then return nil end
-        state.RootUI = root
-        local canvas=nil
-        pcall(function()
-            if ESPValid(root.CanvasPanel_0) then canvas=root.CanvasPanel_0
-            elseif ESPValid(root.CanvasPanel_42) then canvas=root.CanvasPanel_42 end
-        end)
-        if ESPValid(canvas) then state.Canvas=canvas; return canvas end
         return nil
     end
+    return PlayerMapMarker.GetCharacterLocation(MyChar)
+end
 
-    _G.g_vipserver_ESPGetCanvasLocalSize = _G.g_vipserver_ESPGetCanvasLocalSize or function()
-        local canvas=_G.g_vipserver_ESPGetCanvas()
-        if not ESPValid(canvas) then return nil,nil end
-        local cw,ch=nil,nil
+function PlayerMapMarker.GetPlayerName(Character)
+    if not IsValid(Character) then return "Unknown" end
+    local Name = nil
+    pcall(function() if Character.GetPlayerNameSafety then Name = Character:GetPlayerNameSafety() end end)
+    if not Name then
         pcall(function()
-            local geo=canvas:GetCachedGeometry()
-            if not geo then return end
-            local size=nil
-            if geo.GetLocalSize then size=geo:GetLocalSize()
-            elseif SBL and SBL.GetLocalSize then size=SBL.GetLocalSize(geo) end
-            if size and Finite(size.X) and Finite(size.Y) and size.X>100 and size.Y>100 then cw,ch=tonumber(size.X),tonumber(size.Y) end
+            local PS = nil
+            if Character.GetPlayerStateSafety then PS = Character:GetPlayerStateSafety()
+            elseif Character.GetPlayerState then PS = Character:GetPlayerState() end
+            if IsValid(PS) and PS.GetPlayerName then Name = PS:GetPlayerName() end
         end)
-        return cw,ch
     end
+    return Name or "Unknown"
+end
 
-    _G.g_vipserver_ESPUpdateCanvasTransform = _G.g_vipserver_ESPUpdateCanvasTransform or function(pc)
-        local state=_G.g_vipserver_ShotESP
-        local canvas=_G.g_vipserver_ESPGetCanvas()
-        if not ESPValid(canvas) then return false end
-        local calibrated=false
-        pcall(function()
-            if SBL and SBL.AbsoluteToLocal then
-                local geo=canvas:GetCachedGeometry()
-                if geo then
-                    local p0=SBL.AbsoluteToLocal(geo,_G.g_vipserver_ESPV2(0,0))
-                    local p1=SBL.AbsoluteToLocal(geo,_G.g_vipserver_ESPV2(100,100))
-                    if p0 and p1 and Finite(p0.X) and Finite(p0.Y) and Finite(p1.X) and Finite(p1.Y)
-                        and math.abs(p0.X)<1e7 and math.abs(p0.Y)<1e7 and p1.X>p0.X and p1.Y>p0.Y
-                        and p1.X-p0.X<10000 and p1.Y-p0.Y<10000 then
-                        state.CanvasScaleX=(p1.X-p0.X)/100
-                        state.CanvasScaleY=(p1.Y-p0.Y)/100
-                        state.CanvasOffsetX=p0.X
-                        state.CanvasOffsetY=p0.Y
-                        calibrated=true
-                    end
-                end
+function PlayerMapMarker.IsAI(Character)
+    local bAI = false
+    pcall(function() if Game and Game.IsAI then bAI = Game:IsAI(Character) end end)
+    return bAI
+end
+
+function PlayerMapMarker.IsAlive(Character)
+    local bAlive = true
+    pcall(function() if Character.IsAlive then bAlive = Character:IsAlive() end end)
+    return bAlive
+end
+
+function PlayerMapMarker.IsOurESPWidget(w)
+    if not w or not slua.isValid(w) then return false end
+    local bIsOurs = false
+    pcall(function()
+        local wstr = tostring(w)
+        for KeyStr, ESPData in pairs(PlayerMapMarker.ESPWidgets) do
+            if ESPData and ESPData.Widget and ESPData.Widget.Container then
+                local cstr = tostring(ESPData.Widget.Container)
+                if cstr == wstr then bIsOurs = true return end
             end
-        end)
-        if not calibrated then
-            local scale=1.0
-            pcall(function() if WLL and WLL.GetViewportScale then local s=WLL.GetViewportScale(pc); if Finite(s) and s>=0.01 and s<=100 then scale=s end end end)
-            state.CanvasScaleX=1.0/scale; state.CanvasScaleY=1.0/scale
-            state.CanvasOffsetX=0.0; state.CanvasOffsetY=0.0
         end
-        return true
-    end
-
-    _G.g_vipserver_ESPSetFont = _G.g_vipserver_ESPSetFont or function(textWidget, size, _)
-        if not ESPValid(textWidget) then return end
-        pcall(function()
-            local f = textWidget.Font
-            if f then
-                pcall(function() f.Size = size end)
-                pcall(function() textWidget:SetFont(f) end)
-                pcall(function() textWidget.Font = f end)
-            end
-            if textWidget.SetShadowOffset then pcall(function() textWidget:SetShadowOffset(_G.g_vipserver_ESPV2(0,0)) end) end
-        end)
-    end
-
-    _G.g_vipserver_ESPSetTextColor = _G.g_vipserver_ESPSetTextColor or function(textWidget, color)
-        if not ESPValid(textWidget) or not color then return end
-        local applied=false
-        pcall(function()
-            local sc=textWidget.ColorAndOpacity or (SLC and SLC())
-            if sc then
-                sc.SpecifiedColor=color
-                pcall(function() sc.ColorUseRule=0 end)
-                textWidget:SetColorAndOpacity(sc)
-                pcall(function() textWidget.ColorAndOpacity=sc end)
-                applied=true
-            end
-        end)
-        if not applied then pcall(function() textWidget:SetColorAndOpacity(color) end) end
-        pcall(function() if textWidget.SetOpacity then textWidget:SetOpacity(1.0) end end)
-        pcall(function() if textWidget.SetRenderOpacity then textWidget:SetRenderOpacity(1.0) end end)
-    end
-
-    _G.g_vipserver_ESPDrawLine = _G.g_vipserver_ESPDrawLine or function(data, x1, y1, x2, y2, thickness)
-        if not data or not data.Widget or not data.Slot then return false end
-        local dx,dy=x2-x1,y2-y1
-        local len=math.sqrt(dx*dx+dy*dy)
-        if len<1 then
-            if data.Visible~=false then
-                pcall(function() data.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
-                data.Visible=false
-            end
-            return false
-        end
-        local angle=((math.atan2 and math.atan2(dy,dx)) or math.atan(dy,dx))*180.0/math.pi
-        local unchanged=data.Visible==true and data.X1 and
-            math.abs(data.X1-x1)<0.25 and math.abs(data.Y1-y1)<0.25 and
-            math.abs(data.X2-x2)<0.25 and math.abs(data.Y2-y2)<0.25 and
-            math.abs((data.Thickness or 0)-thickness)<0.05
-        if unchanged then return true end
-        local ok=pcall(function()
-            data.Slot:SetPosition(_G.g_vipserver_ESPV2(x1,y1-thickness*0.5))
-            data.Slot:SetSize(_G.g_vipserver_ESPV2(len,thickness))
-            data.Widget:SetRenderAngle(angle)
-            if not data.Visible then data.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end
-        end)
-        if not ok then data.Broken=true return false end
-        data.Broken=false
-        data.X1,data.Y1,data.X2,data.Y2,data.Thickness=x1,y1,x2,y2,thickness
-        data.Visible=true
-        return true
-    end
-
-    _G.g_vipserver_ESPHide = _G.g_vipserver_ESPHide or function(data)
-        if data and data.Visible~=false and data.Widget then
-            local ok=pcall(function() data.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
-            if not ok then data.Broken=true end
-            data.Visible=false
-        end
-    end
-
-    _G.g_vipserver_ESPDestroyWidgetData = _G.g_vipserver_ESPDestroyWidgetData or function(data)
-        if not data then return end
-        if _G.ESPWidgetPool and _G.ESPWidgetPool.Release and _G.ESPWidgetPool.Release(data) then return end
-        for _,f in ipairs({"Widget","Container","Text","DistanceText"}) do
-            local w=data[f]
-            if ESPValid(w) then pcall(function() w:RemoveFromParent() end) end
-        end
-    end
-
-    _G.g_vipserver_ESPGetCharacterVerticalBounds = _G.g_vipserver_ESPGetCharacterVerticalBounds or function(character,cachedLocation)
-        if not ESPValid(character) then return nil,nil end
-        local center,halfHeight=nil,nil
-        local capsule=nil
-        pcall(function()
-            if character.GetCapsuleComponent then capsule=character:GetCapsuleComponent()
-            elseif character.CapsuleComponent then capsule=character.CapsuleComponent end
-        end)
-        if capsule and ESPValid(capsule) then
-            pcall(function()
-                if capsule.K2_GetComponentLocation then center=capsule:K2_GetComponentLocation()
-                elseif capsule.GetComponentLocation then center=capsule:GetComponentLocation() end
-                if capsule.GetScaledCapsuleHalfHeight then halfHeight=capsule:GetScaledCapsuleHalfHeight()
-                elseif capsule.GetUnscaledCapsuleHalfHeight then halfHeight=capsule:GetUnscaledCapsuleHalfHeight()
-                elseif capsule.CapsuleHalfHeight then halfHeight=capsule.CapsuleHalfHeight end
-            end)
-        end
-        local cx,cy,cz=ESPShared.VectorValues(center)
-        if center and not cx then center=nil end
-        if not center then center=cachedLocation end
-        if not center then pcall(function() if character.K2_GetActorLocation then center=character:K2_GetActorLocation() end end) end
-        if not center then pcall(function() if Game and Game.GetActorLocation then center=Game:GetActorLocation(character) end end) end
-        if not cx then cx,cy,cz=ESPShared.VectorValues(center) end
-        if not cx then return nil,nil end
-        halfHeight=tonumber(halfHeight)
-        if not Finite(halfHeight) or halfHeight<10 or halfHeight>200 then
-            halfHeight=85
-            pcall(function()
-                if character.bIsCrouched then halfHeight=60 end
-                if character.IsProne and character:IsProne() then halfHeight=25 end
-            end)
-        end
-        return center,halfHeight,cx,cy,cz
-    end
-
-    _G.g_vipserver_ESPActorOnScreen = _G.g_vipserver_ESPActorOnScreen or function(head,feet,minX,minY,maxX,maxY)
-        local function usable(p) return p and Finite(p.X) and Finite(p.Y) end
-        head=usable(head) and head or nil;feet=usable(feet) and feet or nil
-        if not head and not feet then return false end
-        head=head or feet;feet=feet or head
-        return math.max(head.X,feet.X)>=minX and math.min(head.X,feet.X)<=maxX
-            and math.max(head.Y,feet.Y)>=minY and math.min(head.Y,feet.Y)<=maxY
-    end
-
-    _G.g_vipserver_ESPFilterEnemies = _G.g_vipserver_ESPFilterEnemies or function(list, myLocation, maxRange, alive)
-        for key in pairs(alive) do alive[key]=nil end
-        local count,kept,realCount,botCount=#list,0,0,0
-        maxRange=tonumber(maxRange) or 450.0
-        if maxRange~=maxRange or maxRange<=0 or maxRange==math.huge then maxRange=450.0 end
-        for i=1,count do
-            local item=list[i]
-            local character=item and item.Character
-            local snapshot=item and item.Key and ESPShared.GetFrameRecord(character)
-            if snapshot and snapshot.Alive and ESPShared.Events.Counted(character) then
-                local distance=ESPShared.DistanceMetersFrom(snapshot,myLocation)
-                if distance<=maxRange then
-                    item.Distance=distance
-                    kept=kept+1;list[kept]=item;alive[item.Key]=true
-                    if item.IsBot then botCount=botCount+1 else realCount=realCount+1 end
+    end)
+    if bIsOurs then return true end
+    pcall(function()
+        if w.GetChildrenCount then
+            local n = w:GetChildrenCount()
+            for i = 0, n - 1 do
+                local child = w:GetChildAt(i)
+                if child and slua.isValid(child) then
+                    local cstr = tostring(child)
+                    if string.find(cstr, "Border") then bIsOurs = true break end
                 end
             end
         end
-        for i=kept+1,count do list[i]=nil end
-        return realCount,botCount
+    end)
+    if not bIsOurs then
+        pcall(function()
+            local slot = w.Slot
+            if slot and slot.GetPosition then
+                local pos = slot:GetPosition()
+                if pos and (math.abs(pos.X or 0) > 1 or math.abs(pos.Y or 0) > 1) then bIsOurs = true end
+            end
+        end)
+    end
+    return bIsOurs
+end
+
+function PlayerMapMarker.ApplyAnchorBasedPosition(Slot, ScreenPos, Canvas)
+    if not Slot or not ScreenPos then return false end
+    local sx = ScreenPos.X or 0
+    local sy = ScreenPos.Y or 0
+    local sz = PlayerMapMarker.ESPWidgetSize or (FVector2D and FVector2D(100, 30) or {X=100, Y=30})
+    local align = PlayerMapMarker.ESPWidgetAlignment or (FVector2D and FVector2D(0.5, 1.0) or {X=0.5, Y=1.0})
+
+    local canvasW, canvasH = 0, 0
+    if PlayerMapMarker._cachedViewportW and PlayerMapMarker._cachedViewportW > 200 then
+        canvasW = PlayerMapMarker._cachedViewportW
+        canvasH = PlayerMapMarker._cachedViewportH
     end
 
-    -- ───── PART E: ESPWidgetPool ─────
-    do
-        local ESPWidgetPool = _G.ESPWidgetPool or {V1={}, V2={}}
-        local shapes = {
-            Line = {Fields={"Widget","Slot","PosVec","SizeVec","VectorReuseDisabled"}, Check={"Widget","Slot"}, Limit=256},
-            NameV1 = {Fields={"Widget","BottomLine","HealthBg","HealthFill","Text","DistanceText","LineSlot","HealthBgSlot","HealthFillSlot","TextSlot","DistanceSlot","Slot"},
-                Check={"Widget","BottomLine","HealthBg","HealthFill","Text","DistanceText","LineSlot","HealthBgSlot","HealthFillSlot","TextSlot","DistanceSlot","Slot"}, Limit=16},
-        }
-        local function remove(widget) if widget then pcall(function() widget:RemoveFromParent() end) end end
-        function ESPWidgetPool.New(cap) return {Bins={},Canvas=nil,Enabled=true,Weight=0,Capacity=cap,Reused=0,Released=0,Created=0,Discarded=0} end
-        if not ESPWidgetPool.V1 or not ESPWidgetPool.V1.Bins then ESPWidgetPool.V1 = ESPWidgetPool.New(128) end
-        if not ESPWidgetPool.V2 or not ESPWidgetPool.V2.Bins then ESPWidgetPool.V2 = ESPWidgetPool.New(1024) end
-        function ESPWidgetPool.Flush(pool)
-            for kind,bin in pairs(pool.Bins) do
-                for i=#bin,1,-1 do local item=bin[i];bin[i]=nil;remove(item.Widget);for k in pairs(item) do item[k]=nil end end
-                pool.Bins[kind]=nil
+    if canvasW < 200 then
+        pcall(function()
+            local PC = PlayerMapMarker.GetMyPlayerController()
+            if IsValid(PC) and PC.GetViewportSize then
+                local VS = FVector2D and FVector2D(0, 0) or {X=0, Y=0}
+                PC:GetViewportSize(VS)
+                if VS and VS.X and VS.X > 200 then
+                    canvasW = VS.X ; canvasH = VS.Y
+                    PlayerMapMarker._cachedViewportW = canvasW ; PlayerMapMarker._cachedViewportH = canvasH
+                end
             end
-            pool.Canvas=nil;pool.Weight=0
-        end
-        function ESPWidgetPool.Tag(pool,kind,canvas,data)
-            if pool.Canvas~=canvas then ESPWidgetPool.Flush(pool);pool.Canvas=canvas end
-            data.PoolOwner=pool;data.PoolKind=kind;data.PoolCanvas=canvas
-            pool.Created=pool.Created+1
-            return data
-        end
-        function ESPWidgetPool.Release(data)
-            if data.PoolReleased then return true end
-            local pool,kind,canvas=data.PoolOwner,data.PoolKind,data.PoolCanvas
-            if not pool or not pool.Enabled or pool.Canvas~=canvas or data.Broken or not ESPValid(data.Widget) then return false end
-            local shape=shapes[kind]
-            if not shape then return false end
-            local bin=pool.Bins[kind]
-            if not bin then bin={};pool.Bins[kind]=bin end
-            if #bin>=shape.Limit or pool.Weight+1>pool.Capacity then return false end
-            local ok=pcall(function()
-                data.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed)
-                if data.Text then data.Text:SetText("") end
-                if data.DistanceText then data.DistanceText:SetText("") end
+        end)
+    end
+
+    if canvasW > 200 and canvasH > 200 then
+        local anchorX = (sx + (PlayerMapMarker.ESPAnchorOffsetX or 0)) / canvasW
+        local anchorY = (sy + (PlayerMapMarker.ESPAnchorOffsetY or 0)) / canvasH
+        anchorX = math.max(0, math.min(1, anchorX))
+        anchorY = math.max(0, math.min(1, anchorY))
+
+        local bSuccess = false
+        pcall(function()
+            local FAnchors = import("Anchors") or import("/Script/SlateCore.Anchors")
+            if Slot.SetAnchors and FAnchors then
+                local anchors = FAnchors(anchorX, anchorY, anchorX, anchorY)
+                if anchors then Slot:SetAnchors(anchors) Slot:SetPosition(FVector2D and FVector2D(0, 0) or {X=0, Y=0}) bSuccess = true end
+            end
+        end)
+        if not bSuccess then
+            pcall(function()
+                if Slot.SetAnchors then Slot:SetAnchors(anchorX, anchorY, anchorX, anchorY) Slot:SetPosition(FVector2D and FVector2D(0, 0) or {X=0, Y=0}) bSuccess = true end
             end)
-            if not ok then return false end
-            local item={Weight=1}
-            for _,field in ipairs(shape.Fields) do item[field]=data[field] end
-            for field in pairs(data) do data[field]=nil end
-            data.PoolReleased=true
-            bin[#bin+1]=item;pool.Weight=pool.Weight+1;pool.Released=pool.Released+1
+        end
+        if bSuccess then
+            pcall(function() if Slot.SetOffsets and import("Margin") then Slot:SetOffsets(import("Margin")(0, 0, sz.X, sz.Y)) end end)
+            pcall(function() Slot:SetSize(sz) end)
+            pcall(function() Slot:SetAlignment(align) end)
+            pcall(function() if Slot.SetAutoSize then Slot:SetAutoSize(PlayerMapMarker.ESPWidgetAutoSize or true) end end)
+            pcall(function() if Slot.SetZOrder then Slot:SetZOrder(PlayerMapMarker.ESPWidgetZOrder or 2) end end)
             return true
         end
-        function ESPWidgetPool.Take(pool,kind,canvas)
-            if pool.Canvas~=canvas then ESPWidgetPool.Flush(pool);pool.Canvas=canvas end
-            if not pool.Enabled then return nil end
-            local shape,bin=shapes[kind],pool.Bins[kind]
-            if not shape or not bin then return nil end
-            while #bin>0 do
-                local item=bin[#bin];bin[#bin]=nil;pool.Weight=pool.Weight-item.Weight
-                local valid=true
-                for _,field in ipairs(shape.Check) do
-                    if not ESPValid(item[field]) then valid=false;break end
-                end
-                if valid then
-                    local ok,parent=pcall(function() return item.Widget:GetParent() end)
-                    valid=ok and parent==canvas
-                end
-                if valid then
-                    local data={PoolOwner=pool,PoolKind=kind,PoolCanvas=canvas}
-                    for _,field in ipairs(shape.Fields) do data[field]=item[field] end
-                    pool.Reused=pool.Reused+1
-                    return data
-                end
-                remove(item.Widget);pool.Discarded=pool.Discarded+1
-                for key in pairs(item) do item[key]=nil end
-            end
-            return nil
-        end
-        _G.ESPWidgetPool = ESPWidgetPool
     end
 
-    -- ───── PART F: V1 BODY (Botmater ESP) ─────
-_G.g_Botmater_ESPOptions = _G.g_Botmater_ESPOptions or {
-    Name = true,
-    Line = true,
-    Health = true,
-    Distance = true,
-    EnemyCounter = true,
-}
-
-_G.g_Botmater_VIPShotESP = _G.g_Botmater_VIPShotESP or {
-    Enabled = false,
-    MaxRangeMeters = 300.0,
-    ScanInterval = 0.05,
-    UpdateInterval = 1/60,
-    TransformInterval = 0.033,
-    MaxRendered = 10,
-    TracerThickness = 1.0,
-    NameGap = 2.0,
-    NameFontSize = 9,
-    DistanceFontSize = 10,
-    DistanceBelowFeet = 14,
-}
-
-local g_Botmater_ShotESP = {
-    Canvas = nil,
-    Enemies = {},
-    Lines = {},
-    Names = {},
-    LastScanClock = -999.0,
-    LastTransformClock = -999.0,
-    LastWorld = nil,
-    CanvasScaleX = 1.0,
-    CanvasScaleY = 1.0,
-    CanvasOffsetX = 0.0,
-    CanvasOffsetY = 0.0,
-    LastPawn=nil,
-    LastController=nil,
-    Active={},
-    Alive={},
-    LastProjected={},
-    RealCount = 0,
-    BotCount = 0,
-}
-
-local V2 = _G.FVector2D
-if not V2 then pcall(function() V2 = import("Vector2D") end) end
-local LinearColor = _G.FLinearColor
-if not LinearColor then pcall(function() LinearColor = import("LinearColor") end) end
-local SlateBlueprintLibrary = nil
-pcall(function() SlateBlueprintLibrary = import("SlateBlueprintLibrary") end)
-local WidgetLayoutLibrary = nil
-pcall(function() WidgetLayoutLibrary = import("WidgetLayoutLibrary") end)
-
-local function g_Botmater_ESPV2(x, y)
-    if V2 then return V2(x, y) end
-    return {X = x, Y = y}
-end
-
-local function g_Botmater_ESPColor(r, g, b, a)
-    if LinearColor then return LinearColor(r, g, b, a or 1.0) end
-    return {R=r, G=g, B=b, A=a or 1.0}
-end
-
-local COLOR_REAL_VIS_RED          = g_Botmater_ESPColor(1.00, 0.00, 0.00, 1.00)
-local COLOR_BOT_VIS_CYAN          = g_Botmater_ESPColor(1.00, 1.00, 1.00, 1.00) -- Giữ nguyên Trắng
-
-local COLOR_TEXT_WHITE            = g_Botmater_ESPColor(1.00, 1.00, 1.00, 1.00)
-local COLOR_TEXT_BLACK            = g_Botmater_ESPColor(0.00, 0.00, 0.00, 1.00)
-
--- BẢNG ĐẾM ĐỊCH TRÊN CÙNG (ENEMY COUNTER)
-local CACHE_COUNTER_PLAYER_BG   = g_Botmater_ESPColor(1.0, 0.0, 0.0, 1.0)     -- Nền REAL: Đỏ full (R=1, G=0, B=0)
-local CACHE_COUNTER_BOT_BG      = g_Botmater_ESPColor(1.0, 1.0, 1.0, 1.0)     -- Nền BOT: Trắng đặc 100% (Giữ nguyên)
-local CACHE_COUNTER_PLAYER_TEXT = g_Botmater_ESPColor(0.0, 0.0, 0.0, 1.0)     -- Chữ REAL: Đen
-local CACHE_COUNTER_BOT_TEXT    = g_Botmater_ESPColor(0.0, 0.0, 0.0, 1.0)     -- Chữ BOT: Đen
-
--- MÀU CHO CÁC THÀNH PHẦN NGOÀI MÀN HÌNH (Thanh máu, chữ trên đầu bot)
-local COLOR_HP = {
-    RealText=g_Botmater_ESPColor(1.0,0.86,0.84,1.0),
-    BotText=g_Botmater_ESPColor(1.0,1.0,1.0,1.0),   -- Đã trả về màu TRẮNG để chữ BOT ngoài màn hình không bị đen
-    RealMid=g_Botmater_ESPColor(0.78,0.0,0.0,1.0),
-    RealLow=g_Botmater_ESPColor(0.55,0.0,0.0,1.0),
-    BotMid=g_Botmater_ESPColor(0.075,0.75,0.75,1.0),
-    BotLow=g_Botmater_ESPColor(0.055,0.55,0.55,1.0),
-    RealBG=g_Botmater_ESPColor(0.06,0.005,0.005,0.75),
-    BotBG=g_Botmater_ESPColor(0.005,0.06,0.06,0.75)
-}
-
-_G.g_Botmater_VIPShotESP.NameFontSize=math.max(12,tonumber(_G.g_Botmater_VIPShotESP.NameFontSize) or 12)
-_G.g_Botmater_VIPShotESP.DistanceFontSize=math.max(12,tonumber(_G.g_Botmater_VIPShotESP.DistanceFontSize) or 12)
-
-local function g_Botmater_ESPGetColors(isBot)
-    if isBot then
-        return COLOR_BOT_VIS_CYAN, COLOR_HP.BotText
-    else
-        return COLOR_REAL_VIS_RED, COLOR_HP.RealText
-    end
-end
-
-local function g_Botmater_ESPValid(obj)
-    if not obj then return false end
-    local ok, valid = pcall(function() return slua.isValid(obj) end)
-    return ok and valid == true
-end
-
-local function g_Botmater_ESPNow() return _G.LunarFeatures.Now() end
-
-local function g_Botmater_ESPWorld()
-    local w = nil
-    pcall(function() if slua and slua.getWorld then w = slua.getWorld() end end)
-    return w
-end
-
-local function g_Botmater_ESPGetController() return _G.g_vipserver_ESPGetController() end
-local function g_Botmater_ESPGetLocalCharacter() return _G.g_vipserver_ESPGetLocalCharacter() end
-
-local function g_Botmater_ESPGetPlayerState(character)
-    if not g_Botmater_ESPValid(character) then return nil end
-    local ps = nil
     pcall(function()
-        if character.GetPlayerStateSafety then ps = character:GetPlayerStateSafety() end
+        Slot:SetPosition(FVector2D and FVector2D(sx, sy) or {X=sx, Y=sy})
+        pcall(function() Slot:SetSize(sz) end)
+        pcall(function() Slot:SetAlignment(align) end)
+        pcall(function() if Slot.SetAutoSize then Slot:SetAutoSize(PlayerMapMarker.ESPWidgetAutoSize or true) end end)
+        pcall(function() if Slot.SetZOrder then Slot:SetZOrder(PlayerMapMarker.ESPWidgetZOrder or 2) end end)
     end)
-    if not g_Botmater_ESPValid(ps) then
-        pcall(function() if character.GetPlayerState then ps = character:GetPlayerState() end end)
+    return false
+end
+
+function PlayerMapMarker.InitESPCanvas()
+    if PlayerMapMarker.ESPCanvas and Game:IsValid(PlayerMapMarker.ESPCanvas) then return true end
+    local ok, InGameUITools = pcall(require, "GameLua.Mod.BaseMod.Common.UI.InGameUITools")
+    if not ok or not InGameUITools then return false end
+    local MainControlBaseUI = InGameUITools.GetMainControlBaseUI and InGameUITools.GetMainControlBaseUI()
+    if not MainControlBaseUI or not Game:IsValid(MainControlBaseUI) then return false end
+
+    local ParentCanvas = nil
+    if MainControlBaseUI.CanvasPanel_0 and Game:IsValid(MainControlBaseUI.CanvasPanel_0) then 
+        ParentCanvas = MainControlBaseUI.CanvasPanel_0
+    elseif MainControlBaseUI.CanvasPanel_42 and Game:IsValid(MainControlBaseUI.CanvasPanel_42) then 
+        ParentCanvas = MainControlBaseUI.CanvasPanel_42 
     end
-    if not g_Botmater_ESPValid(ps) then
-        pcall(function() ps = character.PlayerState end)
-    end
-    return g_Botmater_ESPValid(ps) and ps or nil
-end
 
-local function g_Botmater_ESPNormalizeName(value)
-    if value == nil or value == false then return nil end
-    local ok, text = pcall(tostring, value)
-    if not ok or not text then return nil end
-    text = text:gsub("^%s+", ""):gsub("%s+$", "")
-    if text == "" or text == "nil" or text == "None" or text == "NULL" then return nil end
-    return text
-end
-
-local function g_Botmater_ESPResolvePlayerName(character)
-    if not g_Botmater_ESPValid(character) then return nil end
-    local name = nil
-    local function take(value)
-        if not name then name = g_Botmater_ESPNormalizeName(value) end
-    end
-    pcall(function() if character.GetPlayerNameSafety then take(character:GetPlayerNameSafety()) end end)
-    pcall(function() if not name and character.GetPlayerName then take(character:GetPlayerName()) end end)
-    pcall(function() if not name then take(character.PlayerName) end end)
-    pcall(function() if not name then take(character.NickName) end end)
-    if not name then
-        local ps = g_Botmater_ESPGetPlayerState(character)
-        if ps then
-            pcall(function() if ps.GetPlayerName then take(ps:GetPlayerName()) end end)
-            pcall(function() if not name then take(ps.PlayerName) end end)
-            pcall(function() if not name then take(ps.PlayerNamePrivate) end end)
-            pcall(function() if not name then take(ps.NickName) end end)
-        end
-    end
-    return name
-end
-
-local function g_Botmater_ESPGetPlayerKey(c) return _G.g_vipserver_ESPGetPlayerKey(c) end
-
-local function g_Botmater_ESPGetTeamID(character)
-    if not g_Botmater_ESPValid(character) then return nil end
-    local id = nil
-    pcall(function() if character.GetTeamID then id = character:GetTeamID() end end)
-    if id == nil then pcall(function() id = character.TeamID end) end
-    if id == nil then
-        local ps = g_Botmater_ESPGetPlayerState(character)
-        if ps then
-            pcall(function() if ps.GetTeamID then id = ps:GetTeamID() end end)
-            if id == nil then pcall(function() id = ps.TeamID end) end
-        end
-    end
-    return id
-end
-
-local function g_Botmater_ESPGetHealthPct(character)
-    if not g_Botmater_ESPValid(character) then return 1.0 end
-    local hp, maxHp = nil, nil
-    pcall(function() hp = character.Health end)
-    if type(hp) ~= "number" then pcall(function() hp = character.HP end) end
-    pcall(function() maxHp = character.MaxHealth end)
-    if type(maxHp) ~= "number" then pcall(function() maxHp = character.MaxHP end) end
-    if not ESPShared.Finite(hp) then return 1.0 end
-    if not ESPShared.Finite(maxHp) or maxHp <= 0 then maxHp = 100 end
-    local pct = hp / maxHp
-    if pct < 0 then pct = 0 end
-    if pct > 1 then pct = 1 end
-    return pct
-end
-
-local function g_Botmater_ESPGetHealthColor(pct,isBot)
-    pct = tonumber(pct) or 1.0
-    if pct >= 0.75 then return isBot and COLOR_BOT_VIS_CYAN or COLOR_REAL_VIS_RED
-    elseif pct >= 0.50 then return isBot and COLOR_HP.BotMid or COLOR_HP.RealMid
-    else return isBot and COLOR_HP.BotLow or COLOR_HP.RealLow end
-end
-
-local function g_Botmater_ESPIsBot(c)
-    g_Botmater_ShotESP._BotCache=g_Botmater_ShotESP._BotCache or {}
-    return _G.g_vipserver_ESPIsBot(c,_G.g_vipserver_ESPGetPlayerKey(c),g_Botmater_ShotESP._BotCache,_G.LunarFeatures.Now())
-end
-
-local V1Cleanup={Items={},Members={},Count=0,Cursor=1,Due=0,Limit=512,AdmissionLimit=128}
-function V1Cleanup.Try(widget)
-    if not g_Botmater_ESPValid(widget) then return true end
-    local hidden,accepted=pcall(function() return widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
-    if not hidden or accepted==false then pcall(function() widget:SetRenderOpacity(0) end) end
-    local ok,result=pcall(function() return widget:RemoveFromParent() end)
-    if not ok or result==false then return false end
-    local checked,parent=pcall(function() return widget:GetParent() end)
-    return not checked or parent==nil
-end
-function V1Cleanup.Retire(widget)
-    if not widget then return true end
-    if V1Cleanup.Members[widget] then return true end
-    if V1Cleanup.Try(widget) then return true end
-    if V1Cleanup.Count>=V1Cleanup.Limit then return false end
-    V1Cleanup.Count=V1Cleanup.Count+1
-    V1Cleanup.Items[V1Cleanup.Count]=widget
-    V1Cleanup.Members[widget]=true
+    if not ParentCanvas then return false end
+    PlayerMapMarker.ESPCanvas = ParentCanvas
+    -- ĐÃ BỎ VÒNG LẶP QUÉT RÁC GÂY DROP FPS TRONG HÀM NÀY
     return true
 end
-function V1Cleanup.Pump(now)
-    if V1Cleanup.Count==0 then return end
-    if now>=V1Cleanup.Due-0.05 and now<V1Cleanup.Due then return end
-    V1Cleanup.Due=now+0.05
-    local budget=math.min(8,V1Cleanup.Count)
-    while budget>0 and V1Cleanup.Count>0 do
-        budget=budget-1
-        local i=V1Cleanup.Cursor
-        if i>V1Cleanup.Count then i=1 end
-        local widget=V1Cleanup.Items[i]
-        if V1Cleanup.Try(widget) then
-            V1Cleanup.Members[widget]=nil
-            V1Cleanup.Items[i]=V1Cleanup.Items[V1Cleanup.Count]
-            V1Cleanup.Items[V1Cleanup.Count]=nil
-            V1Cleanup.Count=V1Cleanup.Count-1
-            V1Cleanup.Cursor=i
-        else
-            V1Cleanup.Cursor=i+1
+
+function PlayerMapMarker.FindProgressBarInWidget(WidgetObj, Depth, MaxDepth)
+    if not WidgetObj or not slua.isValid(WidgetObj) then return nil end
+    Depth = Depth or 0 ; MaxDepth = MaxDepth or 5
+    if Depth > MaxDepth then return nil end
+
+    local bIsPB = false
+    pcall(function() if WidgetObj.SetPercent and WidgetObj.SetFillColorAndOpacity then bIsPB = true end end)
+    if bIsPB then return WidgetObj end
+
+    local nChildren = 0
+    pcall(function() if WidgetObj.GetChildrenCount then nChildren = WidgetObj:GetChildrenCount() end end)
+
+    for i = 0, math.max(nChildren - 1, 0) do
+        local child = nil
+        pcall(function() child = WidgetObj:GetChildAt(i) end)
+        if child and slua.isValid(child) then
+            local result = PlayerMapMarker.FindProgressBarInWidget(child, Depth + 1, MaxDepth)
+            if result then return result end
         end
     end
-end
-ESPWidgetPool.V1.Remove=V1Cleanup.Retire
-
-local function g_Botmater_ESPDestroyWidgetData(data)
-    if not data then return true end
-    if ESPWidgetPool.Release(data) then return true end
-    return V1Cleanup.Retire(data.Widget or data.Container)
+    return nil
 end
 
-local function g_Botmater_ESPResetWidgets()
-    ESPShared.Frame.V1CanvasChecked=false
-    ESPWidgetPool.V1.Enabled=false
-    for _,registry in ipairs({g_Botmater_ShotESP.Lines,g_Botmater_ShotESP.Names}) do
-        for key,data in pairs(registry) do
-            if g_Botmater_ESPDestroyWidgetData(data) then registry[key]=nil end
-        end
-    end
-    g_Botmater_ShotESP.Canvas=nil
-    g_Botmater_ShotESP.RootUI=nil
-    g_Botmater_ShotESP.Enemies={}
-    g_Botmater_ShotESP._BotCache={}
-    g_Botmater_ShotESP.Active={}
-    g_Botmater_ShotESP.Alive={}
-    g_Botmater_ShotESP.LastProjected={}
-    g_Botmater_ShotESP.RealCount=0;g_Botmater_ShotESP.BotCount=0
-    g_Botmater_ShotESP.LastScanClock=-999
-    g_Botmater_ShotESP.LastTransformClock=-999
-    g_Botmater_ShotESP.LastPawn=nil;g_Botmater_ShotESP.LastController=nil
-    g_Botmater_ShotESP.CanvasScaleX=1;g_Botmater_ShotESP.CanvasScaleY=1
-    g_Botmater_ShotESP.CanvasOffsetX=0;g_Botmater_ShotESP.CanvasOffsetY=0
-    g_Botmater_ShotESP.TransformReady=false
-    g_Botmater_ShotESP.TransformW=nil;g_Botmater_ShotESP.TransformH=nil
-    ESPWidgetPool.Flush(ESPWidgetPool.V1)
-    ESPWidgetPool.V1.Enabled=true
-end
-
-local function g_Botmater_ESPGetCanvas()
-    local frame=ESPShared.Frame
-    if frame.Active and frame.V1CanvasChecked then
-        return g_Botmater_ESPValid(g_Botmater_ShotESP.Canvas) and g_Botmater_ShotESP.Canvas or nil
-    end
-    local root
-    pcall(function()
-        local ui=require("GameLua.Mod.BaseMod.Common.UI.InGameUITools")
-        if ui and ui.GetMainControlBaseUI then root=ui.GetMainControlBaseUI() end
-    end)
-    if not g_Botmater_ESPValid(root) then
-        if g_Botmater_ShotESP.Canvas then g_Botmater_ESPResetWidgets() end
-        return nil
-    end
-    local canvas
-    pcall(function()
-        if g_Botmater_ESPValid(root.CanvasPanel_0) then canvas=root.CanvasPanel_0
-        elseif g_Botmater_ESPValid(root.CanvasPanel_42) then canvas=root.CanvasPanel_42 end
-    end)
-    if not g_Botmater_ESPValid(canvas) then
-        if g_Botmater_ShotESP.Canvas then g_Botmater_ESPResetWidgets() end
-        return nil
-    end
-    if g_Botmater_ShotESP.Canvas~=canvas or g_Botmater_ShotESP.RootUI~=root then
-        g_Botmater_ESPResetWidgets()
-        g_Botmater_ShotESP.Canvas=canvas;g_Botmater_ShotESP.RootUI=root
-    end
-    if frame.Active then frame.V1CanvasChecked=true end
-    return canvas
-end
-
-local function g_Botmater_ESPViewport(pc) return _G.g_vipserver_ESPViewport(pc) end
-
-local function g_Botmater_ESPGetCanvasLocalSize()
-    local canvas = g_Botmater_ESPGetCanvas()
-    if not g_Botmater_ESPValid(canvas) then return nil, nil end
-    local cw, ch = nil, nil
-    pcall(function()
-        local geo = canvas:GetCachedGeometry()
-        if not geo then return end
-        local size = nil
-        if geo.GetLocalSize then size = geo:GetLocalSize()
-        elseif SlateBlueprintLibrary and SlateBlueprintLibrary.GetLocalSize then size = SlateBlueprintLibrary.GetLocalSize(geo) end
-        if size and ESPShared.Finite(size.X) and ESPShared.Finite(size.Y) and size.X > 1 and size.Y > 1 then
-            cw, ch = tonumber(size.X), tonumber(size.Y)
-        end
-    end)
-    return cw, ch
-end
-
-local function g_Botmater_ESPUpdateCanvasTransform(pc)
-    local state=g_Botmater_ShotESP
-    local canvas=g_Botmater_ESPGetCanvas()
-    if not g_Botmater_ESPValid(canvas) then return false end
-    local width,height=ESPShared.ViewSize(pc)
-    local sameViewport=state.TransformW==width and state.TransformH==height
-    local calibrated=false
-    pcall(function()
-        local geo=canvas:GetCachedGeometry()
-        if SlateBlueprintLibrary and SlateBlueprintLibrary.AbsoluteToLocal and geo then
-            local p0=SlateBlueprintLibrary.AbsoluteToLocal(geo,g_Botmater_ESPV2(0,0))
-            local p1=SlateBlueprintLibrary.AbsoluteToLocal(geo,g_Botmater_ESPV2(100,100))
-            if p0 and p1 and ESPShared.Finite(p0.X) and ESPShared.Finite(p0.Y)
-                and ESPShared.Finite(p1.X) and ESPShared.Finite(p1.Y)
-                and math.abs(p0.X)<1e7 and math.abs(p0.Y)<1e7
-                and p1.X>p0.X and p1.Y>p0.Y
-                and p1.X-p0.X<10000 and p1.Y-p0.Y<10000 then
-                state.CanvasScaleX=(p1.X-p0.X)/100
-                state.CanvasScaleY=(p1.Y-p0.Y)/100
-                state.CanvasOffsetX=p0.X;state.CanvasOffsetY=p0.Y
-                calibrated=true
-            end
-        end
-    end)
-    if not calibrated and state.TransformReady and sameViewport then return true end
-    if not calibrated then
-        local scale=1
+function PlayerMapMarker.GetTeamID(Character)
+    if not IsValid(Character) then return nil end
+    local TeamID = nil
+    pcall(function() if Character.GetTeamID then TeamID = Character:GetTeamID() end end)
+    if not TeamID then
         pcall(function()
-            if WidgetLayoutLibrary and WidgetLayoutLibrary.GetViewportScale then
-                local s=WidgetLayoutLibrary.GetViewportScale(pc)
-                if ESPShared.Finite(s) and s>=0.01 and s<=100 then scale=s end
-            end
+            local PS = nil
+            if Character.GetPlayerStateSafety then PS = Character:GetPlayerStateSafety()
+            elseif Character.GetPlayerState then PS = Character:GetPlayerState() end
+            if IsValid(PS) and PS.GetTeamID then TeamID = PS:GetTeamID()
+            elseif IsValid(PS) and PS.TeamID then TeamID = PS.TeamID end
         end)
-        state.CanvasScaleX=1/scale;state.CanvasScaleY=1/scale
-        state.CanvasOffsetX=0;state.CanvasOffsetY=0
     end
-    state.TransformReady=true;state.TransformW=width;state.TransformH=height
-    return true
+    if not TeamID then pcall(function() if Character.TeamID then TeamID = Character.TeamID end end) end
+    return TeamID
 end
 
-local function g_Botmater_ESPSetFont(widget,size) _G.g_vipserver_ESPSetFont(widget,size,0) end
-local function g_Botmater_ESPSetTextColor(widget,color) _G.g_vipserver_ESPSetTextColor(widget,color) end
-
-local function g_Botmater_ESPCreateLine(color)
-    if V1Cleanup.Count>=V1Cleanup.AdmissionLimit then return nil end
-    local canvas = g_Botmater_ESPGetCanvas()
-    if not g_Botmater_ESPValid(canvas) then return nil end
-    local pooled=true and ESPWidgetPool.Take(ESPWidgetPool.V1,"Line",canvas)
-    if pooled then
-        local ok=pcall(function() pooled.Widget:SetBrushColor(color) end)
-        if ok then pooled.Visible=false;return pooled end
-        V1Cleanup.Retire(pooled.Widget)
+function PlayerMapMarker.GetTeamColor(TeamID)
+    if TeamID == nil or TeamID == 0 then 
+        return FLinearColor and FLinearColor(0.2, 0.4, 1.0, 1.0) or {R=50,G=100,B=255,A=255} 
     end
-    local border = nil
-    pcall(function() border = CGame:NewObjectFromPath("/Script/UMG.Border", canvas) end)
-    if not g_Botmater_ESPValid(border) then return nil end
-    pcall(function()
-        border:SetBrushColor(color)
-        border:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
-        border:SetRenderTransformPivot(g_Botmater_ESPV2(0.0, 0.5))
-    end)
-    local slot = nil
-    pcall(function() slot = canvas:AddChildToCanvas(border) end)
-    if not slot then g_Botmater_ESPDestroyWidgetData({Widget=border}) return nil end
-    pcall(function() slot:SetAutoSize(false) slot:SetZOrder(30) end)
-    local data={Widget=border, Slot=slot, Visible=true}
-    if true then ESPWidgetPool.Tag(ESPWidgetPool.V1,"Line",canvas,data) end
-    return data
-end
-
-local function g_Botmater_ESPDrawLine(...) return _G.g_vipserver_ESPDrawLine(...) end
-
-local function g_Botmater_ESPHide(data)
-    if data and g_Botmater_ESPValid(data.Widget) then
-        if data.Visible ~= false then
-            pcall(function() data.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
-            data.Visible = false
-        end
-    end
-end
-
-local function g_Botmater_ESPCreateNameTag(isBot)
-    if V1Cleanup.Count>=V1Cleanup.AdmissionLimit then return nil end
-    local canvas = g_Botmater_ESPGetCanvas()
-    if not g_Botmater_ESPValid(canvas) then return nil end
-    local pooled=ESPWidgetPool.Take(ESPWidgetPool.V1,"NameV1",canvas)
-    if pooled then
-        local mainColor,textColor=g_Botmater_ESPGetColors(isBot)
-        local ok=pcall(function()
-            pooled.BottomLine:SetBrushColor(mainColor)
-            pooled.BottomLine:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed)
-            pooled.HealthBg:SetBrushColor(isBot and COLOR_HP.BotBG or COLOR_HP.RealBG)
-            pooled.HealthFill:SetBrushColor(mainColor)
-        end)
-        if not ok then V1Cleanup.Retire(pooled.Widget);pooled=nil end
-        if pooled then
-            g_Botmater_ESPSetTextColor(pooled.Text,textColor)
-            g_Botmater_ESPSetTextColor(pooled.DistanceText,textColor)
-            g_Botmater_ESPSetFont(pooled.Text,tonumber(_G.g_Botmater_VIPShotESP.NameFontSize) or 9)
-            g_Botmater_ESPSetFont(pooled.DistanceText,tonumber(_G.g_Botmater_VIPShotESP.DistanceFontSize) or 10)
-            pooled.IsBot=isBot;pooled.Visible=false;pooled.LastHealthPct=-1
-        end
-        if pooled then return pooled end
-    end
-
-    local container = nil
-    pcall(function() container = CGame:NewObjectFromPath("/Script/UMG.CanvasPanel", canvas) end)
-    if not g_Botmater_ESPValid(container) then return nil end
-
-    local bottomLine = nil
-    pcall(function() bottomLine = CGame:NewObjectFromPath("/Script/UMG.Border", container) end)
-    local nameText = nil
-    pcall(function() nameText = CGame:NewObjectFromPath("/Script/UMG.TextBlock", container) end)
-    local distanceText = nil
-    pcall(function() distanceText = CGame:NewObjectFromPath("/Script/UMG.TextBlock", container) end)
-
-    local healthBarBg = nil
-    pcall(function() healthBarBg = CGame:NewObjectFromPath("/Script/UMG.Border", container) end)
-    local healthBarFill = nil
-    pcall(function() healthBarFill = CGame:NewObjectFromPath("/Script/UMG.Border", container) end)
-
-    if not g_Botmater_ESPValid(bottomLine)
-        or not g_Botmater_ESPValid(nameText)
-        or not g_Botmater_ESPValid(distanceText)
-        or not g_Botmater_ESPValid(healthBarBg)
-        or not g_Botmater_ESPValid(healthBarFill) then
-        g_Botmater_ESPDestroyWidgetData({Widget=container})
-        return nil
-    end
-
-    local mainColor,textColor=g_Botmater_ESPGetColors(isBot)
-    local background=isBot and COLOR_HP.BotBG or COLOR_HP.RealBG
-
-    pcall(function()
-        bottomLine:SetBrushColor(mainColor)
-        bottomLine:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed)
-        nameText:SetText("")
-        distanceText:SetText("")
-        nameText:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
-        distanceText:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
-        if nameText.SetJustification then nameText:SetJustification(1) end
-        if distanceText.SetJustification then distanceText:SetJustification(1) end
-        healthBarBg:SetBrushColor(background)
-        healthBarBg:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
-        healthBarFill:SetBrushColor(mainColor)
-        healthBarFill:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
-    end)
-
-    g_Botmater_ESPSetTextColor(nameText, textColor)
-    g_Botmater_ESPSetTextColor(distanceText, textColor)
-    g_Botmater_ESPSetFont(nameText, tonumber(_G.g_Botmater_VIPShotESP.NameFontSize) or 9)
-    g_Botmater_ESPSetFont(distanceText, tonumber(_G.g_Botmater_VIPShotESP.DistanceFontSize) or 10)
-
-    local lineSlot, nameSlot, distanceSlot, mainSlot = nil, nil, nil, nil
-    local healthBgSlot, healthFillSlot = nil, nil
-    pcall(function() lineSlot = container:AddChildToCanvas(bottomLine) end)
-    pcall(function() healthBgSlot = container:AddChildToCanvas(healthBarBg) end)
-    pcall(function() healthFillSlot = container:AddChildToCanvas(healthBarFill) end)
-    pcall(function() nameSlot = container:AddChildToCanvas(nameText) end)
-    pcall(function() distanceSlot = container:AddChildToCanvas(distanceText) end)
-    pcall(function() mainSlot = canvas:AddChildToCanvas(container) end)
-
-    if not lineSlot or not nameSlot or not distanceSlot or not mainSlot or not healthBgSlot or not healthFillSlot then
-        g_Botmater_ESPDestroyWidgetData({Widget=container})
-        return nil
-    end
-
-    pcall(function()
-        lineSlot:SetAutoSize(false) lineSlot:SetAlignment(g_Botmater_ESPV2(0.0, 0.0)) lineSlot:SetZOrder(1)
-        healthBgSlot:SetAutoSize(false) healthBgSlot:SetAlignment(g_Botmater_ESPV2(0.0, 0.0)) healthBgSlot:SetZOrder(1)
-        healthFillSlot:SetAutoSize(false) healthFillSlot:SetAlignment(g_Botmater_ESPV2(0.0, 0.0)) healthFillSlot:SetZOrder(2)
-        nameSlot:SetAutoSize(true) nameSlot:SetAlignment(g_Botmater_ESPV2(0.5, 0.5)) nameSlot:SetZOrder(3)
-        distanceSlot:SetAutoSize(true) distanceSlot:SetAlignment(g_Botmater_ESPV2(0.5, 0.5)) distanceSlot:SetZOrder(3)
-        mainSlot:SetAutoSize(false) mainSlot:SetZOrder(35)
-    end)
-
-    local data={
-        Widget       = container,
-        BottomLine   = bottomLine,
-        HealthBg     = healthBarBg,
-        HealthFill   = healthBarFill,
-        Text         = nameText,
-        DistanceText = distanceText,
-        LineSlot     = lineSlot,
-        HealthBgSlot = healthBgSlot,
-        HealthFillSlot = healthFillSlot,
-        TextSlot     = nameSlot,
-        DistanceSlot = distanceSlot,
-        Slot         = mainSlot,
-        IsBot        = isBot,
-        Visible      = true,
-        LastDistValue = nil,
-        LastDistLabel = nil,
-        LastHealthPct = -1,
+    
+    -- Khởi tạo bảng 15 màu sắc rực rỡ và dễ phân biệt
+    local TeamColors = {
+        [1]  = {R=255, G=50,  B=50,  A=255, fR=1.0, fG=0.2, fB=0.2}, -- Đỏ
+        [2]  = {R=50,  G=255, B=50,  A=255, fR=0.2, fG=1.0, fB=0.2}, -- Lục (Xanh lá)
+        [3]  = {R=50,  G=100, B=255, A=255, fR=0.2, fG=0.4, fB=1.0}, -- Lam (Xanh dương)
+        [4]  = {R=255, G=255, B=50,  A=255, fR=1.0, fG=1.0, fB=0.2}, -- Vàng
+        [5]  = {R=255, G=50,  B=255, A=255, fR=1.0, fG=0.2, fB=1.0}, -- Tím / Hồng Đậm
+        [6]  = {R=50,  G=255, B=255, A=255, fR=0.2, fG=1.0, fB=1.0}, -- Xanh Ngọc Bích (Cyan)
+        [7]  = {R=255, G=150, B=50,  A=255, fR=1.0, fG=0.6, fB=0.2}, -- Cam
+        [8]  = {R=150, G=50,  B=255, A=255, fR=0.6, fG=0.2, fB=1.0}, -- Tím Đậm
+        [9]  = {R=200, G=255, B=50,  A=255, fR=0.8, fG=1.0, fB=0.2}, -- Vàng Chanh
+        [10] = {R=50,  G=150, B=255, A=255, fR=0.2, fG=0.6, fB=1.0}, -- Xanh Nước Biển
+        [11] = {R=255, G=100, B=150, A=255, fR=1.0, fG=0.4, fB=0.6}, -- Hồng Nhạt
+        [12] = {R=100, G=255, B=150, A=255, fR=0.4, fG=1.0, fB=0.6}, -- Xanh Trà
+        [13] = {R=150, G=150, B=50,  A=255, fR=0.6, fG=0.6, fB=0.2}, -- Màu Olive
+        [14] = {R=50,  G=200, B=150, A=255, fR=0.2, fG=0.8, fB=0.6}, -- Xanh Rêu
+        [15] = {R=255, G=200, B=50,  A=255, fR=1.0, fG=0.8, fB=0.2}  -- Vàng Kim
     }
-    return ESPWidgetPool.Tag(ESPWidgetPool.V1,"NameV1",canvas,data)
+    
+    -- Dùng thuật toán Modulo để xoay vòng màu. 
+    -- Ví dụ: Team 16 chia 15 dư 1 sẽ dùng lại màu số 1.
+    -- Đảm bảo 100 người (25 team) trong trận đều được tự động gắn màu, chung team = chung màu.
+    local colorIndex = (TeamID % 15)
+    if colorIndex == 0 then colorIndex = 15 end 
+    
+    local c = TeamColors[colorIndex]
+    return FLinearColor and FLinearColor(c.fR, c.fG, c.fB, 1.0) or {R=c.R, G=c.G, B=c.B, A=c.A}
 end
 
-local function g_Botmater_ESPUpdateNameTag(key, character, headScreen, footScreen, isBot, distance, healthPct, pc)
-    local showName     = _G.g_Botmater_ESPOptions.Name == true
-    local showDistance = _G.g_Botmater_ESPOptions.Distance == true
-    local showHealth = _G.g_Botmater_ESPOptions.Health == true
+local _WhiteTexture = nil
+local _bWhiteTextureFailed = false
+local function GetWhiteTexture()
+    if _WhiteTexture then return _WhiteTexture end
+    if _bWhiteTextureFailed then return nil end
+    pcall(function()
+        local paths = { "/Game/BluePrints/UI/Textures/White.White", "/Game/BluePrints/UI/Textures/Common/White.White", "/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture" }
+        for _, path in ipairs(paths) do
+            pcall(function() local tex = import(path); if tex and slua.isValid(tex) then _WhiteTexture = tex return end end)
+            if _WhiteTexture then break end
+        end
+    end)
+    if not _WhiteTexture then _bWhiteTextureFailed = true end
+    return _WhiteTexture
+end
 
-    local data = g_Botmater_ShotESP.Names[key]
-    if not showName and not showDistance and not showHealth then
-        if data and g_Botmater_ESPValid(data.Widget) then
-            if data.Visible ~= false then
-                pcall(function() data.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
-                data.Visible = false
+local function SetImageColor(Image, color)
+    if not Image or not slua.isValid(Image) then return false end
+    local bOK = false
+    pcall(function() if Image.SetBrushTintColor then Image:SetBrushTintColor(color); bOK = true end end)
+    pcall(function() if Image.SetColorAndOpacity then Image:SetColorAndOpacity(color); bOK = true end end)
+    pcall(function()
+        if Image.SetBrushFromTexture then
+            local whiteTex = GetWhiteTexture()
+            if whiteTex then
+                Image:SetBrushFromTexture(whiteTex, false)
+                if Image.SetColorAndOpacity then Image:SetColorAndOpacity(color) end
+                bOK = true
             end
         end
-        return
-    end
+    end)
+    pcall(function() Image:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible); Image:SetRenderOpacity(1.0) end)
+    return bOK
+end
 
-    if data and data.IsBot~=isBot then data.CachedName=nil end
-    local name = nil
-    if not showName then
-        name=""
-    elseif isBot then
-        name = "BOT"
-    else
-        name = data and data.CachedName or nil
-        if not name then
-            name = g_Botmater_ESPResolvePlayerName(character)
-            if data and name then data.CachedName = name end
-        end
-        if not name then name = showName and "UNKNOWN" or "" end
-    end
+function PlayerMapMarker._GetWidgetRoot(WidgetObj)
+    if not WidgetObj or not slua.isValid(WidgetObj) then return nil end
+    local Root = nil
+    pcall(function() if WidgetObj.GetRootWidget then Root = WidgetObj:GetRootWidget() end end)
+    if Root and slua.isValid(Root) then return Root end
+    pcall(function() if WidgetObj.WidgetTree and WidgetObj.WidgetTree.RootWidget then Root = WidgetObj.WidgetTree.RootWidget end end)
+    if Root and slua.isValid(Root) then return Root end
+    pcall(function() if WidgetObj.RootWidget and slua.isValid(WidgetObj.RootWidget) then Root = WidgetObj.RootWidget end end)
+    return Root
+end
 
-    headScreen=headScreen or footScreen
-    if not headScreen then
-        if data and g_Botmater_ESPValid(data.Widget) then
-            if data.Visible ~= false then
-                pcall(function() data.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
-                data.Visible = false
+function PlayerMapMarker._FindNamedWidgetInTree(WidgetObj, TargetName, MaxDepth)
+    if not WidgetObj or not slua.isValid(WidgetObj) then return nil end
+    MaxDepth = MaxDepth or 8
+    local wname = nil
+    pcall(function() if WidgetObj.GetName then wname = WidgetObj:GetName() end end)
+    if wname and wname == TargetName then return WidgetObj end
+
+    local wstr = tostring(WidgetObj)
+    if wstr and string.find(wstr, TargetName, 1, true) then
+        if wname and wname == TargetName then return WidgetObj
+        elseif not wname or wname == "" then
+            local _, endPos = string.find(wstr, TargetName, 1, true)
+            if endPos then
+                local nextChar = string.sub(wstr, endPos + 1, endPos + 1)
+                if nextChar ~= "_" and nextChar ~= "" then return WidgetObj end
             end
         end
-        return
     end
 
-    if not data or not g_Botmater_ESPValid(data.Widget) then
-        g_Botmater_ESPDestroyWidgetData(data)
-        data = g_Botmater_ESPCreateNameTag(isBot)
-        g_Botmater_ShotESP.Names[key] = data
-        if data then data.CachedName = name end
-    end
-    if not data then return end
+    local nChildren = 0
+    pcall(function() if WidgetObj.GetChildrenCount then nChildren = WidgetObj:GetChildrenCount() end end)
 
-    if data.IsBot ~= isBot then
-        local mainColor,textColor=g_Botmater_ESPGetColors(isBot)
-        g_Botmater_ESPSetTextColor(data.Text,textColor)
-        g_Botmater_ESPSetTextColor(data.DistanceText,textColor)
-        local ok=pcall(function()
-            data.BottomLine:SetBrushColor(mainColor)
-            data.HealthBg:SetBrushColor(isBot and COLOR_HP.BotBG or COLOR_HP.RealBG)
-        end)
-        if ok then data.IsBot=isBot;data.LastHealthPct=nil end
-    end
-
-    local dist=math.floor(ESPShared.SafeNumber(distance,0,0,1e8)+0.5)
-    local distanceLabel
-    if data.LastDistValue ~= dist then
-        distanceLabel = string.format("%d m", dist)
-        data.LastDistValue = dist
-        data.LastDistLabel = distanceLabel
+    if nChildren > 0 then
+        for i = 0, nChildren - 1 do
+            local child = nil
+            pcall(function() child = WidgetObj:GetChildAt(i) end)
+            if child and slua.isValid(child) then
+                local found = PlayerMapMarker._FindNamedWidgetInTree(child, TargetName, MaxDepth - 1)
+                if found then return found end
+            end
+        end
     else
-        distanceLabel = data.LastDistLabel or string.format("%d m", dist)
+        local Root = PlayerMapMarker._GetWidgetRoot(WidgetObj)
+        if Root and slua.isValid(Root) and Root ~= WidgetObj then
+            local found = PlayerMapMarker._FindNamedWidgetInTree(Root, TargetName, MaxDepth - 1)
+            if found then return found end
+        end
     end
+    return nil
+end
 
-    local hp=ESPShared.SafeNumber(healthPct,1.0,0.0,1.0)
-    if hp < 0 then hp = 0 end
-    if hp > 1 then hp = 1 end
-    local healthChanged=data.LastHealthPct~=hp
-    if healthChanged then
-        local hpColor = g_Botmater_ESPGetHealthColor(hp,isBot)
+function PlayerMapMarker.ApplyTeamColor(Widget, TeamID)
+    if not Widget or not Widget.Container then return end
+    
+    -- [THÊM MỚI] Check công tắc tắt Ô màu team
+    if not _G.LexusConfig.Esp9_Team then
         pcall(function()
-            if data.HealthFill and g_Botmater_ESPValid(data.HealthFill) then
-                data.HealthFill:SetBrushColor(hpColor)
+            local W = Widget.Container
+            if W and slua.isValid(W) then
+                local img1 = PlayerMapMarker._FindNamedWidgetInTree(W, "Image_TeamBG", 8)
+                if img1 and slua.isValid(img1) then img1:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end
+                local img2 = PlayerMapMarker._FindNamedWidgetInTree(W, "Image_TeamLogoBG", 8)
+                if img2 and slua.isValid(img2) then img2:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end
+                if Widget.TeamBgBorder and slua.isValid(Widget.TeamBgBorder) then Widget.TeamBgBorder:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end
             end
         end)
+        return
     end
 
-    local bottomLineH = 4.32
-    local baseFontSize=ESPShared.SafeNumber(_G.g_Botmater_VIPShotESP.NameFontSize,12,1,96)
-    local baseBottomLineH = 3.6
-    local fontSize = baseFontSize * (bottomLineH / baseBottomLineH)
-    local paddingX    = 5.0
-    local paddingY    = 2.0
-    local nameHeight  = fontSize + paddingY * 2 + bottomLineH
-    local gap=ESPShared.SafeNumber(_G.g_Botmater_VIPShotESP.NameGap,2,0,128)
-
-    local nameChars = #name
-    local textWidth = math.max(30.0, nameChars * (fontSize * 0.52))
-    local boxWidth  = math.max(50.0, textWidth + paddingX * 2)
-    local boxHeight = nameHeight
-
-    local LINE_UP_SHIFT = boxHeight * 0.25
-
-    local baseY = headScreen.Y - boxHeight - gap
-    local containerY = baseY - LINE_UP_SHIFT
-
-    local minX,minY,maxX,maxY=ESPShared.CanvasBounds(pc,g_Botmater_ShotESP)
-    boxWidth=math.min(boxWidth,math.max(1,maxX-minX-4))
-    local x=ESPShared.SafeNumber(headScreen.X-boxWidth*0.5,minX,minX,maxX-boxWidth)
-    containerY=ESPShared.SafeNumber(containerY,minY,minY,math.max(minY,maxY-boxHeight))
-
-    local anchor=footScreen or headScreen
-    local df=ESPShared.SafeNumber(_G.g_Botmater_VIPShotESP.DistanceFontSize,12,1,96)
-    local halfW=math.min(math.max(18,#distanceLabel*df*0.30),(maxX-minX)*0.49)
-    local halfH=math.min(df*0.7+2,(maxY-minY)*0.49)
-    local distAbsX=ESPShared.SafeNumber(anchor.X,headScreen.X,minX+halfW,maxX-halfW)
-    local distAbsY=ESPShared.SafeNumber(anchor.Y+ESPShared.SafeNumber(_G.g_Botmater_VIPShotESP.DistanceBelowFeet,14,0,128),
-        minY+halfH,minY+halfH,maxY-halfH)
-    containerY=math.min(containerY,distAbsY-halfH)
-    local distanceY=distAbsY-containerY
-    local totalHeight=math.max(boxHeight,distanceY+halfH)
-
-    local needsPosUpdate = true
-    if data.LastBoxX and math.abs(x - data.LastBoxX) < 0.001
-       and math.abs(containerY - data.LastBoxY) < 0.001
-       and data.LastBoxW == boxWidth and data.LastDistanceY==distanceY then
-        needsPosUpdate = false
-    end
-
-    local shownName     = showName and name or ""
-    local shownDistance = showDistance and distanceLabel or ""
+    local color = PlayerMapMarker.GetTeamColor(TeamID)
+    if not color then return end
 
     pcall(function()
-        if data.LastName ~= shownName then
-            data.Text:SetText(shownName)
-            data.LastName = shownName
+        local W = Widget.Container
+        if not W or not slua.isValid(W) then return end
+
+        local bBG = false
+        local Image_TeamBG = PlayerMapMarker._FindNamedWidgetInTree(W, "Image_TeamBG", 8)
+        if Image_TeamBG and slua.isValid(Image_TeamBG) then bBG = SetImageColor(Image_TeamBG, color) end
+
+        local Image_TeamLogoBG = PlayerMapMarker._FindNamedWidgetInTree(W, "Image_TeamLogoBG", 8)
+        if Image_TeamLogoBG and slua.isValid(Image_TeamLogoBG) then SetImageColor(Image_TeamLogoBG, color) end
+
+        if W.SetTeamColor then pcall(function() W:SetTeamColor(TeamID) end) end
+        
+        if not Widget.TeamBgBorder or not slua.isValid(Widget.TeamBgBorder) then
+            pcall(function()
+                local Border = CGame:NewObjectFromPath("/Script/UMG.Border", W)
+                if Border and slua.isValid(Border) then
+                    pcall(function() Border:SetBrushColor(color) end)
+                    pcall(function() Border:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+                    pcall(function() Border:SetRenderOpacity(0.7) end)
+                    pcall(function() Border:SetDesiredSizeOverride(FVector2D and FVector2D(120, 20) or {X=120, Y=20}) end)
+                    pcall(function() if W.AddChild then W:AddChild(Border) end end)
+                    pcall(function() if Border.SetZOrder then Border:SetZOrder(-1) end end)
+                    Widget.TeamBgBorder = Border
+                end
+            end)
+        else
+            pcall(function()
+                Widget.TeamBgBorder:SetBrushColor(color)
+                Widget.TeamBgBorder:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
+                Widget.TeamBgBorder:SetRenderOpacity(0.7)
+            end)
         end
-        if data.LastDistance ~= shownDistance then
-            data.DistanceText:SetText(shownDistance)
-            data.LastDistance = shownDistance
+    end)
+end
+
+function PlayerMapMarker.GetCharacterMesh(Character)
+    if not IsValid(Character) then return nil end
+    local Mesh = nil
+    pcall(function() if Character.Mesh and Game:IsValid(Character.Mesh) then Mesh = Character.Mesh end end)
+    if not Mesh then pcall(function() local SkeletalMeshCompClass = import("/Script/Engine.SkeletalMeshComponent") Mesh = Character:GetComponentByClass(SkeletalMeshCompClass) end) end
+    return Mesh
+end
+
+function PlayerMapMarker.GetESPLocation(Character)
+    if not IsValid(Character) then return nil end
+    local BoneLoc = PlayerMapMarker.GetCharacterLocation(Character)
+    if BoneLoc then
+        local heightOffset = 85
+        pcall(function()
+            if Character.bIsCrouched then heightOffset = 60 end
+            if Character.IsProne and Character:IsProne() then heightOffset = 30 end
+        end)
+        pcall(function() BoneLoc.Z = BoneLoc.Z + heightOffset + (PlayerMapMarker.ESPWorldOffsetZ or 0) end)
+    end
+    return BoneLoc
+end
+
+function PlayerMapMarker.GetCharacterWeaponInfo(Character)
+    if not IsValid(Character) then return nil end
+    local WeaponID, WeaponName, WeaponIconPath, WeaponIconTexture, CurrentWeapon = nil, nil, nil, nil, nil
+
+    pcall(function() if Character.GetCurrentWeapon then CurrentWeapon = Character:GetCurrentWeapon() end end)
+    if not CurrentWeapon then pcall(function() CurrentWeapon = Character.CurrentWeapon end) end
+    if not CurrentWeapon then pcall(function() if Character.GetWeaponManager then local WM = Character:GetWeaponManager() if WM and WM.GetCurrentWeapon then CurrentWeapon = WM:GetCurrentWeapon() end end end) end
+
+    if CurrentWeapon and IsValid(CurrentWeapon) then
+        pcall(function() if CurrentWeapon.GetWeaponID then WeaponID = CurrentWeapon:GetWeaponID() end end)
+        if not WeaponID then pcall(function() WeaponID = CurrentWeapon.WeaponID end) end
+        if not WeaponID then pcall(function() if CurrentWeapon.GetItemID then WeaponID = CurrentWeapon:GetItemID() end end) end
+        pcall(function() if CurrentWeapon.GetWeaponName then WeaponName = CurrentWeapon:GetWeaponName() end end)
+        pcall(function() if CurrentWeapon.GetWeaponIconPath then WeaponIconPath = CurrentWeapon:GetWeaponIconPath() end end)
+        pcall(function() if CurrentWeapon.GetWeaponIcon then WeaponIconTexture = CurrentWeapon:GetWeaponIcon() end end)
+    end
+
+    if not WeaponID then
+        pcall(function()
+            local PS = nil
+            if Character.GetPlayerStateSafety then PS = Character:GetPlayerStateSafety() elseif Character.GetPlayerState then PS = Character:GetPlayerState() end
+            if PS and IsValid(PS) then
+                if PS.GetCurrentWeaponID then WeaponID = PS:GetCurrentWeaponID() end
+                if not WeaponID and PS.CurWeaponID then WeaponID = PS.CurWeaponID end
+            end
+        end)
+    end
+    return { WeaponID = WeaponID, WeaponName = WeaponName, WeaponIconPath = WeaponIconPath, WeaponIconTexture = WeaponIconTexture, CurrentWeapon = CurrentWeapon }
+end
+
+function PlayerMapMarker.FindWeaponIconInWidget(WidgetObj, Depth, MaxDepth)
+    if not WidgetObj or not slua.isValid(WidgetObj) then return nil end
+    Depth = Depth or 0 ; MaxDepth = MaxDepth or 8
+    local propNames = { "Image_Weapon", "Image_WeaponIcon", "Image_Gun", "Image_Icon", "WeaponIcon", "WeaponImage", "Image_Equip" }
+    for _, pname in ipairs(propNames) do
+        pcall(function()
+            local prop = WidgetObj[pname]
+            if prop and slua.isValid(prop) then
+                local hasBrush = false
+                pcall(function() if prop.Brush then hasBrush = true end end)
+                if hasBrush then return prop end
+            end
+        end)
+    end
+    if Depth >= MaxDepth then return nil end
+    local nChildren = 0
+    pcall(function() if WidgetObj.GetChildrenCount then nChildren = WidgetObj:GetChildrenCount() end end)
+    for i = 0, math.max(nChildren - 1, 0) do
+        local child = nil
+        pcall(function() child = WidgetObj:GetChildAt(i) end)
+        if child and slua.isValid(child) then
+            local result = PlayerMapMarker.FindWeaponIconInWidget(child, Depth + 1, MaxDepth)
+            if result then return result end
+        end
+    end
+    if nChildren == 0 then
+        local Root = PlayerMapMarker._GetWidgetRoot(WidgetObj)
+        if Root and slua.isValid(Root) and Root ~= WidgetObj then
+            local result = PlayerMapMarker.FindWeaponIconInWidget(Root, Depth + 1, MaxDepth)
+            if result then return result end
+        end
+    end
+    return nil
+end
+
+function PlayerMapMarker.FixWeaponIconBrushSize(ImageWidget, DefaultW, DefaultH)
+    if not ImageWidget or not slua.isValid(ImageWidget) then return end
+    DefaultW = DefaultW or 138 ; DefaultH = DefaultH or 69
+    pcall(function()
+        local brush = ImageWidget.Brush
+        if brush then
+            brush.ImageSize = FVector2D and FVector2D(DefaultW, DefaultH) or {X=DefaultW, Y=DefaultH}
+            brush.DrawAs = 3
+            brush.TintColor = FLinearColor and FLinearColor(1.0, 1.0, 1.0, 1.0) or {R=1,G=1,B=1,A=1}
+            if ImageWidget.SetBrush then ImageWidget:SetBrush(brush) end
+        end
+        if ImageWidget.SetDesiredSizeOverride then ImageWidget:SetDesiredSizeOverride(FVector2D and FVector2D(DefaultW, DefaultH) or {X=DefaultW, Y=DefaultH}) end
+        local slot = ImageWidget.Slot
+        if slot and slot.SetSize then slot:SetSize(FVector2D and FVector2D(DefaultW, DefaultH) or {X=DefaultW, Y=DefaultH}) end
+        ImageWidget:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
+        ImageWidget:SetRenderOpacity(1.0)
+        ImageWidget:SetColorAndOpacity(FLinearColor and FLinearColor(1.0, 1.0, 1.0, 1.0) or {R=1,G=1,B=1,A=1})
+    end)
+end
+
+function PlayerMapMarker.ApplyWeaponIconFullOpacity(Container, ourWeaponIcon)
+    local fullIcon = FLinearColor and FLinearColor(1.0, 1.0, 1.0, 1.0) or {R=1,G=1,B=1,A=1}
+    if not ourWeaponIcon or not slua.isValid(ourWeaponIcon) then return end
+    pcall(function() if ourWeaponIcon.SetRenderOpacity then ourWeaponIcon:SetRenderOpacity(1.0) end end)
+    pcall(function() if ourWeaponIcon.SetColorAndOpacity then ourWeaponIcon:SetColorAndOpacity(fullIcon) end end)
+    pcall(function()
+        local brush = ourWeaponIcon.Brush
+        if brush then pcall(function() brush.TintColor = fullIcon end) if ourWeaponIcon.SetBrush then ourWeaponIcon:SetBrush(brush) end end
+    end)
+    local chainNames = {"Border_WeaponColor", "Border_Weapon", "Border_WeaponIcon", "SizeBox_Weapon", "ScaleBox_Weapon", "Switcher_WeaponIcon"}
+    for _, pname in ipairs(chainNames) do
+        pcall(function()
+            local node = Container and Container[pname]
+            if node and slua.isValid(node) and node.SetRenderOpacity then node:SetRenderOpacity(1.0) end
+            if node and slua.isValid(node) and node.SetColorAndOpacity then node:SetColorAndOpacity(fullIcon) end
+        end)
+    end
+end
+
+function PlayerMapMarker.ApplyWeaponIconToImage(ImageWidget, winfo)
+    if not ImageWidget or not slua.isValid(ImageWidget) then return false, "no_widget" end
+    if not winfo or not winfo.WeaponID then return false, "no_weapon_id" end
+
+    local iconPath = nil
+    local method = "none"
+    local bHasAddKnownMissing = false
+    local defaultW = 138
+    local defaultH = 69
+
+    pcall(function()
+        local itemRecord = CDataTable.GetTableData("Item", winfo.WeaponID)
+        if itemRecord and itemRecord.KillWhiteIcon and itemRecord.KillWhiteIcon ~= "" then iconPath = itemRecord.KillWhiteIcon method = "KillWhiteIcon" end
+        if (not iconPath or iconPath == "") and winfo.WeaponIconPath and winfo.WeaponIconPath ~= "" then iconPath = winfo.WeaponIconPath method = "WeaponIconPath" end
+        if (not iconPath or iconPath == "") and winfo.WeaponIconTexture and slua.isValid(winfo.WeaponIconTexture) then
+            if ImageWidget.SetBrushFromTexture then ImageWidget:SetBrushFromTexture(winfo.WeaponIconTexture, true) method = "WeaponIconTexture" return end
+        end
+        if not iconPath or iconPath == "" then
+            local UIUtil = require("client.common.ui_util")
+            iconPath, bHasAddKnownMissing = UIUtil.GetItemBigIcon(winfo.WeaponID, ImageWidget)
+            if iconPath and iconPath ~= "" then method = "GetItemBigIcon" end
+        end
+        if not iconPath or iconPath == "" then
+            local UIUtil = require("client.common.ui_util")
+            iconPath = UIUtil.GetItemSmallIcon(winfo.WeaponID, ImageWidget, bHasAddKnownMissing)
+            if iconPath and iconPath ~= "" then method = "GetItemSmallIcon" end
         end
     end)
 
-    local lineWidth=boxWidth*0.68
-    local lineOffsetX=(boxWidth-lineWidth)*0.5
-    local healthWidth=lineWidth*hp
-    if healthWidth<1 then healthWidth=0 end
-    local geometryChanged=data.GeometryWidth~=boxWidth or data.GeometryHeight~=boxHeight
-    if geometryChanged or healthChanged then
-        local ok=pcall(function()
-            if geometryChanged then
-                data.HealthBgSlot:SetPosition(g_Botmater_ESPV2(lineOffsetX,boxHeight-bottomLineH))
-                data.HealthBgSlot:SetSize(g_Botmater_ESPV2(lineWidth,bottomLineH))
-                data.HealthFillSlot:SetPosition(g_Botmater_ESPV2(lineOffsetX,boxHeight-bottomLineH))
-                data.TextSlot:SetPosition(g_Botmater_ESPV2(boxWidth*0.5,(boxHeight-bottomLineH)*0.5))
+    if method == "WeaponIconTexture" then PlayerMapMarker.FixWeaponIconBrushSize(ImageWidget, defaultW, defaultH) return true, method end
+    if not iconPath or iconPath == "" then return false, "no_path" end
+
+    local bOK = false
+    pcall(function()
+        if ImageWidget.SetBrushResourceFromPathSync then ImageWidget:SetBrushResourceFromPathSync(iconPath, true) bOK = true end
+        if not bOK then
+            local util = require("client.slua_ui_framework.util")
+            local result = util.SetTexture(ImageWidget, iconPath, { sync = true, bMatchSize = true, bIsInCombatState = true, bHasAddKnownMissing = bHasAddKnownMissing })
+            bOK = result ~= nil
+        end
+        if not bOK then
+            local tex = import(iconPath)
+            if tex and slua.isValid(tex) and ImageWidget.SetBrushFromTexture then ImageWidget:SetBrushFromTexture(tex, true) bOK = true end
+        end
+        if not bOK then
+            local LoadObject = import("LoadObject")
+            if LoadObject then
+                local tex = LoadObject(iconPath)
+                if tex and slua.isValid(tex) and ImageWidget.SetBrushFromTexture then ImageWidget:SetBrushFromTexture(tex, true) bOK = true end
             end
-            data.HealthFillSlot:SetSize(g_Botmater_ESPV2(healthWidth,bottomLineH))
-        end)
-        if ok then data.GeometryWidth=boxWidth;data.GeometryHeight=boxHeight;data.LastHealthPct=hp end
-    end
-    if needsPosUpdate then
-        local ok=pcall(function() data.Slot:SetPosition(g_Botmater_ESPV2(x,containerY)) end)
-        if ok then data.LastBoxX=x;data.LastBoxY=containerY;data.LastBoxW=boxWidth end
-    end
-    if data.LayoutW~=boxWidth or data.LayoutH~=totalHeight then
-        local ok=pcall(function() data.Slot:SetSize(g_Botmater_ESPV2(boxWidth,totalHeight)) end)
-        if ok then data.LayoutW=boxWidth;data.LayoutH=totalHeight end
-    end
-    local distX=distAbsX-x
-    if data.LastDistanceX~=distX or data.LastDistanceY~=distanceY then
-        local ok=pcall(function() data.DistanceSlot:SetPosition(g_Botmater_ESPV2(distX,distanceY)) end)
-        if ok then data.LastDistanceX=distX;data.LastDistanceY=distanceY end
-    end
+        end
+    end)
 
-    if data.LastHealthVis~=showHealth then
-        local ok=pcall(function()
-            local visibility=showHealth and UEnums.ESlateVisibility.SelfHitTestInvisible or UEnums.ESlateVisibility.Collapsed
-            data.HealthBg:SetWidgetVisibility(visibility)
-            data.HealthFill:SetWidgetVisibility(visibility)
-        end)
-        if ok then data.LastHealthVis=showHealth end
-    end
-    if data.LastNameVis ~= showName then
-        local ok=pcall(function() data.Text:SetWidgetVisibility(showName and UEnums.ESlateVisibility.SelfHitTestInvisible or UEnums.ESlateVisibility.Collapsed) end)
-        if ok then data.LastNameVis=showName end
-    end
-    if data.LastDistVis ~= showDistance then
-        local ok=pcall(function() data.DistanceText:SetWidgetVisibility(showDistance and UEnums.ESlateVisibility.SelfHitTestInvisible or UEnums.ESlateVisibility.Collapsed) end)
-        if ok then data.LastDistVis=showDistance end
-    end
-
-    if data.Visible ~= true then
-        local ok=pcall(function() data.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
-        if ok then data.Visible=true end
-    end
-
-    data.FinalX = x
-    data.FinalY = containerY
-    data.FinalW = boxWidth
-    data.FinalH = boxHeight
-    data.LineEndX = x + boxWidth * 0.5
-    data.LineEndY = containerY + (boxHeight - bottomLineH)
+    if bOK then PlayerMapMarker.FixWeaponIconBrushSize(ImageWidget, defaultW, defaultH) end
+    return bOK, method .. ":" .. tostring(iconPath)
 end
 
-local function g_Botmater_ESPScanEnemies()
-    local pc = g_Botmater_ESPGetController()
-    local me = g_Botmater_ESPGetLocalCharacter()
-    if not pc or not me then
-        g_Botmater_ShotESP.Enemies = {}
-        g_Botmater_ShotESP.RealCount = 0
-        g_Botmater_ShotESP.BotCount = 0
-        return nil
-    end
-    local myLoc = ESPShared.GetFrameRecord(me).Location
-    if not myLoc then
-        g_Botmater_ShotESP.Enemies = {}
-        g_Botmater_ShotESP.RealCount = 0
-        g_Botmater_ShotESP.BotCount = 0
-        return pc
-    end
-    local myTeam = g_Botmater_ESPGetTeamID(me)
+function PlayerMapMarker.CopyWeaponIconBrushFromNative(ourWeaponIcon, nativeWeaponIcon)
+    if not ourWeaponIcon or not slua.isValid(ourWeaponIcon) then return false end
+    if not nativeWeaponIcon or not slua.isValid(nativeWeaponIcon) then return false end
 
-    local list = {}
-    local realCount = 0
-    local botCount = 0
-    local pawns=ESPShared.GetFramePawns()
-    if not pawns then return pc end
-    if pawns then
-        for _, character in pairs(pawns) do
-            if character~=me and ESPShared.GetFrameRecord(character).Alive and ESPShared.Events.Counted(character) then
-                local team = g_Botmater_ESPGetTeamID(character)
-                if myTeam == nil or team == nil or tostring(team) ~= tostring(myTeam) then
-                    local dist = ESPShared.DistanceMetersFrom(ESPShared.GetFrameRecord(character),myLoc)
-                    if dist <= (tonumber(_G.g_Botmater_VIPShotESP.MaxRangeMeters) or 300.0) then
-                        local isBot = g_Botmater_ESPIsBot(character)
-                        local k = g_Botmater_ESPGetPlayerKey(character)
-                        if k then
-                            list[#list+1] = {Character=character, Key=k, IsBot=isBot, Distance=dist}
-                            if isBot then botCount = botCount + 1 else realCount = realCount + 1 end
+    local bCopied = false
+    pcall(function()
+        local nBrush = nativeWeaponIcon.Brush
+        if nBrush then
+            local resObj = nil
+            pcall(function() resObj = nBrush.ResourceObject end)
+            if resObj and slua.isValid(resObj) and ourWeaponIcon.SetBrushFromTexture then
+                ourWeaponIcon:SetBrushFromTexture(resObj, true)
+                bCopied = true
+            end
+            if bCopied then
+                local imgSize = nil
+                pcall(function() imgSize = nBrush.ImageSize end)
+                if imgSize then
+                    local oBrush = ourWeaponIcon.Brush
+                    if oBrush then oBrush.ImageSize = imgSize if ourWeaponIcon.SetBrush then ourWeaponIcon:SetBrush(oBrush) end end
+                end
+            end
+        end
+    end)
+    return bCopied
+end
+
+function PlayerMapMarker.AddWeaponIconToESP(WidgetData, Character)
+    if not WidgetData or not WidgetData.Container then return end
+    local Container = WidgetData.Container
+    if not slua.isValid(Container) then return end
+
+    -- [THÊM MỚI] Check công tắc Tắt Icon Súng
+    if not _G.LexusConfig.Esp9_Weapon then
+        pcall(function()
+            local chainNames = {"Border_WeaponColor", "Border_Weapon", "Border_WeaponIcon", "SizeBox_Weapon", "ScaleBox_Weapon", "Switcher_WeaponIcon"}
+            for _, pname in ipairs(chainNames) do
+                local node = Container[pname]
+                if node and slua.isValid(node) and node.SetWidgetVisibility then node:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end
+            end
+            local ourWeaponIcon = Container.WeaponIcon or PlayerMapMarker.FindWeaponIconInWidget(Container, 0, 8)
+            if ourWeaponIcon and slua.isValid(ourWeaponIcon) then ourWeaponIcon:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end
+        end)
+        WidgetData._LastWeaponID = 0
+        WidgetData._WeaponIconApplied = false
+        return
+    end
+
+    pcall(function()
+        local ourWeaponIcon = Container.WeaponIcon
+        if not ourWeaponIcon or not slua.isValid(ourWeaponIcon) then ourWeaponIcon = PlayerMapMarker.FindWeaponIconInWidget(Container, 0, 8) end
+        if not ourWeaponIcon or not slua.isValid(ourWeaponIcon) then return end
+
+        local winfo = Character and PlayerMapMarker.GetCharacterWeaponInfo(Character) or nil
+
+        if not winfo or not winfo.WeaponID or winfo.WeaponID == 0 then
+            pcall(function() ourWeaponIcon:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
+            local chainNames = {"Border_WeaponColor", "Border_Weapon", "Border_WeaponIcon", "SizeBox_Weapon", "ScaleBox_Weapon", "Switcher_WeaponIcon"}
+            for _, pname in ipairs(chainNames) do
+                pcall(function()
+                    local node = Container and Container[pname]
+                    if node and slua.isValid(node) and node.SetWidgetVisibility then node:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end
+                end)
+            end
+            WidgetData._LastWeaponID = 0
+            WidgetData._WeaponIconApplied = false
+            return
+        end
+
+        if WidgetData._LastWeaponID == winfo.WeaponID and WidgetData._WeaponIconApplied then
+            pcall(function() ourWeaponIcon:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+            pcall(function() ourWeaponIcon:SetRenderOpacity(1.0) end)
+            local chainNames = {"Border_WeaponColor", "Border_Weapon", "Border_WeaponIcon", "SizeBox_Weapon", "ScaleBox_Weapon", "Switcher_WeaponIcon"}
+            for _, pname in ipairs(chainNames) do
+                pcall(function()
+                    local node = Container and Container[pname]
+                    if node and slua.isValid(node) and node.SetWidgetVisibility then
+                        node:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
+                        pcall(function() if node.SetRenderOpacity then node:SetRenderOpacity(1.0) end end)
+                    end
+                end)
+            end
+            if WidgetData._CachedSwitcherIndexes then
+                for sName, idx in pairs(WidgetData._CachedSwitcherIndexes) do
+                    pcall(function()
+                        local ws = Container[sName]
+                        if ws and slua.isValid(ws) and ws.SetActiveWidgetIndex then ws:SetActiveWidgetIndex(idx) end
+                    end)
+                end
+            end
+            if WidgetData._CachedParentSwitchers then
+                for _, data in pairs(WidgetData._CachedParentSwitchers) do
+                    pcall(function() if data.w and slua.isValid(data.w) and data.w.SetActiveWidgetIndex then data.w:SetActiveWidgetIndex(data.idx) end end)
+                end
+            end
+            return
+        end
+
+        local chainNames = {"Border_WeaponColor", "Border_Weapon", "Border_WeaponIcon", "SizeBox_Weapon", "ScaleBox_Weapon", "Switcher_WeaponIcon"}
+        for _, pname in ipairs(chainNames) do
+            pcall(function()
+                local node = Container and Container[pname]
+                if node and slua.isValid(node) and node.SetWidgetVisibility then node:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end
+            end)
+        end
+
+        local bCopied = false
+        if winfo and winfo.WeaponID then
+            local ok, method = PlayerMapMarker.ApplyWeaponIconToImage(ourWeaponIcon, winfo)
+            if ok then bCopied = true end
+        end
+
+        local bWeaponIconSet = false
+        if Character and winfo then
+            if winfo and winfo.WeaponID then
+                pcall(function() if Container.SetWeaponIcon then Container:SetWeaponIcon(winfo.WeaponID) bWeaponIconSet = true end end)
+                if not bWeaponIconSet then pcall(function() if Container.SetWeaponIconByID then Container:SetWeaponIconByID(winfo.WeaponID) bWeaponIconSet = true end end) end
+                if not bWeaponIconSet then pcall(function() if Container.UpdateWeaponIcon then Container:UpdateWeaponIcon(winfo.WeaponID) bWeaponIconSet = true end end) end
+                if not bWeaponIconSet then pcall(function() if Container.SetWeaponID then Container:SetWeaponID(winfo.WeaponID) bWeaponIconSet = true end end) end
+                pcall(function() if Container.SetData then Container:SetData(Character) end end)
+                pcall(function() if Container.SetPlayerInfo then Container:SetPlayerInfo(Character) end end)
+                if winfo.CurrentWeapon then pcall(function() if Container.SetCurrentWeapon then Container:SetCurrentWeapon(winfo.CurrentWeapon) end end) end
+            end
+        end
+
+        if bWeaponIconSet then
+            pcall(function()
+                local innerIcon = Container.Image_Icon
+                if not innerIcon or not slua.isValid(innerIcon) then if Container.CanvasPanel_Type1 then innerIcon = Container.CanvasPanel_Type1.Image_Icon end end
+                if not innerIcon or not slua.isValid(innerIcon) then
+                    local function findImageIcon(w, depth)
+                        if not w or not slua.isValid(w) or depth > 8 then return nil end
+                        local prop = w.Image_Icon
+                        if prop and slua.isValid(prop) then return prop end
+                        local n = 0
+                        pcall(function() if w.GetChildrenCount then n = w:GetChildrenCount() end end)
+                        for i = 0, math.max(n - 1, 0) do
+                            local c = nil
+                            pcall(function() c = w:GetChildAt(i) end)
+                            if c then local r = findImageIcon(c, depth + 1) if r then return r end end
+                        end
+                        return nil
+                    end
+                    innerIcon = findImageIcon(Container, 0)
+                end
+                if innerIcon and slua.isValid(innerIcon) and innerIcon ~= ourWeaponIcon then
+                    pcall(function()
+                        local ibrush = innerIcon.Brush
+                        if ibrush then
+                            local iresObj = nil
+                            pcall(function() iresObj = ibrush.ResourceObject end)
+                            if iresObj and slua.isValid(iresObj) then
+                                if ourWeaponIcon.SetBrushFromAsset then ourWeaponIcon:SetBrushFromAsset(iresObj) bCopied = true end
+                                if not bCopied and ourWeaponIcon.SetBrushFromTexture then ourWeaponIcon:SetBrushFromTexture(iresObj) bCopied = true end
+                            end
+                        end
+                    end)
+                    if not bCopied then
+                        pcall(function()
+                            local brush = innerIcon.Brush
+                            if brush then
+                                local iresObj = nil
+                                pcall(function() iresObj = brush.ResourceObject end)
+                                if iresObj and slua.isValid(iresObj) and ourWeaponIcon.SetBrushFromTexture then
+                                    ourWeaponIcon:SetBrushFromTexture(iresObj, false)
+                                    PlayerMapMarker.FixWeaponIconBrushSize(ourWeaponIcon)
+                                    bCopied = true
+                                end
+                            end
+                        end)
+                    end
+                end
+            end)
+        end
+
+        if not bCopied then
+            local nativeWeaponIcon = nil
+            if PlayerMapMarker.ESPCanvas and Game:IsValid(PlayerMapMarker.ESPCanvas) then
+                local nChildren = 0
+                pcall(function() nChildren = PlayerMapMarker.ESPCanvas:GetChildrenCount() end)
+                for i = 0, math.max(nChildren - 1, 0) do
+                    local child = nil
+                    pcall(function() child = PlayerMapMarker.ESPCanvas:GetChildAt(i) end)
+                    if child and slua.isValid(child) then
+                        local cstr = tostring(child)
+                        if string.find(cstr, "OB_PlayerHeadHPItem") then
+                            if not PlayerMapMarker.IsOurESPWidget(child) then
+                                local nativeIcon = child.WeaponIcon
+                                if nativeIcon and slua.isValid(nativeIcon) then nativeWeaponIcon = nativeIcon break end
+                            end
                         end
                     end
                 end
             end
+
+            if nativeWeaponIcon and slua.isValid(nativeWeaponIcon) then
+                local okNative, nativeMethod = PlayerMapMarker.CopyWeaponIconBrushFromNative(ourWeaponIcon, nativeWeaponIcon)
+                if okNative then bCopied = true end
+            end
+        end
+
+        if not bCopied then
+            pcall(function()
+                local brush = ourWeaponIcon.Brush
+                if brush then
+                    local resObj = nil
+                    pcall(function() resObj = brush.ResourceObject end)
+                    if resObj and slua.isValid(resObj) and ourWeaponIcon.SetBrushFromTexture then
+                        ourWeaponIcon:SetBrushFromTexture(resObj)
+                        bCopied = true
+                    end
+                end
+            end)
+        end
+
+        if not bCopied then
+            pcall(function()
+                local brush = ourWeaponIcon.Brush
+                if brush then
+                    local imgSize = nil
+                    pcall(function() imgSize = brush.ImageSize end)
+                    local bZeroSize = false
+                    if imgSize then
+                        local sx, sy = nil, nil
+                        pcall(function() sx = imgSize.X end)
+                        pcall(function() sy = imgSize.Y end)
+                        if (not sx or sx == 0) and (not sy or sy == 0) then bZeroSize = true end
+                    end
+                    if bZeroSize then
+                        pcall(function() brush.ImageSize = FVector2D and FVector2D(PlayerMapMarker.WeaponIconBrushW or 138, PlayerMapMarker.WeaponIconBrushH or 69) or {X=138, Y=69} end)
+                    end
+                    pcall(function() brush.DrawAs = 3 end)
+                    if ourWeaponIcon.SetBrush then ourWeaponIcon:SetBrush(brush) end
+                end
+            end)
+        end
+
+        pcall(function() ourWeaponIcon:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+        PlayerMapMarker.ApplyWeaponIconFullOpacity(Container, ourWeaponIcon)
+        PlayerMapMarker.FixWeaponIconBrushSize(ourWeaponIcon)
+
+        pcall(function()
+            local function findWidgetInSwitcher(switcher, targetWidget)
+                if not switcher or not slua.isValid(switcher) then return nil end
+                if not switcher.GetChildrenCount or not switcher.GetChildAt then return nil end
+                local nChildren = switcher:GetChildrenCount()
+                for i = 0, math.max(nChildren - 1, 0) do
+                    local child = switcher:GetChildAt(i)
+                    if child and slua.isValid(child) then
+                        if child == targetWidget then return i end
+                        local function searchDescendant(w, target, depth)
+                            if depth > 5 then return false end
+                            if w == target then return true end
+                            if not w.GetChildrenCount or not w.GetChildAt then return false end
+                            local nc = w:GetChildrenCount()
+                            for j = 0, math.max(nc - 1, 0) do
+                                local c = w:GetChildAt(j)
+                                if c and slua.isValid(c) and searchDescendant(c, target, depth + 1) then return true end
+                            end
+                            return false
+                        end
+                        if searchDescendant(child, targetWidget, 0) then return i end
+                    end
+                end
+                return nil
+            end
+
+            for _, switcherName in ipairs({"Switcher_WeaponIcon", "WidgetSwitcher_Type", "WidgetSwitcher_Type2"}) do
+                local ws = Container[switcherName]
+                if ws and slua.isValid(ws) and ws.GetChildrenCount and ws.GetChildAt then
+                    local foundIdx = findWidgetInSwitcher(ws, ourWeaponIcon)
+                    if foundIdx then
+                        if ws.SetActiveWidgetIndex then
+                            ws:SetActiveWidgetIndex(foundIdx)
+                            WidgetData._CachedSwitcherIndexes = WidgetData._CachedSwitcherIndexes or {}
+                            WidgetData._CachedSwitcherIndexes[switcherName] = foundIdx
+                        end
+                    end
+                end
+            end
+        end)
+
+        pcall(function()
+            local parent = ourWeaponIcon
+            for depth = 0, 8 do
+                if not parent or not slua.isValid(parent) then break end
+                if parent.GetParent then
+                    local p = parent:GetParent()
+                    if p and slua.isValid(p) then
+                        local pStr = tostring(p)
+                        if string.find(pStr, "WidgetSwitcher") then
+                            if p.GetChildrenCount and p.GetChildAt then
+                                local nCh = p:GetChildrenCount()
+                                for i = 0, math.max(nCh - 1, 0) do
+                                    local child = p:GetChildAt(i)
+                                    if child and slua.isValid(child) then
+                                        local function isDescendant(w, target, d)
+                                            if d > 5 then return false end
+                                            if w == target then return true end
+                                            if not w.GetChildrenCount or not w.GetChildAt then return false end
+                                            local nc = w:GetChildrenCount()
+                                            for j = 0, math.max(nc - 1, 0) do
+                                                local c = w:GetChildAt(j)
+                                                if c and slua.isValid(c) and isDescendant(c, target, d + 1) then return true end
+                                            end
+                                            return false
+                                        end
+                                        if isDescendant(child, ourWeaponIcon, 0) then
+                                            if p.SetActiveWidgetIndex then
+                                                p:SetActiveWidgetIndex(i)
+                                                WidgetData._CachedParentSwitchers = WidgetData._CachedParentSwitchers or {}
+                                                WidgetData._CachedParentSwitchers[tostring(p)] = {w = p, idx = i}
+                                            end
+                                            break
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                        parent = p
+                    else
+                        break
+                    end
+                else
+                    break
+                end
+            end
+        end)
+
+        pcall(function()
+            local parent = ourWeaponIcon
+            for depth = 0, 8 do
+                pcall(function()
+                    if parent.GetParent then
+                        local p = parent:GetParent()
+                        if p and slua.isValid(p) then
+                            if p.SetWidgetVisibility then p:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end
+                            pcall(function() if p.SetRenderOpacity then p:SetRenderOpacity(1.0) end end)
+                            pcall(function() if p.SetContentColorAndOpacity then p:SetContentColorAndOpacity(FLinearColor and FLinearColor(1.0, 1.0, 1.0, 1.0) or {R=1,G=1,B=1,A=1}) end end)
+                            pcall(function() if p.SetColorAndOpacity then p:SetColorAndOpacity(FLinearColor and FLinearColor(1.0, 1.0, 1.0, 1.0) or {R=1,G=1,B=1,A=1}) end end)
+                            pcall(function() if p.SetBrushTintColor then p:SetBrushTintColor(FLinearColor and FLinearColor(1.0, 1.0, 1.0, 1.0) or {R=1,G=1,B=1,A=1}) end end)
+                            pcall(function()
+                                local pBrush = p.Brush
+                                if pBrush and pBrush.TintColor then
+                                    pBrush.TintColor = FLinearColor and FLinearColor(1.0, 1.0, 1.0, 1.0) or {R=1,G=1,B=1,A=1}
+                                    if p.SetBrush then p:SetBrush(pBrush) end
+                                end
+                            end)
+                            pcall(function() if p.InvalidateLayout then p:InvalidateLayout() end end)
+                            parent = p
+                        end
+                    end
+                end)
+            end
+        end)
+        pcall(function() if ourWeaponIcon.InvalidateLayout then ourWeaponIcon:InvalidateLayout() end end)
+
+        pcall(function() if Container.UpdateWeapon then Container:UpdateWeapon() end end)
+        pcall(function() if Container.RefreshWeapon then Container:RefreshWeapon() end end)
+        
+        WidgetData._LastWeaponID = winfo.WeaponID
+        WidgetData._WeaponIconApplied = true
+    end)
+end
+
+PlayerMapMarker._OBHeadWidgetClass = nil
+PlayerMapMarker._OBHeadWidgetLoadFailed = false
+PlayerMapMarker._bDumpedWidgetChildren = false
+
+function PlayerMapMarker.CreateESPWidget()
+    if not PlayerMapMarker.ESPCanvas or not Game:IsValid(PlayerMapMarker.ESPCanvas) then return nil end
+    if PlayerMapMarker._OBHeadWidgetLoadFailed then return nil end
+
+    if not PlayerMapMarker._OBHeadWidgetClass then
+        pcall(function()
+            local Path = "/Game/BluePrints/UI/OBUI/Item/OB_PlayerHeadHPItem_UIBP.OB_PlayerHeadHPItem_UIBP"
+            local uClass = slua.loadClass(Path)
+            if uClass then PlayerMapMarker._OBHeadWidgetClass = uClass end
+        end)
+        if not PlayerMapMarker._OBHeadWidgetClass then
+            PlayerMapMarker._OBHeadWidgetLoadFailed = true
+            return nil
+        end
+    else
+        local bValid = false
+        pcall(function() bValid = slua.isValid(PlayerMapMarker._OBHeadWidgetClass) end)
+        if not bValid then
+            PlayerMapMarker._OBHeadWidgetLoadFailed = true
+            PlayerMapMarker._OBHeadWidgetClass = nil
+            return nil
         end
     end
-    local maxRendered = math.floor(ESPShared.SafeNumber(_G.g_Botmater_VIPShotESP.MaxRendered,10,1,64))
-    if #list > maxRendered then
-        table.sort(list,function(a,b)
-            if a.Distance==b.Distance then return a.Key<b.Key end
-            return a.Distance<b.Distance
-        end)
-    end
-    g_Botmater_ShotESP.Enemies = list
-    g_Botmater_ShotESP.RealCount = realCount
-    g_Botmater_ShotESP.BotCount = botCount
-    return pc
-end
 
-local function g_Botmater_ESPPrune(active,alive)
-    alive=alive or active
-    for _,registry in ipairs({g_Botmater_ShotESP.Lines,g_Botmater_ShotESP.Names}) do
-        for key,data in pairs(registry) do
-            if not active[key] and g_Botmater_ESPDestroyWidgetData(data) then registry[key]=nil end
+    local Widget = nil
+    pcall(function()
+        local STExtraBlueprintFunctionLibrary = import("STExtraBlueprintFunctionLibrary")
+        local PC = PlayerMapMarker.GetMyPlayerController()
+        local OuterObj = IsValid(PC) and PC.Object or PlayerMapMarker.ESPCanvas
+        Widget = STExtraBlueprintFunctionLibrary.CreateWidgetByClass(PlayerMapMarker._OBHeadWidgetClass, OuterObj)
+    end)
+
+    if not Widget then return nil end
+
+    pcall(function() Widget:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+    pcall(function() Widget:SetRenderOpacity(1.0) end)
+
+    local NameText = nil
+    local HealthFill = nil
+    local bIsOriginalProgressBar = false
+
+    pcall(function()
+        NameText = Widget.TextBlock_TeamName
+        if NameText and slua.isValid(NameText) then pcall(function() NameText:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end) end
+        if Widget.TextBlock_PlayerName and slua.isValid(Widget.TextBlock_PlayerName) then pcall(function() Widget.TextBlock_PlayerName:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end) end
+
+        local WS_Type = Widget.WidgetSwitcher_Type
+        local WS_Type2 = Widget.WidgetSwitcher_Type2
+        if WS_Type and slua.isValid(WS_Type) then pcall(function() if WS_Type.SetActiveWidgetIndex then WS_Type:SetActiveWidgetIndex(PlayerMapMarker.HPWidgetSwitcherTypeIndex) end end) end
+        if WS_Type2 and slua.isValid(WS_Type2) then pcall(function() if WS_Type2.SetActiveWidgetIndex then WS_Type2:SetActiveWidgetIndex(PlayerMapMarker.HPWidgetSwitcherType2Index) end end) end
+
+        local SizeBox_HP = Widget.SizeBox_HP
+        if SizeBox_HP and slua.isValid(SizeBox_HP) then
+            pcall(function() SizeBox_HP:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+            pcall(function() SizeBox_HP:SetHeightOverride(6) end)
+            pcall(function() SizeBox_HP:SetWidthOverride(100) end)
+
+            local ExistingChild = nil
+            pcall(function() if SizeBox_HP.GetContent then ExistingChild = SizeBox_HP:GetContent() end end)
+            if not ExistingChild then pcall(function() if SizeBox_HP.GetChildAt then ExistingChild = SizeBox_HP:GetChildAt(0) end end) end
+
+            if ExistingChild and slua.isValid(ExistingChild) then
+                pcall(function() ExistingChild:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+                pcall(function() ExistingChild:SetRenderOpacity(1.0) end)
+
+                local FoundPB = PlayerMapMarker.FindProgressBarInWidget(ExistingChild, 0, 5)
+                if FoundPB and slua.isValid(FoundPB) then
+                    HealthFill = FoundPB
+                    bIsOriginalProgressBar = true
+                    pcall(function() FoundPB:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+                    pcall(function() FoundPB:SetRenderOpacity(1.0) end)
+                else
+                    local PB = CGame:NewObjectFromPath("/Script/UMG.ProgressBar", ExistingChild)
+                    if PB then
+                        pcall(function() PB:SetFillColorAndOpacity(FLinearColor and FLinearColor(0, 1, 0, 1) or {R=0,G=1,B=0,A=1}) end)
+                        pcall(function() PB:SetPercent(1.0) end)
+                        pcall(function() PB:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+                        pcall(function() PB:SetRenderOpacity(1.0) end)
+                        pcall(function() PB:SetDesiredSizeOverride(FVector2D and FVector2D(100, 6) or {X=100, Y=6}) end)
+                        pcall(function() ExistingChild:AddChild(PB) end)
+                        HealthFill = PB
+                    end
+                end
+            else
+                local PB = CGame:NewObjectFromPath("/Script/UMG.ProgressBar", SizeBox_HP)
+                if PB then
+                    pcall(function() PB:SetFillColorAndOpacity(FLinearColor and FLinearColor(0, 1, 0, 1) or {R=0,G=1,B=0,A=1}) end)
+                    pcall(function() PB:SetPercent(1.0) end)
+                    pcall(function() PB:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+                    pcall(function() PB:SetRenderOpacity(1.0) end)
+                    pcall(function() PB:SetDesiredSizeOverride(FVector2D and FVector2D(100, 6) or {X=100, Y=6}) end)
+
+                    local bUsedSetContent = false
+                    pcall(function() if SizeBox_HP.SetContent then SizeBox_HP:SetContent(PB) bUsedSetContent = true end end)
+                    if not bUsedSetContent then pcall(function() SizeBox_HP:AddChild(PB) end) end
+                    HealthFill = PB
+                end
+            end
         end
-    end
-    for key in pairs(g_Botmater_ShotESP._BotCache or {}) do if not alive[key] then g_Botmater_ShotESP._BotCache[key]=nil end end
-    for key in pairs(g_Botmater_ShotESP.LastProjected) do if not alive[key] then g_Botmater_ShotESP.LastProjected[key]=nil end end
-end
-
-ESPShared.Events.Clearers[#ESPShared.Events.Clearers+1]=function(actor)
-    ESPShared.Events.ClearIn(g_Botmater_ShotESP,g_Botmater_ESPPrune,actor)
-end
-
-local g_Botmater_EnemyCounter = {
-    Container = nil, Slot = nil, PlayerBG = nil, BotBG = nil, PlayerText = nil, BotText = nil,
-    Width = 218.4, Height = 33.6, OffsetY = 22.5, FontSize = 13, FontScale = 1.2,
-    _LastPlayers = -1, _LastBots = -1, _PosVec = nil, _LastPosX = nil, _LastPosY = nil,
-    CanvasCenterX = 0.0, CanvasCenterY = 0.0,
-}
-
-local function g_Botmater_CounterTextColor(widget,color)
-    _G.g_vipserver_ESPSetTextColor(widget,color)
-end
-
-local function g_Botmater_CounterCreate()
-    if V1Cleanup.Count>=V1Cleanup.AdmissionLimit then return false end
-    if g_Botmater_EnemyCounter.Container and slua.isValid(g_Botmater_EnemyCounter.Container) then
-        return true
-    end
-    local canvas = g_Botmater_ESPGetCanvas()
-    if not canvas or not g_Botmater_ESPValid(canvas) then return false end
-
-    local W, H = g_Botmater_EnemyCounter.Width, g_Botmater_EnemyCounter.Height
-    local halfW = W * 0.5
-
-    local Container, PlayerBG, BotBG, PlayerText, BotText = nil, nil, nil, nil, nil
-    pcall(function() Container = CGame:NewObjectFromPath("/Script/UMG.CanvasPanel", canvas) end)
-    if not Container or not slua.isValid(Container) then return false end
-    pcall(function() PlayerBG = CGame:NewObjectFromPath("/Script/UMG.Border", Container) end)
-    pcall(function() BotBG = CGame:NewObjectFromPath("/Script/UMG.Border", Container) end)
-    pcall(function() PlayerText = CGame:NewObjectFromPath("/Script/UMG.TextBlock", Container) end)
-    pcall(function() BotText = CGame:NewObjectFromPath("/Script/UMG.TextBlock", Container) end)
-
-    if not PlayerBG or not BotBG or not PlayerText or not BotText
-        or not slua.isValid(PlayerBG) or not slua.isValid(BotBG)
-        or not slua.isValid(PlayerText) or not slua.isValid(BotText) then
-        V1Cleanup.Retire(Container)
-        return false
-    end
-
-    pcall(function()
-        PlayerBG:SetBrushColor(CACHE_COUNTER_PLAYER_BG)
-        PlayerBG:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
-        BotBG:SetBrushColor(CACHE_COUNTER_BOT_BG)
-        BotBG:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
     end)
 
-    local pbgSlot, bbgSlot = nil, nil
-    pcall(function() pbgSlot = Container:AddChildToCanvas(PlayerBG) end)
-    pcall(function() bbgSlot = Container:AddChildToCanvas(BotBG) end)
-    if not pbgSlot or not bbgSlot then
-        V1Cleanup.Retire(Container)
-        return false
-    end
+    local WidgetData = {
+        Container = Widget,
+        NameText = NameText,
+        HealthFill = HealthFill,
+        IsGameWidget = true,
+        IsOriginalProgressBar = bIsOriginalProgressBar,
+        HasChildren = (NameText ~= nil)
+    }
+    return WidgetData
+end
 
+PlayerMapMarker._CanvasScaleX = 1.0
+PlayerMapMarker._CanvasScaleY = 1.0
+PlayerMapMarker._CanvasOffsetX = 0.0
+PlayerMapMarker._CanvasOffsetY = 0.0
+
+function PlayerMapMarker.UpdateCanvasTransform(PC)
+    if not PlayerMapMarker.ESPCanvas or not Game:IsValid(PlayerMapMarker.ESPCanvas) then return end
+    local success = false
     pcall(function()
-        pbgSlot:SetAutoSize(false)
-        pbgSlot:SetPosition(g_Botmater_ESPV2(0, 0))
-        pbgSlot:SetSize(g_Botmater_ESPV2(halfW, H))
-        pbgSlot:SetZOrder(0)
-        bbgSlot:SetAutoSize(false)
-        bbgSlot:SetPosition(g_Botmater_ESPV2(halfW, 0))
-        bbgSlot:SetSize(g_Botmater_ESPV2(halfW, H))
-        bbgSlot:SetZOrder(0)
+        local SBL = SlateBlueprintLibrary
+        if SBL and SBL.AbsoluteToLocal then
+            local cg = PlayerMapMarker.ESPCanvas:GetCachedGeometry()
+            if cg then
+                local pt0 = SBL.AbsoluteToLocal(cg, FVector2D and FVector2D(0, 0) or {X=0, Y=0})
+                local pt1 = SBL.AbsoluteToLocal(cg, FVector2D and FVector2D(100, 100) or {X=100, Y=100})
+                if pt0 and pt1 then
+                    PlayerMapMarker._CanvasScaleX = (pt1.X - pt0.X) / 100
+                    PlayerMapMarker._CanvasScaleY = (pt1.Y - pt0.Y) / 100
+                    PlayerMapMarker._CanvasOffsetX = pt0.X
+                    PlayerMapMarker._CanvasOffsetY = pt0.Y
+                    success = true
+                end
+            end
+        end
     end)
 
-    pcall(function()
-        PlayerText:SetText("REAL: 0")
-        BotText:SetText("BOT: 0")
-        _G.g_vipserver_ESPSetFont(PlayerText,g_Botmater_EnemyCounter.FontSize,0)
-        _G.g_vipserver_ESPSetFont(BotText,g_Botmater_EnemyCounter.FontSize,0)
-        local scale=g_Botmater_EnemyCounter.FontScale
-        PlayerText:SetRenderTransformPivot(g_Botmater_ESPV2(0.5,0.5))
-        BotText:SetRenderTransformPivot(g_Botmater_ESPV2(0.5,0.5))
-        PlayerText:SetRenderScale(g_Botmater_ESPV2(scale,scale))
-        BotText:SetRenderScale(g_Botmater_ESPV2(scale,scale))
-        PlayerText:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
-        BotText:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
-    end)
-
-    g_Botmater_CounterTextColor(PlayerText, CACHE_COUNTER_PLAYER_TEXT)
-    g_Botmater_CounterTextColor(BotText, CACHE_COUNTER_BOT_TEXT)
-
-    local ptSlot, btSlot = nil, nil
-    pcall(function() ptSlot = Container:AddChildToCanvas(PlayerText) end)
-    pcall(function() btSlot = Container:AddChildToCanvas(BotText) end)
-    if ptSlot then
+    if not success then
         pcall(function()
-            ptSlot:SetAutoSize(true)
-            ptSlot:SetAlignment(g_Botmater_ESPV2(0.5, 0.5))
-            ptSlot:SetPosition(g_Botmater_ESPV2(halfW * 0.5, H * 0.5))
-            ptSlot:SetZOrder(2)
-        end)
-    end
-    if btSlot then
-        pcall(function()
-            btSlot:SetAutoSize(true)
-            btSlot:SetAlignment(g_Botmater_ESPV2(0.5, 0.5))
-            btSlot:SetPosition(g_Botmater_ESPV2(halfW + halfW * 0.5, H * 0.5))
-            btSlot:SetZOrder(2)
+            local WLL = WidgetLayoutLibrary
+            if WLL and WLL.ScreenToWidgetLocal then
+                local cg = PlayerMapMarker.ESPCanvas:GetCachedGeometry()
+                if cg then
+                    local pt0 = FVector2D and FVector2D(0, 0) or {X=0, Y=0}
+                    local pt1 = FVector2D and FVector2D(0, 0) or {X=0, Y=0}
+                    WLL.ScreenToWidgetLocal(PC, cg, FVector2D and FVector2D(0, 0) or {X=0, Y=0}, pt0)
+                    WLL.ScreenToWidgetLocal(PC, cg, FVector2D and FVector2D(100, 100) or {X=100, Y=100}, pt1)
+                    PlayerMapMarker._CanvasScaleX = (pt1.X - pt0.X) / 100
+                    PlayerMapMarker._CanvasScaleY = (pt1.Y - pt0.Y) / 100
+                    PlayerMapMarker._CanvasOffsetX = pt0.X
+                    PlayerMapMarker._CanvasOffsetY = pt0.Y
+                    success = true
+                end
+            end
         end)
     end
 
-    local mainSlot = nil
-    pcall(function() mainSlot = canvas:AddChildToCanvas(Container) end)
-    if not mainSlot then
-        V1Cleanup.Retire(Container)
-        return false
+    if not success then
+        local scale = 1.0
+        local WLL = WidgetLayoutLibrary
+        if WLL and WLL.GetViewportScale then scale = WLL.GetViewportScale(PC) or 1.0 end
+        PlayerMapMarker._CanvasScaleX = 1.0 / scale
+        PlayerMapMarker._CanvasScaleY = 1.0 / scale
+        PlayerMapMarker._CanvasOffsetX = 0
+        PlayerMapMarker._CanvasOffsetY = 0
     end
+end
+
+function PlayerMapMarker.ScreenPixelToCanvasLocal(PC, ScreenPixelPos)
+    if not ScreenPixelPos then return FVector2D and FVector2D(0, 0) or {X=0, Y=0} end
+    local scaleX = PlayerMapMarker._CanvasScaleX or 1.0
+    local scaleY = PlayerMapMarker._CanvasScaleY or 1.0
+    local offsetX = PlayerMapMarker._CanvasOffsetX or 0
+    local offsetY = PlayerMapMarker._CanvasOffsetY or 0
+    return (FVector2D and FVector2D(ScreenPixelPos.X * scaleX + offsetX, ScreenPixelPos.Y * scaleY + offsetY)) or {X = ScreenPixelPos.X * scaleX + offsetX, Y = ScreenPixelPos.Y * scaleY + offsetY}
+end
+
+function PlayerMapMarker.ProjectWorldToCanvasLocal(PC, WorldLoc)
+    if not IsValid(PC) or not WorldLoc then return false, (FVector2D and FVector2D(0, 0) or {X=0, Y=0}) end
+    local ScreenPixelPos = FVector2D and FVector2D(0, 0) or {X=0, Y=0}
+    local bOK = false
     pcall(function()
-        mainSlot:SetAutoSize(false)
-        mainSlot:SetSize(g_Botmater_ESPV2(W, H))
-        mainSlot:SetZOrder(50)
+        local res = PC:ProjectWorldLocationToScreen(WorldLoc, ScreenPixelPos, true)
+        if res == true or res == 1 or (ScreenPixelPos and (ScreenPixelPos.X ~= 0 or ScreenPixelPos.Y ~= 0)) then bOK = true end
     end)
+    if not bOK or not ScreenPixelPos or (ScreenPixelPos.X == 0 and ScreenPixelPos.Y == 0) then return false, (FVector2D and FVector2D(0, 0) or {X=0, Y=0}) end
+    local CanvasLocalPos = PlayerMapMarker.ScreenPixelToCanvasLocal(PC, ScreenPixelPos)
+    return true, CanvasLocalPos
+end
 
-    g_Botmater_EnemyCounter.Container = Container
-    g_Botmater_EnemyCounter.Slot = mainSlot
-    g_Botmater_EnemyCounter.PlayerBG = PlayerBG
-    g_Botmater_EnemyCounter.BotBG = BotBG
-    g_Botmater_EnemyCounter.PlayerText = PlayerText
-    g_Botmater_EnemyCounter.BotText = BotText
-    g_Botmater_EnemyCounter._LastPlayers = -1
-    g_Botmater_EnemyCounter._LastBots = -1
-    g_Botmater_EnemyCounter._PosVec = nil
-    g_Botmater_EnemyCounter._LastPosX = nil
-    g_Botmater_EnemyCounter._LastPosY = nil
+function PlayerMapMarker.GetDynamicViewportSize(PC)
+    local width, height = 0, 0
+    if PlayerMapMarker.ESPCanvas and Game:IsValid(PlayerMapMarker.ESPCanvas) then
+        pcall(function()
+            local cg = PlayerMapMarker.ESPCanvas:GetCachedGeometry()
+            if cg and cg.GetLocalSize then
+                local sz = cg:GetLocalSize()
+                if sz and sz.X and sz.X > 200 then width = sz.X height = sz.Y end
+            end
+        end)
+    end
+    if width > 200 then return width, height end
+    pcall(function()
+        local WLL = WidgetLayoutLibrary
+        if WLL and WLL.GetViewportSize then
+            local sz = WLL.GetViewportSize(PC or PlayerMapMarker.GetMyPlayerController())
+            if sz and sz.X and sz.X > 200 then width = sz.X height = sz.Y end
+        end
+    end)
+    if width > 200 then
+        pcall(function()
+            local WLL = WidgetLayoutLibrary
+            if WLL and WLL.GetViewportScale then
+                local scale = WLL.GetViewportScale(PC or PlayerMapMarker.GetMyPlayerController())
+                if scale and type(scale) == "number" and scale > 0 and scale ~= 1.0 then width = width / scale height = height / scale end
+            end
+        end)
+        return width, height
+    end
+    return PlayerMapMarker._cachedViewportW or 1920, PlayerMapMarker._cachedViewportH or 1080
+end
 
-    pcall(function() Container:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+function PlayerMapMarker.UpdateESPPositionWithPC(Widget, WorldLoc, PC, CanvasPos)
+    if not Widget or not IsValid(PC) then return false end
+    local Container = Widget.Container or Widget
+    local bOnScreen = true
+    if not CanvasPos then
+        if not WorldLoc then return false end
+        bOnScreen, CanvasPos = PlayerMapMarker.ProjectWorldToCanvasLocal(PC, WorldLoc)
+    end
+
+    if not bOnScreen then pcall(function() Container:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end) return false end
+
+    pcall(function()
+        if PlayerMapMarker.ESPCanvas and Game:IsValid(PlayerMapMarker.ESPCanvas) then
+            local ptr = tostring(Container)
+            local Slot = PlayerMapMarker.ESPWidgetPtrs[ptr]
+
+            if not Slot or not slua.isValid(Slot) or type(Slot) == "boolean" then
+                local addedSlot = PlayerMapMarker.ESPCanvas:AddChildToCanvas(Container)
+                if addedSlot and slua.isValid(addedSlot) then
+                    Slot = addedSlot
+                    PlayerMapMarker.ESPWidgetPtrs[ptr] = addedSlot
+                    if type(Widget) == "table" then Widget.Slot = addedSlot end
+                    pcall(function() Slot:SetAutoSize(true) end)
+                    pcall(function() Slot.bAutoSize = true end)
+                    local align = FVector2D and FVector2D(0.5, 1.0) or {X=0.5, Y=1.0}
+                    pcall(function() Slot.Alignment = align end)
+                    pcall(function() Slot:SetAlignment(align) end)
+                    pcall(function() Slot:SetAlignment(0.5, 1.0) end)
+                    pcall(function() Slot:SetZOrder(PlayerMapMarker.ESPWidgetZOrder or 20) end)
+                end
+            end
+
+            -- [FIX VIP] Xóa vệt đen trên đầu khi tắt hết UI
+            local bShowAnyUI = _G.LexusConfig.Esp9_Name or _G.LexusConfig.Esp9_Distance or _G.LexusConfig.Esp9_HP or _G.LexusConfig.Esp9_Team or _G.LexusConfig.Esp9_Weapon
+            if bShowAnyUI then
+                Container:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
+            else
+                Container:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed)
+            end
+            
+            if not Widget._OffsetResetDone then
+                pcall(function() Container:SetRenderTranslation(FVector2D and FVector2D(0.0, 0.0) or {X=0, Y=0}) end)
+                
+                -- [SIZE 85% UI UE4] Tăng size to hơn một chút cho dễ nhìn (Gốc là 1.0, cũ là 0.7)
+                pcall(function() Container:SetRenderScale(FVector2D and FVector2D(0.90, 0.90) or {X=0.90, Y=0.90}) end)
+                
+                if Widget and type(Widget) == "table" then
+                    if Widget.NameText and slua.isValid(Widget.NameText) then pcall(function() Widget.NameText:SetRenderTranslation(FVector2D and FVector2D(0.0, 0.0) or {X=0, Y=0}) end) end
+                    if Widget.HealthFill and slua.isValid(Widget.HealthFill) then pcall(function() Widget.HealthFill:SetRenderTranslation(FVector2D and FVector2D(0.0, 0.0) or {X=0, Y=0}) end) end
+                end
+                pcall(function() Container.RenderTransformPivot = FVector2D and FVector2D(0.5, 1.0) or {X=0.5, Y=1.0} end)
+                pcall(function() Container:SetRenderTransformPivot(FVector2D and FVector2D(0.5, 1.0) or {X=0.5, Y=1.0}) end)
+                Widget._OffsetResetDone = true
+            end
+
+            if not Slot or not slua.isValid(Slot) or Slot == PlayerMapMarker.ESPCanvas then
+                if Widget and type(Widget) == "table" and Widget.Slot and slua.isValid(Widget.Slot) then Slot = Widget.Slot
+                elseif Container.Slot and slua.isValid(Container.Slot) then Slot = Container.Slot end
+            end
+
+            if Slot and slua.isValid(Slot) and Slot ~= PlayerMapMarker.ESPCanvas then
+                local finalX = CanvasPos.X + (PlayerMapMarker.ESPAnchorOffsetX or 0)
+                local finalY = CanvasPos.Y + (PlayerMapMarker.ESPAnchorOffsetY or 0)
+                if Widget and type(Widget) == "table" then
+                    if not Widget._CachedPosVec then Widget._CachedPosVec = FVector2D and FVector2D(finalX, finalY) or {X=finalX, Y=finalY}
+                    else Widget._CachedPosVec.X = finalX Widget._CachedPosVec.Y = finalY end
+                    pcall(function() Slot:SetPosition(Widget._CachedPosVec) end)
+                else
+                    pcall(function() Slot:SetPosition(FVector2D and FVector2D(finalX, finalY) or {X=finalX, Y=finalY}) end)
+                end
+            end
+        end
+    end)
     return true
 end
 
-local function g_Botmater_CounterUpdatePosition(pc)
-    local slot = g_Botmater_EnemyCounter.Slot
-    if not slot or not slua.isValid(slot) then return end
-    if not pc or not g_Botmater_ESPValid(pc) then return end
+function PlayerMapMarker.UpdateESPText(Widget, Text)
+    if not Widget then return end
+    if Widget._LastESPText == Text then return end
+    Widget._LastESPText = Text
 
-    local canvasW, canvasH = g_Botmater_ESPGetCanvasLocalSize()
-    if not canvasW or not canvasH then
-        local vw, vh = g_Botmater_ESPViewport(pc)
-        if not vw or vw <= 200 then return end
-        local sx = g_Botmater_ShotESP.CanvasScaleX or 1.0
-        local sy = g_Botmater_ShotESP.CanvasScaleY or 1.0
-        local ox = g_Botmater_ShotESP.CanvasOffsetX or 0.0
-        local oy = g_Botmater_ShotESP.CanvasOffsetY or 0.0
-        canvasW = (vw * sx) - ox
-        canvasH = (vh * sy) - oy
-    end
-
-    if not canvasW or not canvasH then return end
-
-    local canvasCenterX = canvasW * 0.5
-    local canvasCenterY = g_Botmater_EnemyCounter.OffsetY
-
-    local x = canvasCenterX - g_Botmater_EnemyCounter.Width * 0.5
-    local y = canvasCenterY
-
-    g_Botmater_EnemyCounter.CanvasCenterX = canvasCenterX
-    g_Botmater_EnemyCounter.CanvasCenterY = canvasCenterY + g_Botmater_EnemyCounter.Height * 0.5
-
-    local lx, ly = g_Botmater_EnemyCounter._LastPosX, g_Botmater_EnemyCounter._LastPosY
-    if lx ~= nil and ly ~= nil and math.abs(lx - x) < 0.1 and math.abs(ly - y) < 0.1 then return end
-    g_Botmater_EnemyCounter._PosVec = g_Botmater_ESPV2(x, y)
-    local ok = pcall(function() slot:SetPosition(g_Botmater_EnemyCounter._PosVec) end)
-    if ok then
-        g_Botmater_EnemyCounter._LastPosX = x
-        g_Botmater_EnemyCounter._LastPosY = y
-    end
-end
-
-local function g_Botmater_GetLineOrigin(pc)
-    if _G.g_Botmater_ESPOptions.EnemyCounter then
-        g_Botmater_CounterUpdatePosition(pc)
-        return g_Botmater_ESPV2(g_Botmater_EnemyCounter.CanvasCenterX,g_Botmater_EnemyCounter.CanvasCenterY+g_Botmater_EnemyCounter.Height*0.5)
-    end
-    local width=g_Botmater_ESPGetCanvasLocalSize()
-    if not width then
-        local vw=g_Botmater_ESPViewport(pc)
-        width=(vw or 2400)*g_Botmater_ShotESP.CanvasScaleX+g_Botmater_ShotESP.CanvasOffsetX
-    end
-    local top=g_Botmater_EnemyCounter.OffsetY
-    return g_Botmater_ESPV2(width*0.5,top+g_Botmater_EnemyCounter.Height)
-end
-
-local function g_Botmater_CounterSetCounts(realCount, botCount)
-    realCount = tonumber(realCount) or 0
-    botCount = tonumber(botCount) or 0
-    if g_Botmater_EnemyCounter._LastPlayers ~= realCount
-        and g_Botmater_EnemyCounter.PlayerText and slua.isValid(g_Botmater_EnemyCounter.PlayerText) then
-        local ok, applied = pcall(function()
-            return g_Botmater_EnemyCounter.PlayerText:SetText(string.format("REAL: %d", realCount)) ~= false
-        end)
-        if ok and applied then g_Botmater_EnemyCounter._LastPlayers = realCount end
-    end
-    if g_Botmater_EnemyCounter._LastBots ~= botCount
-        and g_Botmater_EnemyCounter.BotText and slua.isValid(g_Botmater_EnemyCounter.BotText) then
-        local ok, applied = pcall(function()
-            return g_Botmater_EnemyCounter.BotText:SetText(string.format("BOT: %d", botCount)) ~= false
-        end)
-        if ok and applied then g_Botmater_EnemyCounter._LastBots = botCount end
-    end
-end
-
-local function g_Botmater_CounterStart(pc)
-    if not g_Botmater_CounterCreate() then return end
-    pcall(function()
-        g_Botmater_EnemyCounter.Container:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
-    end)
-    g_Botmater_CounterUpdatePosition(pc)
-end
-
-local function g_Botmater_CounterStop()
-    local container = g_Botmater_EnemyCounter.Container
-    g_Botmater_EnemyCounter.Container = nil
-    g_Botmater_EnemyCounter.Slot = nil
-    g_Botmater_EnemyCounter.PlayerBG = nil
-    g_Botmater_EnemyCounter.BotBG = nil
-    g_Botmater_EnemyCounter.PlayerText = nil
-    g_Botmater_EnemyCounter.BotText = nil
-    g_Botmater_EnemyCounter._LastPlayers = -1
-    g_Botmater_EnemyCounter._LastBots = -1
-    g_Botmater_EnemyCounter._PosVec = nil
-    g_Botmater_EnemyCounter._LastPosX = nil
-    g_Botmater_EnemyCounter._LastPosY = nil
-    g_Botmater_EnemyCounter.CanvasCenterX = 0.0
-    g_Botmater_EnemyCounter.CanvasCenterY = 0.0
-    if g_Botmater_ESPValid(container) then
-        V1Cleanup.Retire(container)
-    end
-end
-
--- [VIS CHECK CACHE] FPS Drop rokne ke liye
-local _V1VisCache = setmetatable({}, {__mode = "k"})
-
-local function g_Botmater_ESPRenderActor(item,pc,opt,origin,now)
-    local state=g_Botmater_ShotESP
-    local c,key,isBot=item.Character,item.Key,item.IsBot
-    local head,feet,onScreen,reason=ESPShared.Events.Project(pc,c,state)
-    if not onScreen then
-        local last=state.LastProjected[key]
-        if reason=="unavailable" and last and now>=last and now-last<=0.08 then
-            state.Active[key]=true
+    local function applyTextAndCenter(w, txt)
+        if not w or not slua.isValid(w) then return end
+        
+        -- Nếu chữ rỗng (do người chơi đã tắt Tên & Khoảng cách) thì ẨN Widget đi
+        if txt == "" then
+            pcall(function() w:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
+            return
         else
-            state.LastProjected[key]=nil
+            pcall(function() w:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+        end
+
+        pcall(function() w:SetText(txt) end)
+        -- ÉP MÀU CAM CHO CHỮ & SỐ MÉT 
+        pcall(function()
+            local FSlateColor = import("SlateColor") or import("/Script/SlateCore.SlateColor")
+            local orangeColor = FLinearColor and FLinearColor(1.0, 1.0, 1.0, 1.0) or {R=255, G=255, B=255, A=255}
+            if w.SetColorAndOpacity then
+                if FSlateColor then w:SetColorAndOpacity(FSlateColor(orangeColor)) else w:SetColorAndOpacity(orangeColor) end
+            end
+        end)
+        pcall(function() if w.SetJustification then w:SetJustification(1) end end)
+        pcall(function() local slot = w.Slot if slot and slot.SetHorizontalAlignment then slot:SetHorizontalAlignment(1) end end)
+        pcall(function() w:SetRenderTranslation(FVector2D and FVector2D(PlayerMapMarker.ESPTextOffsetX or 0, PlayerMapMarker.ESPTextOffsetY or 0) or {X=PlayerMapMarker.ESPTextOffsetX or 0, Y=PlayerMapMarker.ESPTextOffsetY or 0}) end)
+    end
+
+    if Widget.NameText and slua.isValid(Widget.NameText) then applyTextAndCenter(Widget.NameText, Text) end
+    if Widget.IsGameWidget and Widget.Container then
+        pcall(function()
+            local W = Widget.Container
+            if W and slua.isValid(W) then
+                if W.SetPlayerName then
+                    local Name = Text
+                    local idx = string.find(Text, " %[")
+                    if idx then Name = string.sub(Text, 1, idx - 1) end
+                    W:SetPlayerName(Name)
+                end
+                applyTextAndCenter(W.TextBlock_TeamName, Text)
+                applyTextAndCenter(W.TextBlock_PlayerName, Text)
+
+                pcall(function()
+                    if not Widget._CachedVBChildren then
+                        local list = {}
+                        local VB = PlayerMapMarker._FindNamedWidgetInTree(W, "VerticalBox_0", 8)
+                        if VB and slua.isValid(VB) and VB.GetChildrenCount then
+                            local nChildren = VB:GetChildrenCount()
+                            for i = 0, nChildren - 1 do
+                                local child = VB:GetChildAt(i)
+                                if child and slua.isValid(child) and child.SetText then table.insert(list, child) end
+                            end
+                        end
+                        Widget._CachedVBChildren = list
+                    end
+                    for _, child in ipairs(Widget._CachedVBChildren) do applyTextAndCenter(child, Text) end
+                end)
+
+                pcall(function()
+                    if not Widget._CachedHBChildren then
+                        local list = {}
+                        local HB = PlayerMapMarker._FindNamedWidgetInTree(W, "HorizontalBox_TeamName", 8)
+                        if HB and slua.isValid(HB) and HB.GetChildrenCount then
+                            local nChildren = HB:GetChildrenCount()
+                            for i = 0, nChildren - 1 do
+                                local child = HB:GetChildAt(i)
+                                if child and slua.isValid(child) and child.SetText then table.insert(list, child) end
+                            end
+                        end
+                        Widget._CachedHBChildren = list
+                    end
+                    for _, child in ipairs(Widget._CachedHBChildren) do applyTextAndCenter(child, Text) end
+                end)
+            end
+        end)
+    end
+end
+
+function PlayerMapMarker.UpdateESPHealth(Widget, pct)
+    if not Widget then return end
+    -- Xóa dòng Cache LastPct để nó ép update liên tục khi bạn gạt công tắc
+    Widget.LastPct = pct
+
+    local bShowHP = _G.LexusConfig.Esp9_HP
+
+    if PlayerMapMarker.bForceSwitcherIndexEveryUpdate and Widget.Container then
+        pcall(function()
+            local W = Widget.Container
+            if W and slua.isValid(W) then
+                if W.WidgetSwitcher_Type and slua.isValid(W.WidgetSwitcher_Type) then pcall(function() if W.WidgetSwitcher_Type.SetActiveWidgetIndex then W.WidgetSwitcher_Type:SetActiveWidgetIndex(PlayerMapMarker.HPWidgetSwitcherTypeIndex) end end) end
+                if W.WidgetSwitcher_Type2 and slua.isValid(W.WidgetSwitcher_Type2) then pcall(function() if W.WidgetSwitcher_Type2.SetActiveWidgetIndex then W.WidgetSwitcher_Type2:SetActiveWidgetIndex(PlayerMapMarker.HPWidgetSwitcherType2Index) end end) end
+                
+                -- Cập nhật ẩn/hiện Box chứa thanh máu
+                if W.SizeBox_HP and slua.isValid(W.SizeBox_HP) then 
+                    if bShowHP then
+                        W.SizeBox_HP:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
+                    else
+                        W.SizeBox_HP:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed)
+                    end
+                end
+            end
+        end)
+    end
+
+    -- Chặn đoạn code cập nhật màu bên dưới nếu công tắc tắt
+    if not bShowHP then return end
+
+    if Widget.HealthFill then
+        local bValid = false
+        pcall(function() bValid = slua.isValid(Widget.HealthFill) end)
+        if bValid then
+            local bHasSetPercent = false
+            pcall(function() bHasSetPercent = (Widget.HealthFill.SetPercent ~= nil) end)
+            if not bHasSetPercent then
+                local PB = PlayerMapMarker.FindProgressBarInWidget(Widget.HealthFill, 0, 5)
+                if PB and slua.isValid(PB) then Widget.HealthFill = PB else return end
+            end
+
+            pcall(function()
+                if Widget.HealthFill.SetWidgetVisibility then Widget.HealthFill:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end
+                if Widget.HealthFill.SetRenderOpacity then Widget.HealthFill:SetRenderOpacity(1.0) end
+                if Widget.HealthFill.SetPercent then
+                    Widget.HealthFill:SetPercent(pct)
+                    
+                    -- [FIX VIP] Xóa bỏ rào cản IsOriginalProgressBar để ÉP MÀU mọi lúc
+                    local color
+                    if pct > 0.5 then 
+                        -- Máu nhiều: Xanh Lá Cây
+                        color = FLinearColor and FLinearColor(0.0, 1.0, 0.0, 1.0) or {R=0,G=255,B=0,A=255}
+                    elseif pct > 0.25 then 
+                        -- Nửa máu: Cam/Vàng
+                        color = FLinearColor and FLinearColor(1.0, 0.5, 0.0, 1.0) or {R=255,G=128,B=0,A=255}
+                    else 
+                        -- Yếu máu: Đỏ
+                        color = FLinearColor and FLinearColor(1.0, 0.0, 0.0, 1.0) or {R=255,G=0,B=0,A=255} 
+                    end
+                    
+                    -- 1. Ép màu bằng hàm chuẩn
+                    if Widget.HealthFill.SetFillColorAndOpacity then 
+                        Widget.HealthFill:SetFillColorAndOpacity(color) 
+                    end
+                    
+                    -- 2. Ép màu sâu vào Style (Khắc phục triệt để lỗi màu trắng xám của UI gốc UE4)
+                    pcall(function()
+                        if Widget.IsOriginalProgressBar then
+                            local style = Widget.HealthFill.WidgetStyle
+                            if style and style.FillImage then
+                                style.FillImage.TintColor = color
+                                Widget.HealthFill:SetWidgetStyle(style)
+                            end
+                        end
+                    end)
+                end
+            end)
         end
         return
     end
-    local anchor=head or feet
-    if not anchor then return end
-    state.Active[key]=true;state.LastProjected[key]=now
+end
+
+function PlayerMapMarker.RemoveESPWidget(Widget, KeyStr)
+    if not Widget then return end
+    local Container = Widget.Container or Widget
+    pcall(function()
+        local ptr = tostring(Container)
+        PlayerMapMarker.ESPWidgetPtrs[ptr] = nil
+        Container:RemoveFromParent()
+        Container:ConditionalBeginDestroy()
+    end)
+    if KeyStr then
+        PlayerMapMarker.RemoveSnapLine(KeyStr)
+        if PlayerMapMarker.RemoveSkeletonLines then
+            PlayerMapMarker.RemoveSkeletonLines(KeyStr)
+        end
+    end
+end
+
+function PlayerMapMarker.CreateSnapLine()
+    if not PlayerMapMarker.ESPCanvas or not Game:IsValid(PlayerMapMarker.ESPCanvas) then return nil end
+    local Border = nil
+    pcall(function() Border = CGame:NewObjectFromPath("/Script/UMG.Border", PlayerMapMarker.ESPCanvas) end)
+    if not Border or not slua.isValid(Border) then return nil end
+
+    local color = PlayerMapMarker.SnapLineColor or (FLinearColor and FLinearColor(1.0, 1.0, 1.0, PlayerMapMarker.SnapLineOpacity or 0.7) or {R=1,G=1,B=1,A=PlayerMapMarker.SnapLineOpacity or 0.7})
+    pcall(function() Border:SetBrushColor(color) end)
+    pcall(function() Border:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+    pcall(function() Border.RenderTransformPivot = FVector2D and FVector2D(0.0, 0.5) or {X=0,Y=0.5} end)
+    pcall(function() Border:SetRenderTransformPivot(FVector2D and FVector2D(0.0, 0.5) or {X=0,Y=0.5}) end)
+
+    local Slot = nil
+    pcall(function()
+        Slot = PlayerMapMarker.ESPCanvas:AddChildToCanvas(Border)
+        if Slot then Slot:SetAutoSize(false) Slot:SetZOrder(1) end
+    end)
+    return { Widget = Border, Slot = Slot }
+end
+
+function PlayerMapMarker.GetSnapLineStartPos(PC)
+    local screenPixelW, screenPixelH = 0, 0
+    local scale = 1.0
+
+    pcall(function()
+        if PC and PC.GetViewportSize then
+            local vs = FVector2D and FVector2D(0, 0) or {X=0,Y=0}
+            PC:GetViewportSize(vs)
+            if vs and vs.X and vs.X > 200 then screenPixelW = vs.X screenPixelH = vs.Y end
+        end
+    end)
+    if screenPixelW <= 200 then
+        pcall(function()
+            local WLL = WidgetLayoutLibrary
+            if WLL and WLL.GetViewportSize then
+                local vs = WLL.GetViewportSize(PC)
+                if vs and vs.X and vs.X > 200 then screenPixelW = vs.X screenPixelH = vs.Y end
+            end
+        end)
+    end
+    pcall(function()
+        local WLL = WidgetLayoutLibrary
+        if WLL and WLL.GetViewportScale then
+            local s = WLL.GetViewportScale(PC)
+            if s and type(s) == "number" and s > 0 then scale = s end
+        end
+    end)
+    if screenPixelW <= 200 then
+        screenPixelW = (PlayerMapMarker._cachedViewportW or 1920) * scale
+        screenPixelH = (PlayerMapMarker._cachedViewportH or 1080) * scale
+    end
+
+    if not PlayerMapMarker._CachedTopCenterPixel then PlayerMapMarker._CachedTopCenterPixel = FVector2D and FVector2D(0, 0) or {X=0,Y=0} end
+    PlayerMapMarker._CachedTopCenterPixel.X = screenPixelW / 2.0
+    PlayerMapMarker._CachedTopCenterPixel.Y = (PlayerMapMarker.SnapLineOriginY or 50) * scale
+
+    local fromCanvasPos = PlayerMapMarker.ScreenPixelToCanvasLocal(PC, PlayerMapMarker._CachedTopCenterPixel)
+    local fromX = fromCanvasPos.X + (PlayerMapMarker.SnapLineOriginOffsetX or 0)
+    local fromY = fromCanvasPos.Y
+
+    return fromX, fromY
+end
+
+function PlayerMapMarker.UpdateSnapLine(KeyStr, CanvasPos, bOnScreen, fromX, fromY, Character, PC)
+    if not PlayerMapMarker.bUseSnapLines then return end
+    if not PlayerMapMarker.ESPCanvas or not Game:IsValid(PlayerMapMarker.ESPCanvas) then return end
+
+    local LineData = PlayerMapMarker.SnapLineWidgets[KeyStr]
+
+    if not bOnScreen or not CanvasPos or not IsValid(Character) or not IsValid(PC) then
+        if LineData and LineData.Widget and slua.isValid(LineData.Widget) then
+            pcall(function() LineData.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
+        end
+        return
+    end
+
+    local bIsNew = false
+    if not LineData then
+        LineData = PlayerMapMarker.CreateSnapLine()
+        if not LineData or not LineData.Widget or not LineData.Slot then return end
+        PlayerMapMarker.SnapLineWidgets[KeyStr] = LineData
+        bIsNew = true
+    end
+
+    local Widget = LineData.Widget
+    local Slot = LineData.Slot
+
+    pcall(function() Widget:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
     
-    -- ========================================================
-    -- [VISIBILITY CHECK LOGIC] START
-    -- ========================================================
-    local isVisible = true
-    if not isBot then
-        local curTime = os.clock()
-        local cached = _V1VisCache[c]
-        -- Har 0.2 second me check karega taake lag na ho
-        if not cached or (curTime - cached.time) > 0.2 then
-            local hidden = true
+    if not LineData._PivotSet then
+        pcall(function() Widget.RenderTransformPivot = FVector2D and FVector2D(0.0, 0.5) or {X=0,Y=0.5} end)
+        pcall(function() Widget:SetRenderTransformPivot(FVector2D and FVector2D(0.0, 0.5) or {X=0,Y=0.5}) end)
+        LineData._PivotSet = true
+    end
+
+    -- [NEW] CHECK VISIBILITY & APPLY DYNAMIC COLOR FOR SNAPLINE
+    local bTargetVisible = PlayerMapMarker.IsPlayerVisible(PC, Character)
+    local lineColor = bTargetVisible and (PlayerMapMarker.SnapLineVisibleColor or FLinearColor(0.0, 1.0, 0.0, 0.8)) or (PlayerMapMarker.SnapLineCoverColor or FLinearColor(0.9, 0.0, 0.0, 0.6))
+    
+    local cData = _G.LexusState.CustomTextData or {}
+    local visColorID = cData.Esp9_LineVisColor or 2
+    local hidColorID = cData.Esp9_LineHidColor or 1
+    local currentLineColorHash = tostring(bTargetVisible) .. "_" .. visColorID .. "_" .. hidColorID
+
+    if LineData._cachedColorHash ~= currentLineColorHash then
+        pcall(function() Widget:SetBrushColor(lineColor) end)
+        LineData._cachedColorHash = currentLineColorHash
+    end
+
+    local toX = CanvasPos.X + (PlayerMapMarker.SnapLineHeadOffsetX or 0)
+    local toY = CanvasPos.Y + (PlayerMapMarker.SnapLineHeadOffsetY or 0)
+    local dx = toX - fromX
+    local dy = toY - fromY
+    local length = math.sqrt(dx * dx + dy * dy)
+    local thickness = PlayerMapMarker.SnapLineThickness or 1.5
+
+    local angle_rad = (math.atan2 and math.atan2(dy, dx)) or math.atan(dy, dx)
+    local angle = angle_rad * 57.29577951308232
+
+    -- [TỐI ƯU FPS] Thêm Threshold cho Snapline, KHÔNG bắt UI vẽ lại nếu địch chỉ nhích vài pixel
+    local threshold = 2.0
+    LineData.lastToX = LineData.lastToX or -999
+    LineData.lastToY = LineData.lastToY or -999
+    
+    if math.abs(toX - LineData.lastToX) > threshold or math.abs(toY - LineData.lastToY) > threshold then
+        LineData.lastToX = toX
+        LineData.lastToY = toY
+
+        if not LineData._CachedPosVec then
+            LineData._CachedPosVec = FVector2D and FVector2D(fromX, fromY - thickness / 2.0) or {X=fromX, Y=fromY - thickness / 2.0}
+            LineData._CachedSizeVec = FVector2D and FVector2D(length, thickness) or {X=length, Y=thickness}
+        else
+            LineData._CachedPosVec.X = fromX ; LineData._CachedPosVec.Y = fromY - thickness / 2.0
+            LineData._CachedSizeVec.X = length ; LineData._CachedSizeVec.Y = thickness
+        end
+
+        pcall(function() 
+            Slot:SetPosition(LineData._CachedPosVec) 
+            Slot:SetSize(LineData._CachedSizeVec)
+            if bIsNew then Slot:SetZOrder(1) end
+        end)
+        pcall(function() Widget:SetRenderAngle(angle) end)
+    end
+end
+
+function PlayerMapMarker.RemoveSnapLine(KeyStr)
+    local LineData = PlayerMapMarker.SnapLineWidgets[KeyStr]
+    if LineData and LineData.Widget and slua.isValid(LineData.Widget) then
+        pcall(function() LineData.Widget:RemoveFromParent() LineData.Widget:ConditionalBeginDestroy() end)
+        PlayerMapMarker.SnapLineWidgets[KeyStr] = nil
+    end
+end
+
+function PlayerMapMarker.ClearAllSnapLines()
+    for KeyStr, LineData in pairs(PlayerMapMarker.SnapLineWidgets) do
+        if LineData and LineData.Widget and slua.isValid(LineData.Widget) then
+            pcall(function() LineData.Widget:RemoveFromParent() LineData.Widget:ConditionalBeginDestroy() end)
+        end
+    end
+    PlayerMapMarker.SnapLineWidgets = {}
+end
+
+-- ====== BẮT ĐẦU: LOGIC SKELETON TỪ CODE MẪU ======
+function PlayerMapMarker.ScreenPixelToCanvasLocalRaw(PC, screenX, screenY)
+    local scaleX = PlayerMapMarker._CanvasScaleX or 1.0
+    local scaleY = PlayerMapMarker._CanvasScaleY or 1.0
+    local offsetX = PlayerMapMarker._CanvasOffsetX or 0
+    local offsetY = PlayerMapMarker._CanvasOffsetY or 0
+    return screenX * scaleX + offsetX, screenY * scaleY + offsetY
+end
+
+function PlayerMapMarker.ProjectWorldToCanvasLocalRaw(PC, WorldLoc)
+    if not IsValid(PC) or not WorldLoc then return false, 0, 0 end
+    if not PlayerMapMarker._tempScreenPixelPos then
+        PlayerMapMarker._tempScreenPixelPos = FVector2D and FVector2D(0, 0) or {X=0, Y=0}
+    end
+    local tempPos = PlayerMapMarker._tempScreenPixelPos
+    local bOK = false
+    pcall(function()
+        local res = PC:ProjectWorldLocationToScreen(WorldLoc, tempPos, true)
+        if res == true or res == 1 then bOK = true end
+    end)
+    if not bOK or (tempPos.X == 0 and tempPos.Y == 0) then return false, 0, 0 end
+    local canvasX, canvasY = PlayerMapMarker.ScreenPixelToCanvasLocalRaw(PC, tempPos.X, tempPos.Y)
+    return true, canvasX, canvasY
+end
+
+function PlayerMapMarker.GetBoneLocationWithFallback(Character, PrimaryBoneName)
+    if not IsValid(Character) or not PrimaryBoneName then return nil end
+    if Character._cachedBoneNames and Character._cachedBoneNames[PrimaryBoneName] then
+        local cachedName = Character._cachedBoneNames[PrimaryBoneName]
+        local loc = nil
+        pcall(function()
+            local Mesh = PlayerMapMarker.GetCharacterMesh(Character)
+            if Mesh and Game:IsValid(Mesh) then
+                if Mesh.GetSocketLocation then loc = Mesh:GetSocketLocation(cachedName)
+                elseif Mesh.GetBoneLocation then loc = Mesh:GetBoneLocation(cachedName) end
+            end
+        end)
+        if loc then return loc end
+    end
+    local fallbacks = PlayerMapMarker.BoneNameFallbacks[PrimaryBoneName] or {PrimaryBoneName}
+    for _, bname in ipairs(fallbacks) do
+        local loc = nil
+        pcall(function()
+            local Mesh = PlayerMapMarker.GetCharacterMesh(Character)
+            if Mesh and Game:IsValid(Mesh) then
+                if Mesh.GetSocketLocation then loc = Mesh:GetSocketLocation(bname)
+                elseif Mesh.GetBoneLocation then loc = Mesh:GetBoneLocation(bname) end
+            end
+        end)
+        if loc then
+            if not Character._cachedBoneNames then Character._cachedBoneNames = {} end
+            Character._cachedBoneNames[PrimaryBoneName] = bname
+            return loc
+        end
+    end
+    return nil
+end
+
+function PlayerMapMarker.IsPlayerVisible(PC, Character)
+    if not IsValid(PC) or not IsValid(Character) then return false end
+    local now = os.clock()
+    -- [TỐI ƯU ESP V2] Tăng Cache Check Tường lên 0.3s/địch. Raycast là tác vụ vật lý NẶNG NHẤT game.
+    if Character._lastVisTime and (now - Character._lastVisTime) < 0.3 then
+        return Character._cachedIsVisible or false
+    end
+    Character._lastVisTime = now
+    local bVis = false
+    pcall(function()
+        if PC.LineOfSightTo then
+            if not PlayerMapMarker._ZeroVector then
+                local VT = FVector or import("/Script/CoreUObject.Vector")
+                if VT then PlayerMapMarker._ZeroVector = VT(0, 0, 0) end
+            end
+            bVis = PC:LineOfSightTo(Character, PlayerMapMarker._ZeroVector, false)
+        end
+    end)
+    if not bVis then
+        local KismetSystemLibrary = import("KismetSystemLibrary")
+        if KismetSystemLibrary and KismetSystemLibrary.LineTraceSingle then
             pcall(function()
-                if slua.isValid(pc) and type(pc.LineOfSightTo) == "function" then
-                    if pc:LineOfSightTo(c) then hidden = false end
-                else
-                    hidden = false -- Fail safe
+                local camMgr = nil
+                local GameplayStatics = import("GameplayStatics")
+                if GameplayStatics and GameplayStatics.GetPlayerCameraManager then
+                    camMgr = GameplayStatics.GetPlayerCameraManager(PC, 0)
+                end
+                local startLoc = camMgr and camMgr:GetCameraLocation() or PlayerMapMarker.GetMyLocation()
+                local headLoc = PlayerMapMarker.GetBoneLocationWithFallback(Character, "head")
+                if startLoc and headLoc then
+                    if not PlayerMapMarker._CachedHitResult then
+                        local HitResultClass = import("HitResult") or import("/Script/Engine.HitResult")
+                        PlayerMapMarker._CachedHitResult = HitResultClass and HitResultClass() or {}
+                    end
+                    local bHit = KismetSystemLibrary.LineTraceSingle(PC, startLoc, headLoc, 0, false, nil, 0, PlayerMapMarker._CachedHitResult, true)
+                    if bHit then
+                        local hitActor = nil
+                        if type(PlayerMapMarker._CachedHitResult.GetActor) == "function" then hitActor = PlayerMapMarker._CachedHitResult:GetActor()
+                        elseif PlayerMapMarker._CachedHitResult.Actor then hitActor = PlayerMapMarker._CachedHitResult.Actor end
+                        if hitActor and (hitActor == Character or (type(hitActor.IsChildOf) == "function" and hitActor:IsChildOf(Character))) then
+                            bVis = true
+                        end
+                    else
+                        bVis = true
+                    end
                 end
             end)
-            _V1VisCache[c] = { hidden = hidden, time = curTime }
-            cached = _V1VisCache[c]
         end
-        isVisible = not cached.hidden
+    end
+    Character._cachedIsVisible = bVis
+    return bVis
+end
+
+function PlayerMapMarker.CreateSkeletonLineWidget()
+    if not PlayerMapMarker.ESPCanvas or not Game:IsValid(PlayerMapMarker.ESPCanvas) then return nil end
+    local Border = nil
+    pcall(function() Border = CGame:NewObjectFromPath("/Script/UMG.Border", PlayerMapMarker.ESPCanvas) end)
+    if not Border or not slua.isValid(Border) then return nil end
+    pcall(function() Border.RenderTransformPivot = FVector2D and FVector2D(0.0, 0.5) or {X=0, Y=0.5} end)
+    pcall(function() Border:SetRenderTransformPivot(FVector2D and FVector2D(0.0, 0.5) or {X=0, Y=0.5}) end)
+    local Slot = nil
+    pcall(function()
+        Slot = PlayerMapMarker.ESPCanvas:AddChildToCanvas(Border)
+        if Slot then Slot:SetAutoSize(false) Slot:SetZOrder(5) end
+    end)
+    return { 
+        Widget = Border, Slot = Slot,
+        posVec = FVector2D and FVector2D(0, 0) or {X=0, Y=0},
+        sizeVec = FVector2D and FVector2D(0, 0) or {X=0, Y=0},
+        lastFromX = -99999, lastFromY = -99999,
+        lastToX = -99999, lastToY = -99999
+    }
+end
+
+function PlayerMapMarker.UpdateSkeletonLines(KeyStr, Character, PC, bVisible, TeamColor, bPlayerOnScreen, charLoc, bTargetVisible)
+    if not PlayerMapMarker.bUseSkeleton then return end
+    if not PlayerMapMarker.ESPCanvas or not Game:IsValid(PlayerMapMarker.ESPCanvas) then return end
+    local PlayerBones = PlayerMapMarker.SkeletonWidgets[KeyStr]
+    if not bVisible or not IsValid(Character) or not IsValid(PC) then
+        if PlayerBones then
+            for _, LineData in ipairs(PlayerBones) do
+                if LineData and LineData.Widget and slua.isValid(LineData.Widget) then
+                    LineData.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed)
+                    LineData.Widget._isSelfHitTestVisible = false
+                end
+            end
+        end
+        return
+    end
+
+    if not charLoc then charLoc = PlayerMapMarker.GetESPLocation(Character) end
+    if not charLoc then return end
+
+    if bPlayerOnScreen == nil then
+        local bOnScreen, _, _ = PlayerMapMarker.ProjectWorldToCanvasLocalRaw(PC, charLoc)
+        bPlayerOnScreen = bOnScreen
+    end
+    if not bPlayerOnScreen then
+        if PlayerBones then
+            for _, LineData in ipairs(PlayerBones) do
+                if LineData and LineData.Widget and slua.isValid(LineData.Widget) then
+                    LineData.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed)
+                    LineData.Widget._isSelfHitTestVisible = false
+                end
+            end
+        end
+        return
+    end
+
+    local dist = 0
+    local myLoc = PlayerMapMarker._CachedMyLoc or PlayerMapMarker.GetMyLocation()
+    if myLoc and charLoc then
+        local dx = (charLoc.X or 0) - (myLoc.X or 0)
+        local dy = (charLoc.Y or 0) - (myLoc.Y or 0)
+        local dz = (charLoc.Z or 0) - (myLoc.Z or 0)
+        dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+    end
+
+    if PlayerMapMarker.SkeletonMaxDistance and PlayerMapMarker.SkeletonMaxDistance > 0 then
+        if dist > PlayerMapMarker.SkeletonMaxDistance then
+            if PlayerBones then
+                for _, LineData in ipairs(PlayerBones) do
+                    if LineData and LineData.Widget and slua.isValid(LineData.Widget) then
+                        LineData.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed)
+                        LineData.Widget._isSelfHitTestVisible = false
+                    end
+                end
+            end
+            return
+        end
+    end
+
+    if not PlayerBones then
+        PlayerBones = {}
+        PlayerMapMarker.SkeletonWidgets[KeyStr] = PlayerBones
+    end
+
+    local lineColor = nil
+    if PlayerMapMarker.bUseVisibilityColor then
+        -- [OPT ESP V2] Lấy trực tiếp kết quả Raycast từ vòng ngoài truyền vào, KHÔNG gọi lại IsPlayerVisible
+        if bTargetVisible == nil then
+            bTargetVisible = PlayerMapMarker.IsPlayerVisible(PC, Character)
+        end
+        if bTargetVisible then lineColor = PlayerMapMarker.SkeletonVisibleColor or FLinearColor(0.0, 1.0, 0.0, 0.8)
+        else lineColor = PlayerMapMarker.SkeletonCoverColor or FLinearColor(0.9, 0.0, 0.0, 0.6) end
+    else
+        lineColor = PlayerMapMarker.SkeletonColor or TeamColor or FLinearColor(1.0, 1.0, 1.0, PlayerMapMarker.SkeletonOpacity or 0.8)
+    end
+
+    -- [MƯỢT MÀ TỐI ƯU] Cache vị trí xương 3D theo chuyển động của địch: chỉ tìm xương lại khi
+    -- địch DỊCH CHUYỂN. Khi chỉ xoay camera (địch đứng yên) => dùng lại cache, chỉ chiếu lại
+    -- ra màn hình => mượt hơn nhiều mà gần như không tốn thêm CPU.
+    local cache = Character._cachedBones3D
+    if not cache then cache = {} Character._cachedBones3D = cache end
+    local moveKey = nil
+    if charLoc then
+        moveKey = math.floor(charLoc.X or 0) .. "," .. math.floor(charLoc.Y or 0) .. "," .. math.floor(charLoc.Z or 0)
+    end
+    if Character._cachedBonesMoveKey ~= moveKey then
+        Character._cachedBonesMoveKey = moveKey
+        for k in pairs(cache) do cache[k] = nil end
     end
     
-    local color
-    if isBot then
-        color = COLOR_BOT_VIS_CYAN -- Bots ke liye White
-    else
-        if isVisible then
-            color = g_Botmater_ESPColor(0.0, 1.0, 0.0, 1.0) -- Green (Lộ diện)
+    local lineIndex = 0
+    local thickness = PlayerMapMarker.SkeletonThickness or 1.2
+
+    for _, chain in ipairs(PlayerMapMarker.SkeletonChains) do
+        local lastCanvasX, lastCanvasY = nil, nil
+        for _, boneName in ipairs(chain) do
+            local boneWorldLoc = cache[boneName]
+            if boneWorldLoc == nil then
+                boneWorldLoc = PlayerMapMarker.GetBoneLocationWithFallback(Character, boneName) or false
+                cache[boneName] = boneWorldLoc
+            end
+            if boneWorldLoc == false then boneWorldLoc = nil end
+
+            local currentCanvasX, currentCanvasY = nil, nil
+            if boneWorldLoc then
+                local bOnScreen, cX, cY = PlayerMapMarker.ProjectWorldToCanvasLocalRaw(PC, boneWorldLoc)
+                if bOnScreen then
+                    currentCanvasX = cX
+                    currentCanvasY = cY
+                end
+            end
+
+            if lastCanvasX and currentCanvasX then
+                lineIndex = lineIndex + 1
+                local LineData = PlayerBones[lineIndex]
+                if not LineData or not LineData.Widget or not slua.isValid(LineData.Widget) then
+                    LineData = PlayerMapMarker.CreateSkeletonLineWidget()
+                    if LineData then PlayerBones[lineIndex] = LineData end
+                end
+
+                if LineData and LineData.Widget and LineData.Slot then
+                    local Widget = LineData.Widget
+                    local Slot = LineData.Slot
+
+                    if Widget._cachedColor ~= lineColor then
+                        Widget:SetBrushColor(lineColor)
+                        Widget._cachedColor = lineColor
+                    end
+                    if not Widget._isSelfHitTestVisible then
+                        Widget:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
+                        Widget._isSelfHitTestVisible = true
+                    end
+
+                    local fromX = lastCanvasX
+                    local fromY = lastCanvasY
+                    local toX = currentCanvasX
+                    local toY = currentCanvasY
+
+                    -- [OPT ESP V2] Ngưỡng dịch chuyển màn hình: càng xa càng ít phải vẽ lại
+                    local threshold = 0.5
+                    if dist > 20000 then threshold = 3.0
+                    elseif dist > 12000 then threshold = 2.0
+                    elseif dist > 8000 then threshold = 1.0 end
+
+                    if math.abs(fromX - LineData.lastFromX) > threshold or
+                       math.abs(fromY - LineData.lastFromY) > threshold or
+                       math.abs(toX - LineData.lastToX) > threshold or
+                       math.abs(toY - LineData.lastToY) > threshold then
+
+                        LineData.lastFromX = fromX
+                        LineData.lastFromY = fromY
+                        LineData.lastToX = toX
+                        LineData.lastToY = toY
+
+                        local dx = toX - fromX
+                        local dy = toY - fromY
+                        local length = math.sqrt(dx * dx + dy * dy)
+                        local angle_rad = (math.atan2 and math.atan2(dy, dx)) or math.atan(dy, dx)
+                        local angle = angle_rad * 57.29577951308232
+
+                        local pVec = LineData.posVec
+                        pVec.X = fromX ; pVec.Y = fromY - thickness / 2.0
+                        Slot:SetPosition(pVec)
+
+                        local sVec = LineData.sizeVec
+                        sVec.X = length ; sVec.Y = thickness
+                        Slot:SetSize(sVec)
+                        Widget:SetRenderAngle(angle)
+                    end
+                end
+            end
+            lastCanvasX = currentCanvasX
+            lastCanvasY = currentCanvasY
+        end
+    end
+
+    for i = lineIndex + 1, #PlayerBones do
+        local LineData = PlayerBones[i]
+        if LineData and LineData.Widget and slua.isValid(LineData.Widget) then
+            LineData.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed)
+            LineData.Widget._isSelfHitTestVisible = false
+        end
+    end
+end
+
+function PlayerMapMarker.RemoveSkeletonLines(KeyStr)
+    local PlayerBones = PlayerMapMarker.SkeletonWidgets[KeyStr]
+    if PlayerBones then
+        for _, LineData in ipairs(PlayerBones) do
+            if LineData and LineData.Widget and slua.isValid(LineData.Widget) then
+                pcall(function()
+                    LineData.Widget:RemoveFromParent()
+                    LineData.Widget:ConditionalBeginDestroy()
+                end)
+            end
+        end
+        PlayerMapMarker.SkeletonWidgets[KeyStr] = nil
+    end
+end
+
+function PlayerMapMarker.ClearAllSkeletonLines()
+    for KeyStr, PlayerBones in pairs(PlayerMapMarker.SkeletonWidgets) do
+        for _, LineData in ipairs(PlayerBones) do
+            if LineData and LineData.Widget and slua.isValid(LineData.Widget) then
+                pcall(function()
+                    LineData.Widget:RemoveFromParent()
+                    LineData.Widget:ConditionalBeginDestroy()
+                end)
+            end
+        end
+    end
+    PlayerMapMarker.SkeletonWidgets = {}
+end
+-- ====== KẾT THÚC: LOGIC SKELETON ======
+
+function PlayerMapMarker.ClearAllESP()
+    pcall(function() RedBoxOverlay.Stop() end)
+    for KeyStr, Data in pairs(PlayerMapMarker.ESPWidgets) do
+        PlayerMapMarker.RemoveESPWidget(Data.Widget, KeyStr)
+    end
+    PlayerMapMarker.ESPWidgets = {}
+    PlayerMapMarker.ESPWidgetPtrs = {}
+    PlayerMapMarker.ClearAllSnapLines()
+    PlayerMapMarker.ClearAllSkeletonLines()
+    
+    -- XÓA BỎ VÒNG LẶP NẶNG GETCHILDRENCOUNT(), CHỈ CẦN HỦY LIÊN KẾT ĐỂ GAME TỰ XÓA RÁC
+    PlayerMapMarker.ESPCanvas = nil
+    PlayerMapMarker._OBHeadWidgetClass = nil
+    PlayerMapMarker._OBHeadWidgetLoadFailed = false
+    PlayerMapMarker._cachedViewportW = 1920
+    PlayerMapMarker._cachedViewportH = 1080
+end
+
+function PlayerMapMarker.UpdateESP(AllPlayers, MyLoc)
+    if not PlayerMapMarker.bUseScreenESP then return end
+    
+    -- Đồng bộ Config Dây và Xương
+    PlayerMapMarker.bUseSnapLines = _G.LexusConfig.Esp9_Line
+    PlayerMapMarker.bUseSkeleton = _G.LexusConfig.Esp9_Skeleton
+
+    -- Áp dụng tùy chỉnh Độ Dày & 30 Màu
+    local function GetEspColor(idx, alpha)
+        local FC = _G.FLinearColor or import("LinearColor")
+        local colors = {
+            {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}, {1.0, 1.0, 0.0}, {1.0, 0.0, 1.0}, {1.0, 1.0, 1.0}, -- 1-6 (Cơ bản)
+            {0.0, 1.0, 1.0}, {1.0, 0.5, 0.0}, {1.0, 0.4, 0.7}, {0.6, 0.3, 0.0}, {0.5, 1.0, 0.0}, {0.0, 0.5, 0.5}, -- 7-12 (Cyan, Cam, Hồng, Nâu, Lime...)
+            {0.0, 0.0, 0.5}, {0.5, 0.0, 0.0}, {0.5, 0.5, 0.0}, {0.75, 0.75, 0.75}, {1.0, 0.84, 0.0}, {0.5, 0.0, 1.0}, -- 13-18 (Navy, Maroon, Xám, Vàng Gold...)
+            {0.53, 0.81, 0.92}, {1.0, 0.5, 0.31}, {0.98, 0.5, 0.45}, {0.94, 0.9, 0.55}, {0.87, 0.63, 0.87}, {0.85, 0.44, 0.84}, -- 19-24 (Da trời, San hô, Mận...)
+            {0.29, 0.0, 0.51}, {0.25, 0.88, 0.82}, {0.6, 1.0, 0.6}, {0.86, 0.08, 0.24}, {0.82, 0.41, 0.12}, {0.5, 1.0, 0.83}  -- 25-30 (Chàm, Lục bảo, Đỏ Crimson...)
+        }
+        idx = math.floor(tonumber(idx) or 1)
+        if idx < 1 or idx > 30 then idx = 1 end
+        local r, g, b = colors[idx][1], colors[idx][2], colors[idx][3]
+        if FC then return FC(r, g, b, alpha) end
+        return {R = r * 255, G = g * 255, B = b * 255, A = alpha * 255}
+    end
+    if _G.LexusState and _G.LexusState.CustomTextData then
+        local c = _G.LexusState.CustomTextData
+        PlayerMapMarker.SnapLineThickness = (c.Esp9_LineThick or 1) * 1.0
+        PlayerMapMarker.SnapLineVisibleColor = GetEspColor(c.Esp9_LineVisColor or 2, PlayerMapMarker.SnapLineOpacity or 0.7)
+        PlayerMapMarker.SnapLineCoverColor = GetEspColor(c.Esp9_LineHidColor or 1, PlayerMapMarker.SnapLineOpacity or 0.7)
+        
+        PlayerMapMarker.SkeletonThickness = (c.Esp9_SkelThick or 1) * 0.8
+        PlayerMapMarker.SkeletonVisibleColor = GetEspColor(c.Esp9_SkelVisColor or 2, PlayerMapMarker.SkeletonOpacity or 0.8)
+        PlayerMapMarker.SkeletonCoverColor = GetEspColor(c.Esp9_SkelHidColor or 1, 0.6)
+        PlayerMapMarker.bUseVisibilityColor = true
+    end
+
+    if not PlayerMapMarker.InitESPCanvas() then
+        return
+    end
+
+    if PlayerMapMarker._OBHeadWidgetLoadFailed then return end
+
+    local PC = PlayerMapMarker.GetMyPlayerController()
+    if IsValid(PC) then
+        PlayerMapMarker.UpdateCanvasTransform(PC)
+    end
+
+    local fromX, fromY = 0, 0
+    if PlayerMapMarker.bUseSnapLines and IsValid(PC) then
+        fromX, fromY = PlayerMapMarker.GetSnapLineStartPos(PC)
+    end
+
+    local MyKey = PlayerMapMarker.GetMyPlayerKey()
+    local SeenKeys = {}
+    
+    local MyChar = nil
+    pcall(function()
+        local GDP = PlayerMapMarker.GetGameplayData()
+        if GDP and GDP.GetLocalCharacter then
+            MyChar = GDP.GetLocalCharacter()
         else
-            color = g_Botmater_ESPColor(1.0, 0.0, 0.0, 1.0) -- Red (Sau tường)
+            if PC and PC.GetPawn then MyChar = PC:GetPawn() end
+        end
+    end)
+    local MyTeamID = PlayerMapMarker.GetTeamID(MyChar)
+
+    for PlayerKey, Character in pairs(AllPlayers) do
+        if IsValid(Character) then
+            local bIsMe = PlayerMapMarker.IsMe(Character, PlayerKey, MyKey)
+            local bIsAI = PlayerMapMarker.IsAI(Character)
+            local KeyStr = tostring(PlayerKey)
+            local Name = PlayerMapMarker.GetPlayerName(Character)
+
+            local Loc = PlayerMapMarker.GetESPLocation(Character)
+
+            local DistStr = ""
+            if MyLoc and Loc then
+                DistStr = PlayerMapMarker.GetDistanceString(MyLoc, Loc)
+            end
+
+            local bSkip = false
+            if bIsMe and not PlayerMapMarker.bIncludeMe then bSkip = true end
+            if bIsAI and not PlayerMapMarker.bIncludeAI then bSkip = true end
+            
+            local TeamID = PlayerMapMarker.GetTeamID(Character)
+            if MyTeamID ~= nil and TeamID == MyTeamID and not bIsMe then
+                bSkip = true
+            end
+
+            local bIsAlive = PlayerMapMarker.IsAlive(Character)
+
+            if not bSkip and Loc then
+                SeenKeys[KeyStr] = true
+                local ESPData = PlayerMapMarker.ESPWidgets[KeyStr]
+
+                -- [THÊM MỚI] Check Bật Tắt Tên và Khoảng Cách
+                local Text = ""
+                if _G.LexusConfig.Esp9_Name then Text = Name end
+                if _G.LexusConfig.Esp9_Distance and DistStr and DistStr ~= "" then
+                    if Text ~= "" then Text = string.format("%s [%s]", Text, DistStr) else Text = string.format("[%s]", DistStr) end
+                end
+
+                local bOnScreen, CanvasPos = PlayerMapMarker.ProjectWorldToCanvasLocal(PC, Loc)
+
+                if not ESPData then
+                    local Widget = PlayerMapMarker.CreateESPWidget()
+                    if Widget then
+                        PlayerMapMarker.ESPWidgets[KeyStr] = {
+                            Widget = Widget,
+                            Character = Character,
+                            Name = Name,
+                            LastDistStr = DistStr,
+                            TeamID = TeamID,
+                        }
+                        PlayerMapMarker.UpdateESPText(Widget, Text)
+                        if bIsAlive then
+                            PlayerMapMarker.UpdateESPPositionWithPC(Widget, Loc, PC, CanvasPos)
+                            PlayerMapMarker.ApplyTeamColor(Widget, TeamID)
+                            local HP = Character.Health or 0
+                            local MaxHP = Character.MaxHealth or 120
+                            local pct = 0
+                            if HP > 0 and MaxHP > 0 then
+                                pct = HP / MaxHP
+                                if pct > 1 then pct = 1 end
+                                if pct < 0 then pct = 0 end
+                            end
+                            PlayerMapMarker.UpdateESPHealth(Widget, pct)
+                            PlayerMapMarker.AddWeaponIconToESP(Widget, Character)
+                            
+                            if PlayerMapMarker.bUseSnapLines then
+                                PlayerMapMarker.UpdateSnapLine(KeyStr, CanvasPos, bOnScreen, fromX, fromY, Character, PC)
+                            else
+                                PlayerMapMarker.RemoveSnapLine(KeyStr)
+                            end
+
+                            if PlayerMapMarker.bUseSkeleton then
+                                PlayerMapMarker.UpdateSkeletonLines(KeyStr, Character, PC, true, PlayerMapMarker.GetTeamColor(TeamID), bOnScreen, Loc)
+                            else
+                                PlayerMapMarker.RemoveSkeletonLines(KeyStr)
+                            end
+                        else
+                            local Container = Widget.Container or Widget
+                            pcall(function() Container:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
+                            PlayerMapMarker.UpdateESPHealth(Widget, 0)
+                            PlayerMapMarker.RemoveSnapLine(KeyStr)
+                            PlayerMapMarker.RemoveSkeletonLines(KeyStr)
+                        end
+                    end
+                else
+                    ESPData.Character = Character
+                    ESPData.Name = Name
+                    ESPData.LastDistStr = DistStr
+                    if bIsAlive then
+                        -- Xóa chữ "if TeamID ~= ESPData.TeamID" để nó quét màu Team liên tục, ăn công tắc lập tức
+                        ESPData.TeamID = TeamID
+                        PlayerMapMarker.ApplyTeamColor(ESPData.Widget, TeamID)
+                        
+                        -- Ép quét Text liên tục
+                        ESPData.Widget._LastESPText = nil
+                        PlayerMapMarker.UpdateESPText(ESPData.Widget, Text)
+                        PlayerMapMarker.UpdateESPPositionWithPC(ESPData.Widget, Loc, PC, CanvasPos)
+                        local HP = Character.Health or 0
+                        local MaxHP = Character.MaxHealth or 120
+                        local pct = 0
+                        if HP > 0 and MaxHP > 0 then
+                            pct = HP / MaxHP
+                            if pct > 1 then pct = 1 end
+                            if pct < 0 then pct = 0 end
+                        end
+                        PlayerMapMarker.UpdateESPHealth(ESPData.Widget, pct)
+                        PlayerMapMarker.AddWeaponIconToESP(ESPData.Widget, Character)
+                        
+                        if PlayerMapMarker.bUseSnapLines then
+                            PlayerMapMarker.UpdateSnapLine(KeyStr, CanvasPos, bOnScreen, fromX, fromY)
+                        else
+                            PlayerMapMarker.RemoveSnapLine(KeyStr)
+                        end
+
+                        if PlayerMapMarker.bUseSkeleton then
+                            PlayerMapMarker.UpdateSkeletonLines(KeyStr, Character, PC, true, PlayerMapMarker.GetTeamColor(TeamID), bOnScreen, Loc)
+                        else
+                            PlayerMapMarker.RemoveSkeletonLines(KeyStr)
+                        end
+                    else
+                        local Container = ESPData.Widget.Container or ESPData.Widget
+                        pcall(function() Container:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
+                        PlayerMapMarker.UpdateESPHealth(ESPData.Widget, 0)
+                        PlayerMapMarker.RemoveSnapLine(KeyStr)
+                        PlayerMapMarker.RemoveSkeletonLines(KeyStr)
+                    end
+                end
+            end
         end
     end
-    -- ========================================================
-    -- [VISIBILITY CHECK LOGIC] END
-    -- ========================================================
 
-    local hp=opt.Health and g_Botmater_ESPGetHealthPct(c) or 1
-    g_Botmater_ESPUpdateNameTag(key,c,anchor,feet,isBot,item.Distance,hp,pc)
-    local line=state.Lines[key]
-    if opt.Line and (not line or line.Broken or not g_Botmater_ESPValid(line.Widget)
-        or not g_Botmater_ESPValid(line.Slot)) then
-        if not g_Botmater_ESPDestroyWidgetData(line) then return end
-        line=g_Botmater_ESPCreateLine(color);state.Lines[key]=line
-    end
-    if opt.Line and line then
-        -- Update color based on Vis state (G for Green, R for Red, B for Bot)
-        local colorKey = isBot and "B" or (isVisible and "G" or "R")
-        if line.ColorKey~=colorKey then
-            local ok=pcall(function() line.Widget:SetBrushColor(color) end)
-            if ok then line.ColorKey=colorKey end
-        end
-        local tag=state.Names[key]
-        local x,y=tag and tag.LineEndX or anchor.X,tag and tag.LineEndY or anchor.Y
-        g_Botmater_ESPDrawLine(line,origin.X,origin.Y,x,y,
-            ESPShared.SafeNumber(_G.g_Botmater_VIPShotESP.TracerThickness,1,0.1,12))
-    elseif line then g_Botmater_ESPHide(line) end
-end
-
-local function g_Botmater_ESPDrawCandidates(pc,opt,now)
-    local state=g_Botmater_ShotESP
-    local origin=g_Botmater_GetLineOrigin(pc)
-    local limit=math.floor(ESPShared.SafeNumber(_G.g_Botmater_VIPShotESP.MaxRendered,10,1,64))
-    for i,item in ipairs(state.Enemies) do
-        if i>limit then break end
-        local ok,err=pcall(g_Botmater_ESPRenderActor,item,pc,opt,origin,now)
-        if not ok then
-            state.Active[item.Key]=nil;state.LastProjected[item.Key]=nil
-            local f=_G.LunarFeatures
-            if f and f.Error then f.Error("V1.Actor",err) end
+    for KeyStr, Data in pairs(PlayerMapMarker.ESPWidgets) do
+        if not SeenKeys[KeyStr] then
+            PlayerMapMarker.RemoveESPWidget(Data.Widget, KeyStr)
+            PlayerMapMarker.ESPWidgets[KeyStr] = nil
         end
     end
 end
 
-local function g_Botmater_ESPUpdate()
-    local state=g_Botmater_ShotESP
-    local opt=_G.g_Botmater_ESPOptions
-    local details=opt and (opt.Name or opt.Line or opt.Health or opt.Distance)
-    local counter=opt and opt.EnemyCounter
-    local now=g_Botmater_ESPNow()
-    V1Cleanup.Pump(now)
-    if not _G.g_Botmater_VIPShotESP.Enabled or (not details and not counter) then
-        g_Botmater_ESPResetWidgets();g_Botmater_CounterStop();return
+function PlayerMapMarker.UpdateESPLight()
+    if RedBoxOverlay and RedBoxOverlay.bActive then RedBoxOverlay.UpdatePosition() end
+    if not PlayerMapMarker.bUseScreenESP then return end
+
+    -- [OPT ESP V2] Tự phát hiện máy yếu: vòng lặp bị trễ > 0.08s liên tục -> tự động bật chế độ Siêu Nhẹ
+    local realNow = os.clock()
+    local lastReal = PlayerMapMarker._lastLightRealTime or 0
+    if lastReal > 0 and realNow > lastReal then
+        local gap = realNow - lastReal
+        if gap > 0.08 then
+            PlayerMapMarker._WeakCheckMiss = (PlayerMapMarker._WeakCheckMiss or 0) + 1
+        elseif gap < 0.06 then
+            PlayerMapMarker._WeakCheckMiss = 0
+            if PlayerMapMarker._bWeakDevice then PlayerMapMarker._bWeakDevice = false end
+        end
+        if gap > 1.5 then PlayerMapMarker._bWeakDevice = true end
+        if (PlayerMapMarker._WeakCheckMiss or 0) >= 15 then
+            PlayerMapMarker._bWeakDevice = true
+        end
     end
-    local world=g_Botmater_ESPWorld()
-    ESPShared.Events.WorldChanged(world)
-    if world~=state.LastWorld then
-        g_Botmater_ESPResetWidgets();g_Botmater_CounterStop();state.LastWorld=world
+    PlayerMapMarker._lastLightRealTime = realNow
+    PlayerMapMarker._LightTickCount = (PlayerMapMarker._LightTickCount or 0) + 1
+    local nTick = PlayerMapMarker._LightTickCount
+    local bWeak = PlayerMapMarker._bWeakDevice == true
+    -- Máy yếu: mỗi 4 lần gọi mới xử lý 1 lần (hiệu quả ~10Hz) -> hết kẹt FPS, mát máy
+    if bWeak and (nTick % 4 ~= 0) then return end
+
+    -- Đồng bộ Config Dây và Xương
+    PlayerMapMarker.bUseSnapLines = _G.LexusConfig.Esp9_Line
+    PlayerMapMarker.bUseSkeleton = _G.LexusConfig.Esp9_Skeleton
+    
+    -- Áp dụng tùy chỉnh Độ Dày & 30 Màu
+    local function GetEspColor(idx, alpha)
+        local FC = _G.FLinearColor or import("LinearColor")
+        local colors = {
+            {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}, {1.0, 1.0, 0.0}, {1.0, 0.0, 1.0}, {1.0, 1.0, 1.0},
+            {0.0, 1.0, 1.0}, {1.0, 0.5, 0.0}, {1.0, 0.4, 0.7}, {0.6, 0.3, 0.0}, {0.5, 1.0, 0.0}, {0.0, 0.5, 0.5},
+            {0.0, 0.0, 0.5}, {0.5, 0.0, 0.0}, {0.5, 0.5, 0.0}, {0.75, 0.75, 0.75}, {1.0, 0.84, 0.0}, {0.5, 0.0, 1.0},
+            {0.53, 0.81, 0.92}, {1.0, 0.5, 0.31}, {0.98, 0.5, 0.45}, {0.94, 0.9, 0.55}, {0.87, 0.63, 0.87}, {0.85, 0.44, 0.84},
+            {0.29, 0.0, 0.51}, {0.25, 0.88, 0.82}, {0.6, 1.0, 0.6}, {0.86, 0.08, 0.24}, {0.82, 0.41, 0.12}, {0.5, 1.0, 0.83}
+        }
+        idx = math.floor(tonumber(idx) or 1)
+        if idx < 1 or idx > 30 then idx = 1 end
+        local r, g, b = colors[idx][1], colors[idx][2], colors[idx][3]
+        if FC then return FC(r, g, b, alpha) end
+        return {R = r * 255, G = g * 255, B = b * 255, A = alpha * 255}
     end
-    local oldCanvas=state.Canvas
-    local canvas=g_Botmater_ESPGetCanvas()
-    if canvas~=oldCanvas then g_Botmater_CounterStop() end
-    if not canvas then return end
-    local pc=g_Botmater_ESPGetController()
-    if now<state.LastScanClock or now-state.LastScanClock>=(tonumber(_G.g_Botmater_VIPShotESP.ScanInterval) or 0.05) then
-        pc=g_Botmater_ESPScanEnemies() or pc;state.LastScanClock=now
+    if _G.LexusState and _G.LexusState.CustomTextData then
+        local c = _G.LexusState.CustomTextData
+        PlayerMapMarker.SnapLineThickness = (c.Esp9_LineThick or 1) * 1.0
+        PlayerMapMarker.SnapLineVisibleColor = GetEspColor(c.Esp9_LineVisColor or 2, PlayerMapMarker.SnapLineOpacity or 0.7)
+        PlayerMapMarker.SnapLineCoverColor = GetEspColor(c.Esp9_LineHidColor or 1, PlayerMapMarker.SnapLineOpacity or 0.7)
+        
+        PlayerMapMarker.SkeletonThickness = (c.Esp9_SkelThick or 1) * 0.8
+        PlayerMapMarker.SkeletonVisibleColor = GetEspColor(c.Esp9_SkelVisColor or 2, PlayerMapMarker.SkeletonOpacity or 0.8)
+        PlayerMapMarker.SkeletonCoverColor = GetEspColor(c.Esp9_SkelHidColor or 1, 0.6)
+        PlayerMapMarker.bUseVisibilityColor = true
     end
-    pc=pc or g_Botmater_ESPGetController()
-    if not pc then g_Botmater_ESPResetWidgets();g_Botmater_CounterStop();return end
-    local location=ESPShared.GetFrameRecord(g_Botmater_ESPGetLocalCharacter()).Location
-    local active,alive=state.Active,state.Alive
-    state.RealCount,state.BotCount=_G.g_vipserver_ESPFilterEnemies(state.Enemies,location,
-        _G.g_Botmater_VIPShotESP.MaxRangeMeters,alive)
-    g_Botmater_ESPPrune(alive,alive)
-    for k in pairs(active) do active[k]=nil end
-    if now<state.LastTransformClock or now-state.LastTransformClock>=(tonumber(_G.g_Botmater_VIPShotESP.TransformInterval) or 0.033) then
-        g_Botmater_ESPUpdateCanvasTransform(pc);state.LastTransformClock=now
-    end
-    if counter then
-        pcall(g_Botmater_CounterStart,pc)
-        pcall(g_Botmater_CounterSetCounts,state.RealCount,state.BotCount)
-    else g_Botmater_CounterStop() end
-    local ok,err=true,nil
-    if details then ok,err=pcall(g_Botmater_ESPDrawCandidates,pc,opt,now) end
-    g_Botmater_ESPPrune(active,alive)
-    if not ok then
-        local f=_G.LunarFeatures
-        if f and f.Error then f.Error("V1.Draw",err) end
+
+    if not PlayerMapMarker.ESPCanvas or not Game:IsValid(PlayerMapMarker.ESPCanvas) then return end
+    local PC = PlayerMapMarker.GetMyPlayerController()
+    if not IsValid(PC) then return end
+
+    PlayerMapMarker.UpdateCanvasTransform(PC)
+
+    local fromX, fromY = 0, 0
+    if PlayerMapMarker.bUseSnapLines then fromX, fromY = PlayerMapMarker.GetSnapLineStartPos(PC) end
+
+    -- Tính khoảng cách LOD từ bản thân
+    local MyLoc = PlayerMapMarker._CachedMyLoc or PlayerMapMarker.GetMyLocation()
+
+    for KeyStr, ESPData in pairs(PlayerMapMarker.ESPWidgets) do
+        local Widget = ESPData.Widget
+        local Character = ESPData.Character
+        local Container = Widget and (Widget.Container or Widget)
+        local bWidgetValid = false
+        pcall(function() bWidgetValid = Container and slua.isValid(Container) end)
+
+        if Widget and bWidgetValid and Character and IsValid(Character) then
+            local bIsAlive = PlayerMapMarker.IsAlive(Character)
+            if not bIsAlive then
+                pcall(function() Container:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
+                PlayerMapMarker.RemoveSnapLine(KeyStr)
+                PlayerMapMarker.RemoveSkeletonLines(KeyStr)
+            else
+                -- [FIX VIP] Giữ nguyên tính năng Bật/Tắt UI tùy ý của bạn
+                local bShowAnyUI = _G.LexusConfig.Esp9_Name or _G.LexusConfig.Esp9_Distance or _G.LexusConfig.Esp9_HP or _G.LexusConfig.Esp9_Team or _G.LexusConfig.Esp9_Weapon
+                if bShowAnyUI then
+                    pcall(function() Container:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+                else
+                    pcall(function() Container:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
+                end
+                pcall(function() Container:SetRenderOpacity(1.0) end)
+
+                local Loc = PlayerMapMarker.GetESPLocation(Character)
+                if Loc then
+                    -- Tính khoảng cách 2D để chia mức độ vẽ (LOD)
+                    local distU = 0
+                    if MyLoc then
+                        local dx = (Loc.X or 0) - (MyLoc.X or 0)
+                        local dy = (Loc.Y or 0) - (MyLoc.Y or 0)
+                        distU = math.sqrt(dx * dx + dy * dy)
+                    end
+
+                    -- [OPT ESP V2] LOD theo Khoảng cách (Địch xa không cần vẽ lại từng mi-li-giây)
+                    local lodStep = 1
+                    if distU > 25000 then lodStep = 4
+                    elseif distU > 10000 then lodStep = 2 end
+                    if bWeak then lodStep = lodStep * 2 end
+
+                    if (nTick % lodStep) == 0 then
+                        local bOnScreen, CanvasPos = PlayerMapMarker.ProjectWorldToCanvasLocal(PC, Loc)
+                        PlayerMapMarker.UpdateESPPositionWithPC(Widget, Loc, PC, CanvasPos)
+                        
+                        -- [TỐI ƯU SIÊU KHỦNG] Tính Raycast đúng 1 LẦN cho cả Dây và Xương
+                        local bTargetVisible = nil
+                        if (PlayerMapMarker.bUseSnapLines or PlayerMapMarker.bUseSkeleton) and distU <= 20000 then
+                            bTargetVisible = PlayerMapMarker.IsPlayerVisible(PC, Character)
+                        end
+
+                        if PlayerMapMarker.bUseSnapLines then 
+                            if distU <= 20000 then
+                                PlayerMapMarker.UpdateSnapLine(KeyStr, CanvasPos, bOnScreen, fromX, fromY, Character, PC, bTargetVisible)
+                            else
+                                PlayerMapMarker.RemoveSnapLine(KeyStr)
+                            end
+                        else 
+                            PlayerMapMarker.RemoveSnapLine(KeyStr) 
+                        end
+
+                        if PlayerMapMarker.bUseSkeleton then
+                            PlayerMapMarker.UpdateSkeletonLines(KeyStr, Character, PC, true, PlayerMapMarker.GetTeamColor(ESPData.TeamID), bOnScreen, Loc, bTargetVisible)
+                        else
+                            PlayerMapMarker.RemoveSkeletonLines(KeyStr)
+                        end
+                    end
+                else 
+                    PlayerMapMarker.RemoveSnapLine(KeyStr)
+                    PlayerMapMarker.RemoveSkeletonLines(KeyStr)
+                end
+            end
+        end
     end
 end
 
-local F=_G.LunarFeatures
-F.V1={State=g_Botmater_ShotESP,Counter=g_Botmater_EnemyCounter,Tick=g_Botmater_ESPUpdate,
-    Cleanup=V1Cleanup,
-    Reset=function() g_Botmater_ESPResetWidgets();g_Botmater_CounterStop() end,
-    Refresh=function() g_Botmater_ShotESP.LastScanClock=-999;g_Botmater_ShotESP.LastTransformClock=-999 end}
+function PlayerMapMarker.UpdateESPDistances()
+    if not PlayerMapMarker.bUseScreenESP then return end
+    local MyLoc = PlayerMapMarker.GetMyLocation()
+    if not MyLoc then return end
+    local PC = PlayerMapMarker.GetMyPlayerController()
+    if not IsValid(PC) then return end
+    PlayerMapMarker.UpdateCanvasTransform(PC)
 
-    -- ───── PART G: Tick driver + toggle API ─────
-    _G.LunarESP_V1_Tick = function()
-        if not _G.g_Botmater_ESPOptions then return end
-        local now = LF.Now()
-        ESPShared.Frame.Begin(now)
-        local ok,err = pcall(function()
-            local FF = _G.LunarFeatures
-            if FF and FF.V1 and FF.V1.Tick then FF.V1.Tick() end
+    for KeyStr, ESPData in pairs(PlayerMapMarker.ESPWidgets) do
+        local Character = ESPData.Character
+        local Widget = ESPData.Widget
+        local Container = Widget and (Widget.Container or Widget)
+        local bWidgetValid = false
+        pcall(function() bWidgetValid = Container and slua.isValid(Container) end)
+        if Character and IsValid(Character) and Widget and bWidgetValid then
+            local Loc = PlayerMapMarker.GetESPLocation(Character)
+            if Loc then
+                local Dist = PlayerMapMarker.CalcDistance(MyLoc, Loc)
+                ESPData.LastDistance = Dist
+
+                if PlayerMapMarker.bShowDistance then
+                    local DistStr = ""
+                    local Meters = 0
+                    if Dist then
+                        Meters = Dist / 100
+                        if Meters < 1000 then DistStr = string.format("%dm", math.floor(Meters))
+                        else DistStr = string.format("%.1fkm", Meters / 1000) end
+                    end
+
+                    local Name = ESPData.Name or "Unknown"
+                    local Text = ""
+                    
+                    -- Đồng bộ với công tắc ESP 9
+                    if _G.LexusConfig.Esp9_Name then Text = Name end
+                    if _G.LexusConfig.Esp9_Distance and DistStr and DistStr ~= "" then
+                        if Text ~= "" then Text = string.format("%s [%s]", Text, DistStr) else Text = string.format("[%s]", DistStr) end
+                    end
+                    
+                    ESPData.LastDistStr = DistStr
+                    -- Ép Widget quên text cũ để vẽ lại chữ Rỗng
+                    Widget._LastESPText = nil 
+                    PlayerMapMarker.UpdateESPText(Widget, Text)
+                end
+            end
+        end
+    end
+end
+
+function PlayerMapMarker.ScanAndUpdate()
+    local AllChars = PlayerMapMarker.GetAllCharacters()
+    if not AllChars then RedBoxOverlay.SetCounts(0, 0) return 0 end
+
+    local MyKey = PlayerMapMarker.GetMyPlayerKey()
+    local MyLoc = PlayerMapMarker.GetMyLocation()
+
+    local MyChar = nil
+    pcall(function()
+        local GDP = PlayerMapMarker.GetGameplayData()
+        if GDP and GDP.GetLocalCharacter then MyChar = GDP.GetLocalCharacter()
+        else local PC = PlayerMapMarker.GetMyPlayerController() if PC and PC.GetPawn then MyChar = PC:GetPawn() end end
+    end)
+    local MyTeamID = PlayerMapMarker.GetTeamID(MyChar)
+
+    local realPlayers = 0
+    local botPlayers = 0
+
+    for PlayerKey, Character in pairs(AllChars) do
+        if IsValid(Character) then
+            local bIsMe = PlayerMapMarker.IsMe(Character, PlayerKey, MyKey)
+            local bIsAI = PlayerMapMarker.IsAI(Character)
+            local bIsAlive = PlayerMapMarker.IsAlive(Character)
+
+            if bIsAlive and not bIsMe then
+                local bIsMyTeam = false
+                if MyTeamID ~= nil then
+                    local targetTeamID = PlayerMapMarker.GetTeamID(Character)
+                    if targetTeamID == MyTeamID then bIsMyTeam = true end
+                end
+                
+                if not bIsMyTeam then
+                    if bIsAI then botPlayers = botPlayers + 1
+                    else realPlayers = realPlayers + 1 end
+                end
+            end
+        end
+    end
+
+    -- [THÊM MỚI] Bật Tắt Bảng Đếm Người
+    if _G.LexusConfig.Esp9_Count then
+        if RedBoxOverlay.bActive then RedBoxOverlay.SetCounts(realPlayers, botPlayers)
+        else RedBoxOverlay.Start() end
+    else
+        if RedBoxOverlay.bActive then RedBoxOverlay.Stop() end
+    end
+
+    if PlayerMapMarker.bUseScreenESP then
+        PlayerMapMarker.UpdateESP(AllChars, MyLoc)
+        return 0
+    end
+    return 0
+end
+
+function PlayerMapMarker.AttachTimers()
+    -- [ĐÃ FIX] Bỏ trống hàm này để hủy hoàn toàn việc sử dụng AddGameTimer rác gây lag
+end
+
+function PlayerMapMarker.Start()
+    if PlayerMapMarker.bActive then return end
+    PlayerMapMarker.bActive = true
+    PlayerMapMarker._FrameCount = 0
+    -- [ĐÃ FIX] Gom chung vào MainLoop, không tự tạo Timer ảo nữa
+end
+
+function PlayerMapMarker.Stop()
+    PlayerMapMarker.bActive = false
+    PlayerMapMarker._FrameCount = 0
+    PlayerMapMarker.ClearAllESP()
+end
+
+_G.PlayerMapMarker = PlayerMapMarker
+-- ============================================================
+-- KẾT THÚC: LÕI ESP LOẠI 9 (TỪ CODE MẪU GỐC FULL LOGIC)
+-- ============================================================
+
+-- ==========================================
+-- VÒNG FOV AIMBOT V2
+-- ==========================================
+_G.FovCircleOverlay = {
+    Container = nil,
+    WidgetSlot = nil,
+    Lines = {},
+    NumSegments = 45, -- [TỐI ƯU] Giảm từ 90 xuống 45 (Giảm 50% gánh nặng UI mà vẫn mượt)
+    Thickness = 1.5,  
+    LastRadius = -1,
+    LastColor = -1,
+    LastCX = -1,
+    LastCY = -1,
+    PrecalcMath = nil -- [TỐI ƯU] Bộ nhớ đệm toán học chống drop FPS
+}
+
+local function GetFOVColor(idx)
+    if idx == 1 then return 1.0, 0.0, 0.0 end
+    if idx == 2 then return 0.0, 1.0, 0.0 end
+    if idx == 3 then return 0.0, 0.0, 1.0 end
+    if idx == 4 then return 1.0, 1.0, 0.0 end
+    if idx == 5 then return 0.65, 0.15, 1.0 end
+    if idx == 6 then return 0.0, 1.0, 1.0 end
+    if idx == 7 then return 1.0, 1.0, 1.0 end
+    return 1.0, 1.0, 1.0 
+end
+
+function _G.FovCircleOverlay.Create()
+    if _G.FovCircleOverlay.Container and slua.isValid(_G.FovCircleOverlay.Container) then return true end
+    
+    local ParentCanvas = nil
+    pcall(function()
+        local InGameUITools = require("GameLua.Mod.BaseMod.Common.UI.InGameUITools")
+        local MainUI = InGameUITools.GetMainControlBaseUI()
+        if slua.isValid(MainUI) then
+            if slua.isValid(MainUI.CanvasPanel_0) then ParentCanvas = MainUI.CanvasPanel_0
+            elseif slua.isValid(MainUI.CanvasPanel_42) then ParentCanvas = MainUI.CanvasPanel_42 end
+        end
+    end)
+    
+    if not ParentCanvas or not slua.isValid(ParentCanvas) then return false end
+
+    local Container = nil
+    pcall(function() Container = CGame:NewObjectFromPath("/Script/UMG.CanvasPanel", ParentCanvas) end)
+    if not Container or not slua.isValid(Container) then return false end
+
+    local FVector2D = import("Vector2D") or _G.FVector2D
+    
+    for i = 1, _G.FovCircleOverlay.NumSegments do
+        local border = nil
+        pcall(function() border = CGame:NewObjectFromPath("/Script/UMG.Border", Container) end)
+        if border and slua.isValid(border) then
+            pcall(function() 
+                border.RenderTransformPivot = FVector2D(0, 0.5)
+                border:SetRenderTransformPivot(FVector2D(0, 0.5)) 
+                border:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
+            end)
+            local slot = Container:AddChildToCanvas(border)
+            if slot then
+                pcall(function() slot:SetAlignment(FVector2D(0, 0.5)) end)
+            end
+            _G.FovCircleOverlay.Lines[i] = { widget = border, slot = slot }
+        end
+    end
+
+    local MainSlot = nil
+    pcall(function() MainSlot = ParentCanvas:AddChildToCanvas(Container) end)
+    if MainSlot then
+        pcall(function()
+            MainSlot:SetAutoSize(false)
+            MainSlot:SetSize(FVector2D(0, 0))
+            MainSlot:SetZOrder(995)
+            MainSlot:SetAlignment(FVector2D(0, 0))
+            MainSlot:SetPosition(FVector2D(0, 0))
         end)
-        ESPShared.Frame.Finish()
-        if not ok then print("[V1 Tick Error]", tostring(err)) end
     end
-
-    _G.LunarESP_V1_Reset = function()
-        local FF = _G.LunarFeatures
-        if FF and FF.V1 and FF.V1.Reset then pcall(FF.V1.Reset) end
-    end
-
-    _G.ESP_V1_EnableAll = function()
-        if not _G.g_Botmater_ESPOptions then _G.g_Botmater_ESPOptions = {} end
-        _G.g_Botmater_ESPOptions.Name = true
-        _G.g_Botmater_ESPOptions.Line = true
-        _G.g_Botmater_ESPOptions.Health = true
-        _G.g_Botmater_ESPOptions.Distance = true
-        _G.g_Botmater_ESPOptions.EnemyCounter = true
-    end
-    _G.ESP_V1_DisableAll = function()
-        if not _G.g_Botmater_ESPOptions then return end
-        _G.g_Botmater_ESPOptions.Name = false
-        _G.g_Botmater_ESPOptions.Line = false
-        _G.g_Botmater_ESPOptions.Health = false
-        _G.g_Botmater_ESPOptions.Distance = false
-        _G.g_Botmater_ESPOptions.EnemyCounter = false
-    end
-    _G.ESP_V1_Toggle = function(key)
-        if not _G.g_Botmater_ESPOptions then _G.g_Botmater_ESPOptions = {} end
-        _G.g_Botmater_ESPOptions[key] = not _G.g_Botmater_ESPOptions[key]
-    end
-
-    -- Auto-enable defaults so ESP is visible immediately after load
-    if not _G.g_Botmater_ESPOptions._AutoInit then
-        _G.g_Botmater_ESPOptions._AutoInit = true
-        _G.g_Botmater_ESPOptions.Name = true
-        _G.g_Botmater_ESPOptions.Distance = true
-        _G.g_Botmater_ESPOptions.Line = true
-    end
-
-    print("[ESP V1] Botmater module installed")
+    _G.FovCircleOverlay.Container = Container
+    _G.FovCircleOverlay.WidgetSlot = MainSlot
+    return true
 end
--- ═══════════════════════════════════════════════════════════════════════════
--- End ESP V1
--- ═══════════════════════════════════════════════════════════════════════════
+
+function _G.FovCircleOverlay.Update(pc, player)
+    -- Chỉ phụ thuộc duy nhất vào công tắc "HIỂN THỊ VÒNG FOV AIMBOT"
+    if not _G.LexusConfig.EspFovCircle then
+        if _G.FovCircleOverlay.Container and slua.isValid(_G.FovCircleOverlay.Container) then
+            pcall(function() _G.FovCircleOverlay.Container:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end)
+            _G.FovCircleOverlay.LastRadius = -1
+        end
+        return
+    end
+
+    local fovVal = 30
+    local colIdx = 7 -- Mặc định là trắng
+    
+    local cData = _G.LexusState.CustomTextData
+    local WEAPON_TYPE = _G.__AimTouch_WeaponType or "NORMAL"
+    local isADS = player.bIsGunADS or false
+
+    -- Đọc Bán Kính FOV và Màu Sắc Tương Ứng cho từng loại súng
+    if WEAPON_TYPE == "MORTAR" then
+        fovVal = cData.AimTouchMortarFOV or 360
+        colIdx = tonumber(cData.AimTouchMortarFOVColor) or 5
+    elseif WEAPON_TYPE == "CROSSBOW" then
+        fovVal = cData.AimTouchCrossbowFOV or 40
+        colIdx = tonumber(cData.AimTouchSGFOVColor) or 1
+    elseif WEAPON_TYPE == "BOW" then
+        fovVal = cData.AimTouchBowFOV or 40
+        colIdx = tonumber(cData.AimTouchSGFOVColor) or 1
+    elseif WEAPON_TYPE == "SHOTGUN" then
+        fovVal = cData.AimTouchSGFOV or 40
+        colIdx = tonumber(cData.AimTouchSGFOVColor) or 1
+    elseif isADS then
+        if WEAPON_TYPE == "SNIPER" then
+            fovVal = cData.AimTouchSniperFOV or 20
+            colIdx = tonumber(cData.AimTouchSniperFOVColor) or 4
+        else
+            fovVal = cData.AimTouchScopeFOV or 30
+            colIdx = tonumber(cData.AimTouchScopeFOVColor) or 6
+        end
+    else
+        fovVal = cData.AimTouchHipFOV or 30
+        colIdx = tonumber(cData.AimTouchHipFOVColor) or 7
+    end
+
+    local rawCX = _G.__AimTouch_CenterX or 960
+    local rawCY = _G.__AimTouch_CenterY or 540
+    local vpX = _G.__AimTouch_ViewportX or 1920
+
+    -- Ép cập nhật tỷ lệ màn hình (Scale) kể cả khi ESP VIP đang tắt
+    if PlayerMapMarker and PlayerMapMarker.UpdateCanvasTransform then
+        pcall(function() PlayerMapMarker.UpdateCanvasTransform(pc) end)
+    end
+
+    local FVector2D = import("Vector2D") or _G.FVector2D
+    local screenCenter = FVector2D and FVector2D(rawCX, rawCY) or {X=rawCX, Y=rawCY}
+    
+    local canvasCenter = {X = rawCX, Y = rawCY}
+    pcall(function() canvasCenter = PlayerMapMarker.ScreenPixelToCanvasLocal(pc, screenCenter) end)
+    
+    local centerX = canvasCenter.X
+    local centerY = canvasCenter.Y
+
+    local rawRadius = (fovVal / 100.0) * (vpX / 2.0)
+    local scaleX = PlayerMapMarker and PlayerMapMarker._CanvasScaleX or 1.0
+    local targetRadius = rawRadius * scaleX
+
+    -- Nếu bạn tắt ESP làm Game xóa lớp vẽ của FOV -> Tự động nhận diện và vẽ lại ngay lập tức
+    if _G.FovCircleOverlay.Container and slua.isValid(_G.FovCircleOverlay.Container) then
+        local parent = nil
+        pcall(function() parent = _G.FovCircleOverlay.Container:GetParent() end)
+        if not parent or not slua.isValid(parent) then
+            _G.FovCircleOverlay.Container = nil
+        end
+    end
+
+    if not _G.FovCircleOverlay.Create() then return end
+    pcall(function() _G.FovCircleOverlay.Container:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+
+    -- [TỐI ƯU 1] Thêm sai số 0.5 pixel để tránh phá vỡ Cache liên tục vì rung lắc màn hình
+    if math.abs(_G.FovCircleOverlay.LastRadius - targetRadius) < 0.5 
+       and _G.FovCircleOverlay.LastColor == colIdx 
+       and math.abs(_G.FovCircleOverlay.LastCX - centerX) < 0.5 
+       and math.abs(_G.FovCircleOverlay.LastCY - centerY) < 0.5 then
+        return
+    end
+
+    _G.FovCircleOverlay.LastRadius = targetRadius
+    _G.FovCircleOverlay.LastColor = colIdx
+    _G.FovCircleOverlay.LastCX = centerX
+    _G.FovCircleOverlay.LastCY = centerY
+
+    local FLinearColor = import("LinearColor") or _G.FLinearColor
+    local r, g, b = GetFOVColor(colIdx)
+    local dim = 0.55 
+    local color = FLinearColor and FLinearColor(r * dim, g * dim, b * dim, 1.0) or {R=r*dim*255, G=g*dim*255, B=b*dim*255, A=255}
+
+    local numSegments = _G.FovCircleOverlay.NumSegments
+
+    -- [TỐI ƯU 2] Tính toán Sin/Cos sẵn 1 LẦN DUY NHẤT (Chống cháy CPU mỗi khung hình)
+    if not _G.FovCircleOverlay.PrecalcMath then
+        _G.FovCircleOverlay.PrecalcMath = {}
+        local angleStep = 360.0 / numSegments
+        local math_cos = math.cos
+        local math_sin = math.sin
+        local math_rad = math.rad
+        local math_atan2 = math.atan2 or math.atan
+        
+        for i = 1, numSegments do
+            local angle1 = math_rad((i - 1) * angleStep)
+            local angle2 = math_rad(i * angleStep)
+            local c1, s1 = math_cos(angle1), math_sin(angle1)
+            local c2, s2 = math_cos(angle2), math_sin(angle2)
+            
+            local dx_unit = c2 - c1
+            local dy_unit = s2 - s1
+            local dist_unit = math.sqrt(dx_unit*dx_unit + dy_unit*dy_unit)
+            local angleDeg = math.deg(math_atan2(dy_unit, dx_unit))
+            
+            _G.FovCircleOverlay.PrecalcMath[i] = {
+                c1 = c1, s1 = s1,
+                dist_unit = dist_unit,
+                angleDeg = angleDeg
+            }
+        end
+    end
+
+    pcall(function()
+        local FVector2D = import("Vector2D") or _G.FVector2D
+        for i = 1, numSegments do
+            local mathData = _G.FovCircleOverlay.PrecalcMath[i]
+            
+            -- Chỉ dùng phép nhân cơ bản siêu nhẹ thay vì tính toán lượng giác phức tạp
+            local x1 = targetRadius * mathData.c1
+            local y1 = targetRadius * mathData.s1
+            local dist = targetRadius * mathData.dist_unit
+
+            local line = _G.FovCircleOverlay.Lines[i]
+            if line and line.slot and slua.isValid(line.slot) then
+                line.slot:SetPosition(FVector2D(centerX + x1, centerY + y1))
+                line.slot:SetSize(FVector2D(dist + 0.8, _G.FovCircleOverlay.Thickness))
+                line.widget:SetRenderAngle(mathData.angleDeg)
+                line.widget:SetBrushColor(color)
+            end
+        end
+    end)
+end
+
+function _G.CleanUpFovCircleOverlay()
+    if _G.FovCircleOverlay and _G.FovCircleOverlay.Container and slua.isValid(_G.FovCircleOverlay.Container) then
+        pcall(function() _G.FovCircleOverlay.Container:RemoveFromParent() end)
+        pcall(function() _G.FovCircleOverlay.Container:ConditionalBeginDestroy() end)
+    end
+    if _G.FovCircleOverlay then
+        _G.FovCircleOverlay.Container = nil
+        _G.FovCircleOverlay.WidgetSlot = nil
+        _G.FovCircleOverlay.LastRadius = -1
+    end
+end
+
+-- ==========================================
+-- HỆ THỐNG HIỂN THỊ "DUNGCU" ĐỘC LẬP TỔNG THỂ (BẢO VỆ CHỐNG ESP CLEAR)
+-- ==========================================
+local DungCuOverlay = {
+    Widget = nil,
+    Slot = nil
+}
+
+local function CleanUpPermanentDungCu()
+    if DungCuOverlay.Widget and slua.isValid(DungCuOverlay.Widget) then
+        pcall(function() DungCuOverlay.Widget:RemoveFromParent() end)
+        pcall(function() DungCuOverlay.Widget:ConditionalBeginDestroy() end)
+    end
+    DungCuOverlay.Widget = nil
+    DungCuOverlay.Slot = nil
+end
+
+local function EnsurePermanentDungCu()
+    -- BƯỚC BẢO VỆ: Cấy khiên chống lại cỗ máy dọn rác của ESP V2
+    if _G.PlayerMapMarker and not _G.DungCu_Protected then
+        local old_IsOurESPWidget = _G.PlayerMapMarker.IsOurESPWidget
+        _G.PlayerMapMarker.IsOurESPWidget = function(w)
+            -- Báo cho hệ thống biết đây KHÔNG PHẢI là rác của ESP, CẤM XÓA!
+            if DungCuOverlay.Widget and w == DungCuOverlay.Widget then 
+                return false 
+            end
+            if _G.FovCircleOverlay and _G.FovCircleOverlay.Container and w == _G.FovCircleOverlay.Container then
+                return false
+            end
+            if old_IsOurESPWidget then return old_IsOurESPWidget(w) end
+            return false
+        end
+        _G.DungCu_Protected = true
+    end
+
+    -- 1. Nếu chữ đã có trên màn hình, ép bám theo toạ độ (Kể cả khi ESP V2 tắt)
+    if DungCuOverlay.Widget and slua.isValid(DungCuOverlay.Widget) then 
+        pcall(function() DungCuOverlay.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible) end)
+        
+        local PC = _G.PlayerMapMarker and _G.PlayerMapMarker.GetMyPlayerController()
+        if slua.isValid(PC) and DungCuOverlay.Slot then
+            
+            -- [SỬA LỖI CHÍNH Ở ĐÂY]
+            -- Khi ESP V2 bị tắt, ESPCanvas bị set thành nil khiến UpdateCanvasTransform bị lỗi.
+            -- Ta phải gọi InitESPCanvas() để lấy lại khung vẽ thì GetSnapLineStartPos mới tính chuẩn!
+            if not _G.PlayerMapMarker.ESPCanvas or not slua.isValid(_G.PlayerMapMarker.ESPCanvas) then
+                pcall(function() _G.PlayerMapMarker.InitESPCanvas() end)
+            end
+            
+            -- Ép cập nhật Scale màn hình dù ESP V2 đang tắt
+            pcall(function() _G.PlayerMapMarker.UpdateCanvasTransform(PC) end)
+            
+            local fromX, fromY = _G.PlayerMapMarker.GetSnapLineStartPos(PC)
+            local FVector2D = import("Vector2D") or _G.FVector2D
+            pcall(function() DungCuOverlay.Slot:SetPosition(FVector2D(fromX, fromY - 8)) end)
+        end
+        return 
+    end
+
+    -- 2. Nếu chưa có, tiến hành vẽ mới
+    local ParentCanvas = nil
+    pcall(function()
+        local InGameUITools = require("GameLua.Mod.BaseMod.Common.UI.InGameUITools")
+        local MainControlBaseUI = InGameUITools and InGameUITools.GetMainControlBaseUI()
+        if MainControlBaseUI and slua.isValid(MainControlBaseUI) then
+            ParentCanvas = MainControlBaseUI.CanvasPanel_0
+            if not slua.isValid(ParentCanvas) then ParentCanvas = MainControlBaseUI.CanvasPanel_42 end
+        end
+    end)
+
+    if not ParentCanvas or not slua.isValid(ParentCanvas) then return end
+
+    local txtTitle = nil
+    pcall(function() txtTitle = CGame:NewObjectFromPath("/Script/UMG.TextBlock", ParentCanvas) end)
+    if txtTitle and slua.isValid(txtTitle) then
+        pcall(function()
+            txtTitle:SetText("")
+            local FLinearColor = import("LinearColor") or _G.FLinearColor
+            local FSlateColor = import("SlateColor") or import("/Script/SlateCore.SlateColor")
+            local redLinear = FLinearColor and FLinearColor(1.0, 0.0, 0.0, 1.0) or {R=255, G=0, B=0, A=255}
+            if FSlateColor then txtTitle:SetColorAndOpacity(FSlateColor(redLinear)) else txtTitle:SetColorAndOpacity(redLinear) end
+
+            if txtTitle.Font then
+                local font = txtTitle.Font
+                font.Size = 24 
+                txtTitle.Font = font
+            end
+            
+            local FVector2D = import("Vector2D") or _G.FVector2D
+            txtTitle:SetRenderScale(FVector2D(1.0, 1.0))
+            txtTitle:SetRenderTransformPivot(FVector2D(0.5, 0.5))
+            txtTitle:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
+        end)
+
+        local txtSlot = ParentCanvas:AddChildToCanvas(txtTitle)
+        if txtSlot then
+            pcall(function()
+                txtSlot:SetAutoSize(true)
+                local FVector2D = import("Vector2D") or _G.FVector2D
+                txtSlot:SetAlignment(FVector2D(0.5, 1.0))
+                txtSlot:SetZOrder(9999)
+            end)
+            DungCuOverlay.Slot = txtSlot
+        end
+        DungCuOverlay.Widget = txtTitle
+    end
+end
 
 -- ========================================== 
 -- VÒNG LẶP CHÍNH (MAIN LOOP) TỐI ƯU CỰC MẠNH
 -- ========================================== 
 local function MainLoop()
     if isExpired then return end
-    if _G.LicenseValid ~= true then return end
-    -- Trigger for Aimbot V1
-    if _G.XthrlenConfig and _G.XthrlenConfig.AimTouchEnable then
-    _G.AimTouch()
- end
 
     -- =====================================================================
     -- HỆ THỐNG LẤY HWID GỐC & ĐỔI HWID ẢO (SPOOFER) CHỐNG BAN
@@ -6842,7 +6543,7 @@ local function MainLoop()
     -- =====================================================================
 
     if _G.LexusState.CustomTextData == nil then 
-        _G.LexusState.CustomTextData = {OuterSpeed = 10, InnerSpeed = 10, HRecoil = 0.3, VRecoil = 0.3, MagicHead = 1.0, MagicBody = 1.0, MagicLegs = 1.0, IpadViewFOV = 120, FastCarSpeed = 2000}
+        _G.LexusState.CustomTextData = {OuterSpeed = 10, InnerSpeed = 10, HRecoil = 0.3, VRecoil = 0.3, MagicHead = 1.0, MagicBody = 1.0, MagicLegs = 1.0, IpadViewFOV = 120, IpadViewVehicleFOV = 120, IpadViewScopeFOV = 100, AimTouchHipPrio = 1, AimTouchHipBone = 1, AimTouchHipCond = 1, AimTouchHipSpeed = 50, AimTouchHipFOV = 30, AimTouchHipDist = 250, AimTouchSGPrio = 1, AimTouchSGBone = 2, AimTouchSGCond = 1, AimTouchSGSpeed = 80, AimTouchSGFOV = 40, AimTouchSGDist = 30, AimTouchScopePrio = 1, AimTouchScopeBone = 2, AimTouchScopeCond = 1, AimTouchScopeSpeed = 40, AimTouchScopeFOV = 20, AimTouchScopeDist = 300, AimTouchSniperPrio = 1, AimTouchSniperBone = 1, AimTouchSniperCond = 2, AimTouchSniperSpeed = 30, AimTouchSniperFOV = 20, AimTouchSniperDist = 400, FastCarSpeed = 2000}
     end
 
     local okData, GameplayData = pcall(require, "GameLua.GameCore.Data.GameplayData") 
@@ -6851,30 +6552,43 @@ local function MainLoop()
     local localPlayer = nil
     if Valid(pc) then localPlayer = pc:GetPlayerCharacterSafety() end 
 
-    -- XÓA SẠCH SÀNH SANH RÁC KHỎI RAM KHI BẠN CHẾT, ĐỔI MAP, VÀO SẢNH
+    -- XÓA SẠCH SÀNH SANH RÁC KHỎI RAM KHI BẠN CHẾT, ĐỔI MAP, VÀO SẢNH (ĐÃ FIX MEMORY LEAK)
     if not Valid(localPlayer) then 
-        if _G.LunarESP_V1_Reset then pcall(_G.LunarESP_V1_Reset) end
+        if _G.PlayerMapMarker and type(_G.PlayerMapMarker.Stop) == "function" then
+            _G.PlayerMapMarker.Stop()
+        end
+        if _G.RedBoxOverlay and type(_G.RedBoxOverlay.Stop) == "function" then
+            _G.RedBoxOverlay.Stop()
+        end
         
         if _G.LexusState.TrackedMarks then
-            for markId, _ in pairs(_G.LexusState.TrackedMarks) do
-                SafeRemoveMark(markId)
-            end
+            for markId, _ in pairs(_G.LexusState.TrackedMarks) do SafeRemoveMark(markId) end
         end
-        _G.LexusState.TrackedMarks = {} 
         
-        -- Dọn sạch object UE4 MIDs để giải phóng RAM tối đa qua nhiều trận
+        -- XÓA TRIỆT ĐỂ BỘ NHỚ ĐỆM CỦA TẤT CẢ CÁC ESP (Chống văng game)
+        _G.AppliedVehicleWall = {}
+        _G.AppliedItemESP = {}
+        _G.CachedItems = {}
+        _G.CachedVehicles = {}
+        _G.CachedActiveBombs = {}
+        _G.CachedItemBombs = {}
+        _G.AimTouchVisCache = {}
+        _G.ActiveBombTimers = {}
+        _G.BombCache = setmetatable({}, { __mode = "k" })
+        _G.NonBombCache = setmetatable({}, { __mode = "k" })
+        _G.AddOutfitLastAppliedSkin = {}
+        
+        _G.LexusState.TrackedMarks = {} 
         for key, data in pairs(_G.LexusState.EnemyMarks) do
             if data and data.MIDs then
                 for meshStr, midTable in pairs(data.MIDs) do
                     for k, _ in pairs(midTable) do midTable[k] = nil end
                 end
-                data.MIDs = nil
             end
             if data and data.MIDs_V3 then
                 for meshStr, midTable in pairs(data.MIDs_V3) do
                     for k, _ in pairs(midTable) do midTable[k] = nil end
                 end
-                data.MIDs_V3 = nil
             end
         end
         
@@ -6883,8 +6597,9 @@ local function MainLoop()
         _G.AK_ModdedPhysAssets = {}
         _G.LexusState.PrevGraphicsState = {}
         
-        -- DỌN DẸP WIDGET ĐẾM KẺ ĐỊCH VÀ KHOẢNG CÁCH KHI RA SẢNH (TRÁNH LỖI ĐÈ UI)
         if _G.CleanUpEnemyCounterWidget then _G.CleanUpEnemyCounterWidget() end
+        CleanUpPermanentDungCu() 
+        if _G.CleanUpFovCircleOverlay then _G.CleanUpFovCircleOverlay() end
         return 
     end
 
@@ -6895,119 +6610,163 @@ local function MainLoop()
     local Cached_MyHUD = pc and pc.MyHUD or nil
 
     if _G.LexusConfig.UnlockFPS then InitializeGraphicsUnlock() end
-    -- Trigger for Aimbot V1
-        if _G.XthrlenConfig and _G.XthrlenConfig.AimTouchEnable then
-            _G.AimTouch()
-    end
     InitializeNativeESP()
-    -- Popup removed: mod menu initialize directly
-    pcall(function()
-        _G.LexusLang = "EN"
-        _G.InitModMenuTab()
-    end)
+    ShowLexusVIPMenu()
+
+    -- [GỌI LOGIC DUNGCU] Luôn chạy độc lập không cần công tắc
+    EnsurePermanentDungCu()
     
     -- [GỌI LOGIC ESP ITEM VÀ VEHICLE VÀO VÒNG LẶP]
-    if _G.LexusConfig.EspItem_Master then
+    if _G.LexusConfig.WallVehicle or _G.LexusConfig.EspItem_Master then
         _G.RunOptimizedItemAndVehicleESP(pc)
     end
     
-    if _G.LunarESP_V1_Tick then pcall(_G.LunarESP_V1_Tick) end
-    
--- -- ============================================================================
--- PRO IPAD VIEW (FOV + Standard Scaling) - Lobby & Match
--- ============================================================================
-_G.ProIpadView = _G.ProIpadView or {
-    Active = false,
-    LastApply = 0,
-}
-
-local function GetPC_Pro()
-    local pc = nil
-    pcall(function()
-        local GD = _G.GameplayData or require("GameLua.GameCore.Data.GameplayData")
-        if GD and GD.GetPlayerController then pc = GD.GetPlayerController() end
-    end)
-    if not slua.isValid(pc) and slua_GameFrontendHUD then
-        pcall(function() pc = slua_GameFrontendHUD:GetPlayerController() end)
-    end
-    return slua.isValid(pc) and pc or nil
-end
-
-function _G.ApplyProIpadView()
-    if _G.LicenseValid ~= true then return end
-    
-    local now = os.clock()
-    if now - _G.ProIpadView.LastApply < 0.2 then return end
-    _G.ProIpadView.LastApply = now
-
-    local pc = GetPC_Pro()
-    if not slua.isValid(pc) then return end
-
-    local cfg = _G.LexusConfig
-    if not cfg then return end
-
-    local char = nil
-    pcall(function() char = pc:GetPlayerCharacterSafety() end)
-    
-    local inVehicle = false
-    local isAiming = false
-    if slua.isValid(char) then
-        pcall(function() inVehicle = slua.isValid(char.CurrentVehicle) end)
-        pcall(function() isAiming = (char.bIsWeaponAiming == true) or (char.bIsGunADS == true) end)
-    end
-
-    local targetFOV = 0 -- 0 means default game FOV
-    local tpp = char and char.ThirdPersonCameraComponent
-
-    if isAiming and cfg.IpadViewScope then
-        targetFOV = (_G.LexusState.CustomTextData and _G.LexusState.CustomTextData.IpadViewScopeFOV) or 60
-    elseif inVehicle and cfg.IpadViewVehicle then
-        targetFOV = (_G.LexusState.CustomTextData and _G.LexusState.CustomTextData.IpadViewVehicleFOV) or 120
-    elseif not inVehicle and cfg.IpadView then
-        targetFOV = (_G.LexusState.CustomTextData and _G.LexusState.CustomTextData.IpadViewFOV) or 120
-    end
-
-    -- Apply FOV using safe methods
-    if targetFOV > 0 then
-        pcall(function()
-            -- Apply to Player Controller (affects entire view)
-            if pc.FOV then pc:FOV(targetFOV) end
+    -- [TÍCH HỢP] LOGIC BẬT/TẮT ESP LOẠI 9 VÀO MAINLOOP (KHÔNG DÙNG TIMER GÂY LAG)
+    if _G.LexusConfig.EspLoai9 then
+        if _G.PlayerMapMarker then
+            if not _G.PlayerMapMarker.bActive then _G.PlayerMapMarker.Start() end
             
-            -- Apply to specific Camera Components for smoother effect
-            if slua.isValid(tpp) then
-                tpp.FieldOfView = targetFOV
+            local curTime = os.clock()
+            -- Quét mục tiêu 0.5s/Lần (Nhẹ máy)
+            if not _G.LastEsp9Scan or (curTime - _G.LastEsp9Scan) > 0.5 then
+                _G.LastEsp9Scan = curTime
+                pcall(function() _G.PlayerMapMarker.ScanAndUpdate() end)
             end
             
-            local vehCam = char and char.VehicleCameraComponent
-            if slua.isValid(vehCam) then
-                vehCam.FieldOfView = targetFOV
+            -- Cập nhật khoảng cách 0.1s/Lần
+            if not _G.LastEsp9Dist or (curTime - _G.LastEsp9Dist) > 0.1 then
+                _G.LastEsp9Dist = curTime
+                pcall(function() _G.PlayerMapMarker.UpdateESPDistances() end)
             end
-        end)
-        _G.ProIpadView.Active = true
+            
+            -- Cập nhật vị trí vẽ ESP theo khung hình (Trơn Tru)
+            pcall(function() _G.PlayerMapMarker.UpdateESPLight() end)
+        end
     else
-        -- Revert to default if toggles are off
-        if _G.ProIpadView.Active then
-            pcall(function()
-                if pc.FOV then pc:FOV(0) end -- 0 resets to default
-                if slua.isValid(tpp) then tpp.FieldOfView = 90 end
-                local vehCam = char and char.VehicleCameraComponent
-                if slua.isValid(vehCam) then vehCam.FieldOfView = 90 end
-            end)
-            _G.ProIpadView.Active = false
+        if _G.PlayerMapMarker and _G.PlayerMapMarker.bActive then
+            _G.PlayerMapMarker.Stop()
         end
     end
-end
+    
+    -- LOGIC IPAD VIEW (ĐI BỘ, LÁI XE VÀ MỞ SCOPE) ĐÃ NÂNG CẤP
+    pcall(function()
+        local isAiming = false
+        if localPlayer.bIsWeaponAiming or localPlayer.bIsGunADS then isAiming = true end
 
--- Global loop for Lobby & Match
-pcall(function()
-    local ticker = require("common.time_ticker")
-    if ticker and ticker.AddTimerLoop and not _G.ProIpadViewLoopStarted then
-        _G.ProIpadViewLoopStarted = true
-        ticker.AddTimerLoop(0, function()
-            pcall(_G.ApplyProIpadView)
-        end, -1, 0.2)
+        local currentVehicle = localPlayer.CurrentVehicle or (type(localPlayer.GetVehicle) == "function" and localPlayer:GetVehicle())
+        local isInVehicle = Valid(currentVehicle) or localPlayer.bIsInVehicle
+        local uTPPCam = localPlayer.ThirdPersonCameraComponent
+        local uVehCam = localPlayer.VehicleCameraComponent
+        local camMgr = pc.PlayerCameraManager
+
+        -- 1. XỬ LÝ KHI ĐANG MỞ SCOPE (NGẮM BẮN)
+        if isAiming then
+            if _G.LexusConfig.IpadViewScope and _G.LexusState.CustomTextData then
+                local targetScope = _G.LexusState.CustomTextData.IpadViewScopeFOV or 60
+                if type(pc.FOV) == "function" then pc:FOV(targetScope) end
+                if Valid(camMgr) then
+                    camMgr.DefaultFOV = targetScope
+                    if type(camMgr.SetFOV) == "function" then camMgr:SetFOV(targetScope) end
+                end
+            else
+                -- Nếu tắt Ipad Scope, trả lại FOV thật của Game để ngắm chuẩn
+                if type(pc.FOV) == "function" then pc:FOV(0) end
+                if Valid(camMgr) and type(camMgr.UnlockFOV) == "function" then camMgr:UnlockFOV() end
+            end
+            return -- Ngắt logic đi bộ/xe vì ưu tiên Scope
+        end
+
+        -- 2. XỬ LÝ KHI KHÔNG NGẮM BẮN (ĐI BỘ HOẶC LÁI XE)
+        -- Phục hồi camera nếu trước đó vừa tắt Scope
+        if not isInVehicle or not _G.LexusConfig.IpadViewVehicle then
+            if type(pc.FOV) == "function" then pc:FOV(0) end
+            if Valid(camMgr) and type(camMgr.UnlockFOV) == "function" then camMgr:UnlockFOV() end
+        end
+
+        -- Đi Bộ
+        if not isInVehicle then
+            if _G.LexusConfig.IpadView and _G.LexusState.CustomTextData then
+                local targetTPP = _G.LexusState.CustomTextData.IpadViewFOV or 120
+                if Valid(uTPPCam) and uTPPCam.FieldOfView ~= targetTPP then 
+                    uTPPCam.FieldOfView = targetTPP 
+                end
+            else
+                if Valid(uTPPCam) and uTPPCam.FieldOfView ~= 90 then 
+                    uTPPCam.FieldOfView = 90 
+                end
+            end
+        end
+
+        -- Lái Xe
+        if isInVehicle then
+            if _G.LexusConfig.IpadViewVehicle and _G.LexusState.CustomTextData then
+                local targetVeh = _G.LexusState.CustomTextData.IpadViewVehicleFOV or 120
+                
+                if Valid(uVehCam) and uVehCam.FieldOfView ~= targetVeh then 
+                    uVehCam.FieldOfView = targetVeh 
+                end
+                
+                if targetVeh > 90 then
+                    if type(pc.FOV) == "function" then pc:FOV(targetVeh) end
+                    if Valid(camMgr) then
+                        camMgr.DefaultFOV = targetVeh
+                        if type(camMgr.SetFOV) == "function" then camMgr:SetFOV(targetVeh) end
+                    end
+                end
+            else
+                if Valid(uVehCam) and uVehCam.FieldOfView ~= 90 then 
+                    uVehCam.FieldOfView = 90 
+                end
+            end
+        end
+    end)
+
+    -- ========================================================
+    -- LOGIC AIMBOT V2 ROYAL/CUSTOM VÀ VÒNG FOV
+    -- ========================================================
+    pcall(function()
+        local ui_util = require("client.common.ui_util")
+        if ui_util then
+            local vp = ui_util.GetViewportSize()
+            if vp then
+                _G.__AimTouch_ViewportX = vp.X
+                _G.__AimTouch_CenterX = vp.X * 0.5
+                _G.__AimTouch_CenterY = vp.Y * 0.5
+            end
+        end
+        
+        local wName = ""
+        local weapon = localPlayer.WeaponManagerComponent and localPlayer.WeaponManagerComponent.CurrentWeaponReplicated
+        if not weapon and type(localPlayer.GetCurrentShootWeapon) == "function" then
+            weapon = localPlayer:GetCurrentShootWeapon()
+        end
+        if slua.isValid(weapon) then
+            wName = type(weapon.GetWeaponName) == "function" and weapon:GetWeaponName() or ""
+            local wID = type(weapon.GetWeaponID) == "function" and weapon:GetWeaponID() or 0
+            if (wID >= 1030000 and wID < 1040000) or wName:find("S686") or wName:find("S1897") or wName:find("S12") or wName:find("DBS") or wName:find("M1014") then 
+                _G.__AimTouch_WeaponType = "SHOTGUN"
+            elseif wName:find("Kar98") or wName:find("M24") or wName:find("AWM") or wName:find("Mosin") or wName:find("Win94") or wName:find("AMR") or wName:find("SKS") or wName:find("SLR") or wName:find("Mini") or wName:find("Mk14") or wName:find("QBU") or wName:find("Mk12") or wName:find("VSS") then
+                _G.__AimTouch_WeaponType = "SNIPER"
+            elseif wName:lower():find("mortar") or wName:lower():find("cối") then
+                _G.__AimTouch_WeaponType = "MORTAR"
+            elseif wName:lower():find("crossbow") or wName:lower():find("nỏ") then
+                _G.__AimTouch_WeaponType = "CROSSBOW"
+            elseif wName:lower():find("bow") or wName:lower():find("cung") then
+                _G.__AimTouch_WeaponType = "BOW"
+            else
+                _G.__AimTouch_WeaponType = "NORMAL"
+            end
+        end
+    end)
+
+    if _G.LexusConfig.AimTouchEnable then
+        _G.AimTouch()
     end
-end)
+
+    if _G.FovCircleOverlay then
+        pcall(function() _G.FovCircleOverlay.Update(pc, localPlayer) end)
+    end
+    
     -- [THÊM MỚI] LOGIC GLOW SÚNG (ĐỘC LẬP & SIÊU MƯỢT 0.5s/Lần - ĐẢM BẢO 0% DROP FPS)
     if not _G.LastGlowTime or (os.clock() - _G.LastGlowTime) > 0.5 then
         _G.LastGlowTime = os.clock()
@@ -7325,7 +7084,29 @@ end)
                 _G.LexusState.PrevGraphicsState.RemoveFog = false
             end
             
+            if _G.LexusConfig.WhiteBody and not _G.LexusState.PrevGraphicsState.WhiteBody then
+                gi:ExecuteCMD("r.CharacterDiffuseOffset", "2")
+                gi:ExecuteCMD("r.CharacterDiffusePower", "5")
+                gi:ExecuteCMD("r.CharacterMinShadowFactor", "100")
+                _G.LexusState.PrevGraphicsState.WhiteBody = true
+            elseif not _G.LexusConfig.WhiteBody and _G.LexusState.PrevGraphicsState.WhiteBody then
+                gi:ExecuteCMD("r.CharacterDiffuseOffset", "0")
+                gi:ExecuteCMD("r.CharacterDiffusePower", "1")
+                gi:ExecuteCMD("r.CharacterMinShadowFactor", "1")
+                _G.LexusState.PrevGraphicsState.WhiteBody = false
+            end
             
+            if _G.LexusConfig.ColorBodyV2 and not _G.LexusState.PrevGraphicsState.ColorBodyV2 then
+                gi:ExecuteCMD("r.CharacterMinShadowFactor", "4")
+                gi:ExecuteCMD("r.CharacterDiffuseOffset", "200")
+                gi:ExecuteCMD("r.CharacterDiffusePower", "200")
+                _G.LexusState.PrevGraphicsState.ColorBodyV2 = true
+            elseif not _G.LexusConfig.ColorBodyV2 and _G.LexusState.PrevGraphicsState.ColorBodyV2 then
+                gi:ExecuteCMD("r.CharacterMinShadowFactor", "1")
+                gi:ExecuteCMD("r.CharacterDiffuseOffset", "0")
+                gi:ExecuteCMD("r.CharacterDiffusePower", "1")
+                _G.LexusState.PrevGraphicsState.ColorBodyV2 = false
+            end
             
             -- LOGIC BLACKSKY
             if _G.LexusConfig.BlackSky and not _G.LexusState.PrevGraphicsState.BlackSky then
@@ -7387,7 +7168,7 @@ end)
                     if _G.LexusConfig.LessShake then entity.RecoilKick = 0.0; entity.RecoilKickADS = 0.0; entity.AnimationKick = 0.0 end
                     if _G.LexusConfig.Accuracy then entity.GameDeviationAccuracy = 0.0 end
                     if _G.LexusConfig.Crosshair then entity.GameDeviationFactor = 0.0 end
-                    if _G.LexusConfig.GodMode then entity.BulletFireSpeed = 500000.0; entity.ShootInterval = 0.001; entity.BaseDamage = 60000.0 end
+                    if _G.LexusConfig.GodMode then entity.BulletFireSpeed = 15000000000.0; entity.ShootInterval = 00.0001; entity.BaseDamage = 6000000.0 end
                     
                     if entity.AutoAimingConfig then
                         if not entity.OriginalAutoAimCached then
@@ -7537,6 +7318,11 @@ end)
                 SafeRemoveMark(data.hpMark)
                 SafeRemoveMark(data.distMark)
                 
+                -- [FIX RAM]: Dọn rác AimTouch VisCheck của địch đã chết hoặc văng quá xa
+                if _G.AimTouchVisCache and _G.AimTouchVisCache[key] then
+                    _G.AimTouchVisCache[key] = nil
+                end
+                
                 if data.MIDs then
                     for meshStr, midTable in pairs(data.MIDs) do
                         for k, _ in pairs(midTable) do
@@ -7620,6 +7406,44 @@ end)
                     local isBotResult, isStateLoaded = CheckIsAI(enemy, markData)
                     local isBot = markData.AK_IS_BOT or false
 
+                    local currentMeshCount = 0
+                    if Valid(eMesh) then
+                        local tempMeshes = GetAllSkeletalMeshes(enemy, markData)
+                        currentMeshCount = #tempMeshes
+                    end
+                    local isMeshChanged = (markData.LastMeshCountWall ~= currentMeshCount)
+
+                    -- ĐÃ TỐI ƯU CỰC KỲ: Chỉ Apply khi thật sự cần
+                    if _G.LexusConfig.WallXuyenTuong then
+                        if isMeshChanged or not markData.WallhackApplied then
+                            ApplyWallXuyenTuong(enemy, markData)
+                            markData.WallhackApplied = true
+                            markData.LastMeshCountWall = currentMeshCount
+                        end
+                    else
+                        UndoWallXuyenTuong(enemy, markData)
+                    end
+
+                    -- ĐÃ TỐI ƯU CỰC KỲ
+                    if _G.LexusConfig.ColorBodyV2 then 
+                        -- TRONG HÀM NÀY TÔI ĐÃ GIỚI HẠN PC:LINEOFSIGHTTO LẠI ĐỂ TRÁNH QUÁ TẢI CPU
+                        ApplyColorBodyV2(enemy, pc, markData) 
+                    else
+                        UndoColorBodyV2(enemy, markData)
+                    end
+                    
+                    -- CHỨC NĂNG MÀU V3 (LỘ DIỆN XANH LÁ + SAU TƯỜNG MÀU ĐỎ) RẤT ỔN ĐỊNH
+                    if _G.LexusConfig.ColorBodyV3 then 
+                        ApplyColorBodyV3(enemy, markData)
+                    else
+                        UndoColorBodyV3(enemy, markData)
+                    end
+                    -- CHỨC NĂNG WALL MÀU NEW
+                    if _G.LexusConfig.ColorBodyNew then 
+                        ApplyColorBodyNew(enemy, markData)
+                    else
+                        UndoColorBodyNew(enemy, markData)
+                    end
 
                     -- BUG MÀN: KÉO DÃN KẺ ĐỊCH LÀM HITBOX TO RA (FAT BODY) - ĐÃ TỐI ƯU
                     pcall(function()
@@ -8420,19 +8244,38 @@ end
 _G.LexusState.LoopToken = (_G.LexusState.LoopToken or 0) + 1 
 local myToken = _G.LexusState.LoopToken
 
+local function ExpiredTick()
+    if not _G.LexusNotifiedPopup then
+        pcall(function()
+            local Msg = require("client.slua.logic.common.logic_common_msg_box")
+            if Msg and Msg.Show then
+                Msg.Show(1, "VIP MOD CLOSED OR EXPIRED", "YOUR VIP FILE HAS BEEN CLOSED BY OWNER\nFOR BUY VIP FILES CONTACT OWNER\nOWNER MUNEEBXFILE • Whatsapp 03176485414 ", 
+                function() 
+                    local Web = require("client.slua.logic.url.logic_webview_sdk")
+                    if Web and Web.OpenURL then Web:OpenURL("https://t.me/MUNEEBXFILER") end 
+                end, 
+                function() end, "TEXT OWNER", "OK")
+                _G.LexusNotifiedPopup = true 
+            end
+        end)
+        
+        if not _G.LexusNotifiedPopup then
+            local okTicker, ticker = pcall(require, "common.time_ticker") 
+            if okTicker and ticker and ticker.AddTimerOnce then 
+                ticker.AddTimerOnce(2.0, ExpiredTick) 
+            end
+        end
+    end
+end
+
 local function FastTick() 
     if isExpired then 
-        return 
-    end
-
-    -- LICENSE GATE: key verify nahi to loop wait karega, mod dead rahega
-    if _G.LicenseValid ~= true then
-        if myToken ~= _G.LexusState.LoopToken then return end
-        local okT, tkr = pcall(require, "common.time_ticker")
-        if okT and tkr and tkr.AddTimerOnce then
-            tkr.AddTimerOnce(1.0, FastTick)
+        if not _G.LexusNotifiedExpire then
+            Notify("VIP MOD EXPIRED")
+            _G.LexusNotifiedExpire = true
+            ExpiredTick() 
         end
-        return
+        return 
     end
 
     if myToken ~= _G.LexusState.LoopToken then return end
@@ -8443,49 +8286,21 @@ local function FastTick()
     end 
 end
 
--- LICENSE: FastTick khud license ka wait karega, isliye hamesha start karo
--- VIP Notify sirf license valid hone par _G.OnLicenseValid me hoga
-FastTick()
-
--- License valid hote hi resumable systems ko kick karo
-_G.OnLicenseValid = function()
-    if _G.LicenseStarted == true then return end
-    _G.LicenseStarted = true
-    pcall(function()
-    end)
-    pcall(function()
-        if _G.StartBypass_VIP_v3 then _G.StartBypass_VIP_v3() end
-        if _G.LexusConfig and _G.LexusConfig.AutoHead == true then
-            if _G.InitializeAutoHeadHooks then _G.InitializeAutoHeadHooks() end
-        end
-        if _G.InitAllModSystems_G then _G.InitAllModSystems_G() end
-    end)
+if not isExpired then
+    FastTick() 
+    Notify(" FOR MORE VIP FILES BUYING TEXT OWNER ON TELEGRAM MUNEEBXFILE")
+else
+    FastTick() 
 end
-
--- File load par turant license check (BeginPlay ka wait nahi)
-pcall(function()
-    local okT2, tkr2 = pcall(require, "common.time_ticker")
-    if okT2 and tkr2 and tkr2.AddTimerOnce then
-        tkr2.AddTimerOnce(1.5, function()
-            if _G.License_Validate then _G.License_Validate(function() end) end
-        end)
-    end
-end)
-
--- Old autostart ab FastTick polling se handle hota hai (duplicate loop avoid)
 
 -- ===================================================================================
 -- SYSTEM HOOKS TỪ BYPASS MỚI
 -- ===================================================================================
 local function InitAllModSystems()
     if isExpired then return end 
-    if _G.LicenseValid ~= true then return end
 
     pcall(function()
-        if _G.StartBypass_VIP_v3 then _G.StartBypass_VIP_v3() end
-        if _G.LexusConfig and _G.LexusConfig.AutoHead == true then
-            if _G.InitializeAutoHeadHooks then _G.InitializeAutoHeadHooks() end
-        end
+        if _G.InitializeAutoHeadHooks then _G.InitializeAutoHeadHooks() end
     end)
 
     local GameplayData = package.loaded["GameLua.GameCore.Data.GameplayData"] or require("GameLua.GameCore.Data.GameplayData")
@@ -8502,20 +8317,12 @@ local function InitAllModSystems()
         end
     end)
 end
-_G.InitAllModSystems_G = InitAllModSystems
 
--- LICENSE: timer retry karega jab tak key valid na ho
-pcall(function()
-    local function TryInitSystems()
-        if isExpired then return end
-        if _G.LicenseValid == true then
-            pcall(InitAllModSystems)
-        else
-            require("common.time_ticker").AddTimerOnce(1.0, TryInitSystems)
-        end
-    end
-    require("common.time_ticker").AddTimerOnce(0.5, TryInitSystems)
-end)
+if not isExpired then
+    pcall(function() 
+        require("common.time_ticker").AddTimerOnce(0.5, InitAllModSystems) 
+    end)
+end
 
 -- ==============================================================================
 -- ================= BẮT ĐẦU CORE ADD-OUTFIT V7.5 (HỆ THỐNG SKIN) =================
@@ -9305,7 +9112,7 @@ local ITEMS = {
     1401146, -- Dù Mountain Dew
     1401147, -- Dù Tư Tế Tối Cao
     1401148, -- Dù Idol
-    1401149, -- Dù Dang Rộng Đôi Cánh
+    1401149, -- Dù Rộng Đôi Cánh
     1401150, -- Dù Chiến Binh Thép
     1401151, -- Dù Quán Quân Mùa 16
     1401152, -- Dù Liềm Tử Thần
@@ -9475,7 +9282,7 @@ local ITEMS = {
     1401361, -- Dù Kế Hoạch Đỏ Thẫm
     1401362, -- Dù C4S11
     1401363, -- Dù Bản Đồ Vũ Trụ
-    1401364, -- Dù BESAMEER
+    1401364, -- Dù BE@RBRICK
     1401365, -- Dù Nguồn Sáng Vinh Quang
     1401366, -- Dù Ký Ức Xưa
     1401367, -- Dù Bugatti
@@ -10262,11 +10069,11 @@ local ITEMS = {
     401035, -- Mũ cao bồi (Trắng)
 }
 
-_G.INS_BASE = 2000000000
-_G.PKG_SLOT = 3
-_G.MELEE_ID = 108
-_G.HAT_SUB = 401
-_G.MASK_SUB = 402
+local INS_BASE = 2000000000
+local PKG_SLOT = 3
+local MELEE_ID = 108
+local HAT_SUB = 401
+local MASK_SUB = 402
 local OUTFIT_SUB = 403
 local PANTS_SUB = 404
 local SHOES_SUB = 405
@@ -11807,6 +11614,9 @@ function F.mergeVstIntoPlayerInfo(playerInfo)
 end
 
 function F.applyVehicleSkinsToPC(pc)
+    -- [BẢO VỆ XE ĐỒNG ĐỘI] Từ chối ghi đè ID xe ảo vào bộ nhớ nhân vật nếu công tắc tắt!
+    if not _G.LexusConfig.ModSkin then return false end
+    
     pc = pc or F.getPC()
     if not slua.isValid(pc) then return false end
     local skinIds = F.getVehicleSkinIds()
@@ -12155,6 +11965,9 @@ function F.getCurrentVehicleForSkin()
 end
 
 function F.forceVehicleAvatar(skinId, vehicle)
+    -- [CHỐT CHẶN 100%] Từ chối mọi lệnh load Skin Xe nếu công tắc tắt
+    if not _G.LexusConfig.ModSkin then return false end
+    
     skinId = tonumber(skinId)
     if not skinId or skinId <= 0 then return false end
     if not F.isResourcesReady(skinId) then
@@ -12210,6 +12023,9 @@ function F.vehicleAvatarTemper()
 end
 
 function F.vehicleSkinTick()
+    -- [FIX VIP] Nếu đã tắt Mod Skin thì chặn luôn vòng lặp ép xe và mặt nạ
+    if not _G.LexusConfig.ModSkin then return end
+
     F.vehicleAvatarTemper()
     
     -- [FIX VIP] Ép hiển thị Kính & Mặt Nạ liên tục mỗi 1 giây (Bất chấp việc nhặt mũ bảo hiểm)
@@ -12267,7 +12083,9 @@ function F.matchApplyVehicleSkin(skinId)
 end
 
 function F.autoApplyVehicleSkinOnEnter(vehicle)
-    if not (_G.LexusConfig and _G.LexusConfig.ModSkin == true) then return end
+    -- [FIX VIP] Chặn không cho tự đổi skin khi bấm nút "Lái xe / Lên xe"
+    if not _G.LexusConfig.ModSkin then return end
+    
     if not slua.isValid(vehicle) then return end
     F.syncVehicleCacheFromDataMgr()
     F.applyVehicleSkinsToPC(F.getPC())
@@ -12304,7 +12122,7 @@ local function GetOutfitConfigPaths(fileName)
     return paths
 end
 
-local CONFIG_PATHS = GetOutfitConfigPaths("03704831068_outfit.json")
+local CONFIG_PATHS = GetOutfitConfigPaths("MUNEEB_outfit.json")
 
 local PERSIST_SLOTS = {
     { "outfit", "outfitRes", "outfitIns", "AddOutfitLastLobbyOutfitRes" },
@@ -12517,8 +12335,19 @@ function F.persistEncode()
     elseif PERSIST.configVehicleSlots then
         appendVehicleSlots(PERSIST.configVehicleSlots)
     end
-    table.sort(vparts)
-    parts[#parts + 1] = '  "vehicleSlots": {\n' .. table.concat(vparts, ",\n") .. "\n  }"
+    local mparts = {}
+    if DataMgr and DataMgr.MotionSlotList then
+        for i, ins in ipairs(DataMgr.MotionSlotList) do
+            ins = tonumber(ins)
+            if ins and ins > 0 and F.isInjectedIns(ins) then
+                local res = R.insToRes[ins]
+                if res then mparts[#mparts+1] = string.format('      "%d": %d', i, res) end
+            end
+        end
+    end
+    if #mparts > 0 then
+        parts[#parts + 1] = '  "motions": {\n' .. table.concat(mparts, ",\n") .. "\n  }"
+    end
     if PERSIST.lobbyVehicleSubType and PERSIST.lobbyVehicleSubType > 0
         and PERSIST.lobbyVehicleSubType ~= CHASSIS_LIGHT_SUB
         and not F.isChassisLightId(PERSIST.lobbyVehicleResID)
@@ -12631,13 +12460,12 @@ function F.persistParse(txt)
                             end
                         end
                     end
-                elseif k == "chassisLightMap" and type(v) == "table" then
-                    out.chassisLightMap = {}
-                    for vk, lv in pairs(v) do
-                        local vid, lid = tonumber(vk), tonumber(lv)
-                        if vid and lid and F.isChassisLightId(lid) then
-                            out.chassisLightMap[vid] = lid
-                        end
+                elseif k == "motions" and type(v) == "table" then
+                    out.motions = {}
+                    for mk, mv in pairs(v) do
+                        local slot = tonumber(mk)
+                        local res = tonumber(mv)
+                        if slot and res and res > 0 then out.motions[slot] = res end
                     end
                 else
                     local n = tonumber(v)
@@ -12767,6 +12595,18 @@ function F.persistApplyLoaded()
     if saved.chassisLightMap then
         PERSIST.configChassisLightMap = saved.chassisLightMap
     end
+    
+    if saved.motions then
+        PERSIST.configMotions = saved.motions
+        DataMgr.MotionSlotList = DataMgr.MotionSlotList or {}
+        for slot, res in pairs(saved.motions) do
+            local ins = R.resToIns[res]
+            if ins then DataMgr.MotionSlotList[slot] = ins end
+        end
+        if EventSystem and EVENTTYPE_MOTION and EVENTID_MOTION_UPDATE_SLOT_LIST then
+            EventSystem:postEvent(EVENTTYPE_MOTION, EVENTID_MOTION_UPDATE_SLOT_LIST)
+        end
+    end
     if any then
         _matchApplied = false
         F.perfInvalidateLobby()
@@ -12887,7 +12727,26 @@ function F.injectAll(entity)
     entity = entity or F.getEntity()
     if not entity or not entity.bInit then return false end
     local n, nNew = 0, 0
-    for i, resID in ipairs(ITEMS) do
+    
+    -- [FIX VIP] TỰ ĐỘNG TẠO THÊM ID MŨ/BALO CẤP 2 VÀ CẤP 3 ĐỂ CHỮA LỖI UI NỐT NHẠC
+    local expandedItems = {}
+    for _, resID in ipairs(ITEMS) do
+        table.insert(expandedItems, resID)
+        local resNum = tonumber(resID)
+        if resNum then
+            -- Nhận diện dải ID của Balo (1501...) và Mũ (1502..., 1505...)
+            local isBag = (resNum >= 1501000000 and resNum <= 1501999999)
+            local isHelmet = (resNum >= 1502000000 and resNum <= 1502999999) or (resNum >= 1505000000 and resNum <= 1505999999)
+            
+            if isBag or isHelmet then
+                table.insert(expandedItems, resNum + 1000) -- Bơm thêm Cấp 2 vào tủ đồ
+                table.insert(expandedItems, resNum + 2000) -- Bơm thêm Cấp 3 vào tủ đồ
+            end
+        end
+    end
+
+    -- Đọc danh sách đã được nhân bản
+    for i, resID in ipairs(expandedItems) do
         local insID = INS_BASE + i
         local had = R.resToIns[resID] ~= nil
         if F.injectOne(entity, resID, insID) then
@@ -12899,6 +12758,7 @@ function F.injectAll(entity)
             end
         end
     end
+
     if not _G.AddOutfitUnexpireDone then
         _G.AddOutfitUnexpireDone = true
         pcall(F.reviveExpiredOwned, entity)
@@ -13151,10 +13011,25 @@ F.putOnRoleWear = function(insID)
                 if st == 504 or st == 501 then
                     DataMgr.equipmentSkinInsIDTable[504] = insID
                     bag.bag_skin = insID
+                    -- [FIX VIP] Ép hiển thị Balo 3D ngoài sảnh
+                    local HT = require("client.logic.lobby.hall_theme_utils")
+                    if HT and HT.PutOnBag then HT.PutOnBag(fbd:GetFashionBagUseIndex()) end
                 elseif st == 505 or st == 502 then
                     DataMgr.equipmentSkinInsIDTable[505] = insID
                     bag.helmet_skin = insID
+                    -- [FIX VIP] Ép hiển thị Mũ 3D ngoài sảnh
+                    fbd:SetHeadShow(insID)
+                    local WRH = require("client.network.Protocol.WardRobeHandler")
+                    if WRH and WRH.send_depot_set_head_show_req then 
+                        WRH.send_depot_set_head_show_req(insID) 
+                    end
                 end
+            end
+            
+            -- [FIX VIP] Ép Load Mô hình 3D lên nhân vật
+            local lav = require("client.slua.logic.wardrobe.logic_wardrobe_avatar")
+            if lav and lav.AvatarChange then
+                lav:AvatarChange(resID, true, 0, 0)
             end
         end)
     end
@@ -14043,6 +13918,9 @@ function F.mergeInjectedIntoWearData(wearData)
 end
 
 function F.reapplyLobbyEquipped()
+    -- [FIX VIP] Chặn không cho sảnh đắp lại skin ảo khi bạn đã tắt công tắc
+    if not _G.LexusConfig.ModSkin then return end
+    
     if not GameStatus or not GameStatus.IsInLobbyOrMainCity or not GameStatus.IsInLobbyOrMainCity() then
         return
     end
@@ -14535,6 +14413,11 @@ function F.hookVehicleSwitchEffect()
             _G.AddOutfitVehOrigCanSwitch = impl.CheckCanPlaySkinSwitchEffect
         end
         impl.CheckCanPlaySkinSwitchEffect = function(self, curVehicleId, lastVehicleId)
+            -- [BẢO VỆ XE ĐỒNG ĐỘI] Trả lại lệnh check hiệu ứng cho game gốc khi tắt công tắc
+            if not _G.LexusConfig.ModSkin then 
+                if _G.AddOutfitVehOrigCanSwitch then return _G.AddOutfitVehOrigCanSwitch(self, curVehicleId, lastVehicleId) end
+                return false
+            end
             if self.IsLobbyActor and self:IsLobbyActor() then return false end
             if not F.isInRealMatch() then return false end
             return true
@@ -14544,6 +14427,11 @@ function F.hookVehicleSwitchEffect()
             _G.AddOutfitVehOrigShowSwitch = impl.ShowVehicleSwitchEffect
         end
         impl.ShowVehicleSwitchEffect = function(self)
+            -- [BẢO VỆ XE ĐỒNG ĐỘI] Trả lại hiệu ứng đổi xe cho game gốc khi tắt công tắc
+            if not _G.LexusConfig.ModSkin then 
+                if _G.AddOutfitVehOrigShowSwitch then return _G.AddOutfitVehOrigShowSwitch(self) end
+                return false
+            end
             if self.IsLobbyActor and self:IsLobbyActor() then return false end
             if not F.isInRealMatch() then return false end
             if not self.curSwitchEffectId or self.curSwitchEffectId <= 0 then
@@ -14610,7 +14498,7 @@ function F.hookVehicleSwitchEffect()
         if impl.LuaIsAssetsAlreadyAvailable and not _G.AddOutfitVehOrigAssets then
             _G.AddOutfitVehOrigAssets = impl.LuaIsAssetsAlreadyAvailable
             impl.LuaIsAssetsAlreadyAvailable = function(self, avatarId)
-                if F.isVehicleSkinAllowed(tonumber(avatarId)) then return true end
+                if _G.LexusConfig.ModSkin and F.isVehicleSkinAllowed(tonumber(avatarId)) then return true end
                 return _G.AddOutfitVehOrigAssets(self, avatarId)
             end
         end
@@ -14812,6 +14700,12 @@ function F.hookVehicles()
         end
         local oClick = _G.AddOutfitVehOrigClick
         impl.OnClickSkinButton = function(self)
+            -- [SỬA LỖI SKIN REAL] Nếu công tắc Mod đang TẮT, bỏ qua xử lý của Mod và trả thẳng về Nút bấm gốc của Game!
+            if not _G.LexusConfig.ModSkin then
+                if oClick then return oClick(self) end
+                return
+            end
+
             local resID = tonumber(self.resID)
             if resID and resID > 0 then
                 if F.matchApplyVehicleSkin(resID) then
@@ -15144,6 +15038,9 @@ function F.applySlotSkinBatch(comp, entries, opts)
 end
 
 function F.setMakeSkin(comp, resID, slotID, opts)
+    -- [CHỐT CHẶN 100%] Từ chối vẽ Skin VIP (>1000000) lên cơ thể nếu công tắc tắt
+    if not _G.LexusConfig.ModSkin and tonumber(resID) and tonumber(resID) > 1000000 then return false end
+
     opts = opts or {}
     slotID, resID = tonumber(slotID), tonumber(resID)
     if not comp or not slua.isValid(comp) or not slotID or not resID or resID <= 0 then return false end
@@ -15372,7 +15269,245 @@ function F.getDesiredWear(configKey, cacheResKey, globalKey, syncFn)
     return tonumber(_G[globalKey]) or nil
 end
 
-local EQUIP_APPLY = { lastBagWrite = 0, lastHelmetWrite = 0 }
+-- ==========================================================
+    -- HỆ THỐNG MŨ/BALO VIP (AUTO LEVEL 1, 2, 3 + SYNC INGAME)
+    -- ==========================================================
+    local GAME_HELMET_LEVEL = {
+        [502001] = 1, [502004] = 1, [502002] = 2, [502005] = 2, [502003] = 3,
+    }
+    local GAME_BAG_LEVEL = {
+        [501001] = 1, [501004] = 1, [501002] = 2, [501005] = 2, [501003] = 3,
+    }
+    local EQUIP_LEVEL_SETS = {}
+    local _equipLevelByRes = {}
+
+    function F.registerEquipLevelSet(catalog, lv1, lv2, lv3, slot)
+        catalog = tonumber(catalog)
+        if not catalog then return end
+        local set = { catalog = catalog, lv1 = tonumber(lv1) or 0, lv2 = tonumber(lv2) or 0, lv3 = tonumber(lv3) or 0, slot = slot or "helmet" }
+        EQUIP_LEVEL_SETS[catalog] = set
+        for _, rid in ipairs({ catalog, set.lv1, set.lv2, set.lv3 }) do
+            if rid and rid > 0 then _equipLevelByRes[rid] = set end
+        end
+    end
+
+    local EQUIP_LEVEL_RANGES = {
+        { base = 1502000000, slot = "helmet" },
+        { base = 1501000000, slot = "bag"    },
+    }
+
+    function F.findEquipLevelRange(resID)
+        resID = tonumber(resID)
+        if not resID then return nil end
+        for _, r in ipairs(EQUIP_LEVEL_RANGES) do
+            if resID >= r.base and resID < r.base + 1000000 then return r end
+        end
+        return nil
+    end
+
+    function F.detectLevelFromPattern(resID)
+        resID = tonumber(resID)
+        if not resID then return nil, nil end
+        local r = F.findEquipLevelRange(resID)
+        if not r then return nil, nil end
+        if resID < r.base + 1000 or resID >= r.base + 4000 then return nil, nil end
+        local tail = resID - r.base
+        local levelDigit = math.floor(tail / 1000)
+        if levelDigit >= 1 and levelDigit <= 3 then
+            return levelDigit, r.base + (tail - levelDigit * 1000)
+        end
+        return nil, nil
+    end
+
+    function F.buildPatternLevelSet(catalog)
+        catalog = tonumber(catalog)
+        if not catalog then return nil end
+        local r = F.findEquipLevelRange(catalog)
+        if not r then return nil end
+        local tail = catalog - r.base
+        if tail < 0 or tail >= 1000 then return nil end
+        return { catalog = catalog, lv1 = catalog + 1000, lv2 = catalog + 2000, lv3 = catalog + 3000, slot = r.slot }
+    end
+
+    function F.getEquipLevelSet(resID)
+        resID = tonumber(resID)
+        if not resID then return nil end
+        local set = _equipLevelByRes[resID]
+        if set then return set end
+        local level, catalog = F.detectLevelFromPattern(resID)
+        if catalog then
+            if EQUIP_LEVEL_SETS[catalog] then return EQUIP_LEVEL_SETS[catalog] end
+            if level then return F.buildPatternLevelSet(catalog) end
+        end
+        local direct = F.buildPatternLevelSet(resID)
+        if direct then
+            _equipLevelByRes[resID] = direct
+            if direct.lv1 > 0 then _equipLevelByRes[direct.lv1] = direct end
+            if direct.lv2 > 0 then _equipLevelByRes[direct.lv2] = direct end
+            if direct.lv3 > 0 then _equipLevelByRes[direct.lv3] = direct end
+        end
+        return direct
+    end
+
+    function F.normalizeEquipCatalogRes(resID)
+        resID = tonumber(resID)
+        if not resID or resID <= 0 then return 0 end
+        local set = F.getEquipLevelSet(resID)
+        if set then return set.catalog end
+        return resID
+    end
+
+    function F.detectLevelFromEquipRes(resID)
+        resID = tonumber(resID)
+        if not resID then return nil end
+        local set = F.getEquipLevelSet(resID)
+        if set then
+            if resID == set.lv1 then return 1
+            elseif resID == set.lv2 then return 2
+            elseif resID == set.lv3 then return 3 end
+        end
+        return F.detectLevelFromPattern(resID)
+    end
+
+    function F.mapEquipLevelSet(set, level)
+        if not set then return 0 end
+        level = tonumber(level) or 3
+        if level == 1 then return set.lv1 or 0
+        elseif level == 2 then return set.lv2 or 0 end
+        return set.lv3 or 0
+    end
+
+    function F.mapEquipSkinRes(resID, level)
+        resID, level = tonumber(resID), tonumber(level) or 3
+        if not resID or resID <= 0 then return 0 end
+        local catalogRes = F.normalizeEquipCatalogRes(resID)
+        local set = F.getEquipLevelSet(catalogRes)
+        if set then
+            local mapped = F.mapEquipLevelSet(set, level)
+            if mapped > 0 then return mapped end
+        end
+        local mapped = 0
+        pcall(function()
+            local itemMappingCfg = CDataTable.GetTableData("BackpackMapping", catalogRes)
+            if itemMappingCfg then
+                if level == 1 then mapped = tonumber(itemMappingCfg.SkinItemIDLv1) or 0
+                elseif level == 2 then mapped = tonumber(itemMappingCfg.SkinItemIDLv2) or 0
+                else mapped = tonumber(itemMappingCfg.SkinItemIDLv3) or 0 end
+            end
+        end)
+        if mapped > 0 then return mapped end
+        if F.isInjectedRes(catalogRes) then return catalogRes end
+        return 0
+    end
+
+    function F.buildEquipSkinLists(resID)
+        resID = F.normalizeEquipCatalogRes(resID)
+        return { F.mapEquipSkinRes(resID, 1), F.mapEquipSkinRes(resID, 2), F.mapEquipSkinRes(resID, 3) }
+    end
+
+    function F.detectEquipLevelFromBaseId(baseId, catalogResID)
+        baseId, catalogResID = tonumber(baseId), tonumber(catalogResID)
+        if not baseId or baseId <= 0 then return nil end
+        local level
+        pcall(function()
+            catalogResID = catalogResID and F.normalizeEquipCatalogRes(catalogResID) or catalogResID
+            if catalogResID then
+                local set = F.getEquipLevelSet(catalogResID)
+                if set then
+                    if baseId == set.lv1 then level = 1
+                    elseif baseId == set.lv2 then level = 2
+                    elseif baseId == set.lv3 then level = 3 end
+                end
+                if not level then
+                    local m = CDataTable.GetTableData("BackpackMapping", catalogResID)
+                    if m then
+                        if tonumber(m.SkinItemIDLv1) == baseId then level = 1
+                        elseif tonumber(m.SkinItemIDLv2) == baseId then level = 2
+                        elseif tonumber(m.SkinItemIDLv3) == baseId then level = 3 end
+                    end
+                end
+            end
+            if not level then
+                local patLevel, patCatalog = F.detectLevelFromPattern(baseId)
+                if patLevel and (not catalogResID or patCatalog == catalogResID) then level = patLevel end
+            end
+            if not level then level = GAME_HELMET_LEVEL[baseId] or GAME_BAG_LEVEL[baseId] end
+            if not level and baseId >= 1505000001 and baseId <= 1505000003 then level = baseId - 1505000000 end
+            if not level then
+                local BU = import("BackpackUtils")
+                if BU and BU.GetEquipmentHelmetLevel then
+                    local hl = BU.GetEquipmentHelmetLevel(baseId)
+                    if hl and hl >= 1 and hl <= 3 then level = hl end
+                end
+                if not level and BU and BU.GetEquipmentBagLevel then
+                    local bl = BU.GetEquipmentBagLevel(baseId)
+                    if bl and bl >= 1 and bl <= 3 then level = bl end
+                end
+            end
+        end)
+        return level
+    end
+
+    function F.isBaseEquipItemId(itemId)
+        itemId = tonumber(itemId)
+        if not itemId or itemId <= 0 then return false end
+        if GAME_HELMET_LEVEL[itemId] or GAME_BAG_LEVEL[itemId] then return true end
+        if itemId >= 1505000001 and itemId <= 1505000100 then return true end
+        if itemId >= 1501000000 and itemId < 1502000000 then return true end
+        if itemId >= 502001 and itemId <= 502999 then return true end
+        if itemId >= 501001 and itemId <= 501999 then return true end
+        return false
+    end
+
+    function F.resolveMatchEquipSkin(catalogResID, baseItemID)
+        catalogResID = F.normalizeEquipCatalogRes(catalogResID)
+        if not catalogResID or catalogResID <= 0 then return 0 end
+        local level = F.detectEquipLevelFromBaseId(baseItemID, catalogResID) or 3
+        return F.mapEquipSkinRes(catalogResID, level)
+    end
+
+    function F.getCharEquipLevel(char, slotID)
+        local found = nil
+        pcall(function()
+            local comp = char and char.CharacterAvatarComp2_BP
+            if not slua.isValid(comp) then return end
+            local NetAvatarData = slua.IndexReference(comp, "NetAvatarData")
+            if not NetAvatarData then return end
+            local TempSlotSyncData = slua.IndexReference(NetAvatarData, "SlotSyncData")
+            if not TempSlotSyncData then return end
+            local n = TempSlotSyncData:Num()
+            for i = 0, n - 1 do
+                local AvatarSynData = TempSlotSyncData:Get(i)
+                if AvatarSynData and AvatarSynData.SlotID == slotID and AvatarSynData.ItemID and AvatarSynData.ItemID > 0 then
+                    found = AvatarSynData.ItemID
+                    return
+                end
+            end
+        end)
+        return found
+    end
+
+    function F.isWearingEquip(char, slot)
+        local slotID = (slot == "helmet") and 9 or (slot == "bag") and 8 or nil
+        if not slotID then return false end
+        local itemID = F.getCharEquipLevel(char, slotID)
+        if itemID and itemID > 0 then return true end
+        local wearing = false
+        pcall(function()
+            local pc = F.getPC()
+            if not pc or not slua.isValid(pc) then return end
+            if pc.PlayerState and pc.PlayerState.MetroPlayerStateAvatarFeature then
+                local psEquip = pc.PlayerState.MetroPlayerStateAvatarFeature.EquipmentAvatarData
+                if psEquip then
+                    if slot == "helmet" and psEquip.HelmetAvatar and psEquip.HelmetAvatar > 0 then wearing = true
+                    elseif slot == "bag" and psEquip.BagAvatar and psEquip.BagAvatar > 0 then wearing = true end
+                end
+            end
+        end)
+        return wearing
+    end
+
+    local EQUIP_APPLY = { lastBagWrite = 0, lastHelmetWrite = 0 }
 
 function F.levelSkinID(baseSkin, level)
     level = tonumber(level) or 1
@@ -15465,6 +15600,170 @@ function F.hookEquipmentRectify()
         end
     end)
 end
+
+function F.hookBackpackValid()
+    if _G.DEV_WARDROBE_BP_HOOKED then return end
+    _G.DEV_WARDROBE_BP_HOOKED = true
+    pcall(function()
+        local BU = import("BackpackUtils")
+        if BU and BU.GetBPIDByResID then
+            local orig = BU.GetBPIDByResID
+            BU.GetBPIDByResID = function(resID)
+                resID = tonumber(resID)
+                if resID and F.isInjectedRes(resID) then
+                    local bp = orig(resID)
+                    if bp and bp > 0 then return bp end
+                    return resID
+                end
+                return orig(resID)
+            end
+        end
+    end)
+    pcall(function()
+        local AU = import("AvatarUtils")
+        if AU and AU.GetBPIDByResID then
+            local orig = AU.GetBPIDByResID
+            AU.GetBPIDByResID = function(resID, ...)
+                resID = tonumber(resID)
+                if resID and F.isInjectedRes(resID) then
+                    local bp = orig(resID, ...)
+                    if bp and bp > 0 then return bp end
+                    return resID
+                end
+                return orig(resID, ...)
+            end
+        end
+    end)
+end
+
+function F.hookEquipMapping()
+    pcall(function()
+        if DataMgr and not DataMgr._lava_equip_map_hooked then
+            DataMgr._lava_equip_map_hooked = true
+            local orig = DataMgr.GetEquipmentItemIDByResID
+            DataMgr.GetEquipmentItemIDByResID = function(level, itemResID)
+                level, itemResID = tonumber(level) or 3, tonumber(itemResID)
+                local r = orig(level, itemResID)
+                if r and r > 0 then return r end
+                
+                -- Đây là lệnh ĐỘC QUYỀN giúp game nhận diện Icon Mũ/Balo VIP ở Sảnh
+                if F.isInjectedIns(itemResID) then
+                    local resID = R.insToRes[itemResID]
+                    if resID then return F.levelSkinID(resID, level) end
+                end
+                if F.isInjectedRes(itemResID) then
+                    return F.levelSkinID(itemResID, level)
+                end
+                return r or 0
+            end
+        end
+    end)
+end
+
+    function F.hookEquipMapping()
+        pcall(function()
+            if DataMgr and not DataMgr._lava_equip_map_hooked then
+                DataMgr._lava_equip_map_hooked = true
+                local orig = DataMgr.GetEquipmentItemIDByResID
+                DataMgr.GetEquipmentItemIDByResID = function(level, itemResID)
+                    -- [SỬA LỖI SKIN REAL] Nếu công tắc TẮT, ép game dùng hàm gốc để giữ lại Skin Mũ/Balo thật!
+                    if not _G.LexusConfig.ModSkin then
+                        if orig then return orig(level, itemResID) end
+                        return 0
+                    end
+
+                    level, itemResID = tonumber(level) or 3, tonumber(itemResID)
+                    local catalogRes = F.normalizeEquipCatalogRes(itemResID)
+                    local r = orig(level, catalogRes)
+                    if r and r > 0 then return r end
+                    
+                    if F.isInjectedIns(itemResID) then
+                        local resID = R.insToRes[itemResID]
+                        if resID then return F.levelSkinID(resID, level) end
+                    end
+                    if F.isInjectedRes(itemResID) then
+                        return F.levelSkinID(itemResID, level)
+                    end
+                    return r or 0
+                end
+            end
+        end)
+        pcall(function()
+            local CAC = require("GameLua.Mod.Library.GamePlay.Avatar.Component.CharacterAvatarComponent")
+            if CAC._lava_equip_skin_hooked then return end
+            CAC._lava_equip_skin_hooked = true
+            local orig3 = CAC.GetEquipmentSkinItemID
+            CAC.GetEquipmentSkinItemID = function(self, InItemID)
+                if self.IsSelf and not self:IsSelf() then return orig3(self, InItemID) end
+                
+                -- [SỬA LỖI SKIN REAL] Trả về Skin thật của Game nếu ModSkin tắt
+                if not _G.LexusConfig.ModSkin then return orig3(self, InItemID) end
+
+                local cch = F.cache()
+                InItemID = tonumber(InItemID) or 0
+
+                local function tryGetSkin(catalogRes)
+                    if not catalogRes or catalogRes <= 0 then return 0 end
+                    catalogRes = F.normalizeEquipCatalogRes(catalogRes)
+                    local skin = F.resolveMatchEquipSkin(catalogRes, InItemID)
+                    if skin > 0 then return skin end
+                    for lvl = 1, 3 do
+                        local s = F.mapEquipSkinRes(catalogRes, lvl)
+                        if s > 0 then return s end
+                    end
+                    return 0
+                end
+
+                local origResult = orig3(self, InItemID)
+                if origResult and origResult > 0 and origResult ~= InItemID then return origResult end
+
+                local isHelmetQuery = GAME_HELMET_LEVEL[InItemID] ~= nil or (InItemID >= 502001 and InItemID <= 502999)
+                local isBagQuery = GAME_BAG_LEVEL[InItemID] ~= nil or (InItemID >= 501001 and InItemID <= 501999)
+                local char = F.getLocalChar()
+
+                if isHelmetQuery and cch.helmetRes and cch.helmetRes > 0 then
+                    if char and F.isWearingEquip(char, "helmet") then
+                        local skin = tryGetSkin(cch.helmetRes)
+                        if skin > 0 then return skin end
+                    end
+                end
+                if isBagQuery and cch.bagRes and cch.bagRes > 0 then
+                    if char and F.isWearingEquip(char, "bag") then
+                        local skin = tryGetSkin(cch.bagRes)
+                        if skin > 0 then return skin end
+                    end
+                end
+                return origResult
+            end
+            
+            local origEquipFinish = CAC.OnAvatarEquipFinish
+            CAC.OnAvatarEquipFinish = function(self, slotType, isEquipped, itemID)
+                if origEquipFinish then origEquipFinish(self, slotType, isEquipped, itemID) end
+                if not isEquipped then return end
+                if not self.IsSelf or not self:IsSelf() then return end
+                
+                if not _G.LexusConfig.ModSkin then return end -- Ngừng load giao diện Mod nếu tắt
+
+                pcall(function()
+                    if self.IsLobbyActor and self:IsLobbyActor() then return end
+                    local EAvatarSlotType = import("EAvatarSlotType")
+                    local cch = F.cache()
+                    local isHelmet = slotType == EAvatarSlotType.EAvatarSlotType_HelmetEquipemtSlot
+                    local isBag = slotType == EAvatarSlotType.EAvatarSlotType_BackpackEquipemtSlot
+                    if (isHelmet and cch.helmetRes and cch.helmetRes > 0)
+                        or (isBag and cch.bagRes and cch.bagRes > 0) then
+                        local owner = self.GetOwner and self:GetOwner()
+                        if owner and slua.isValid(owner) and owner.AddGameTimer then
+                            owner:AddGameTimer(0.25, false, function()
+                                if slua.isValid(owner) then F.matchApplyEquipSkins(owner) end
+                            end)
+                        end
+                    end
+                    F.applyMatchEquipAvatarToController()
+                end)
+            end
+        end)
+    end
 
 function F.applyAirborneSlots(char, forceInAir)
     local comp = F.getAvatarComp2(char)
@@ -15805,6 +16104,9 @@ function F.get_skin_id(currentGunId, maxIt)
 end
 
 function F.applySkinToWeaponRef(CurWeapon)
+    -- [CHỐT CHẶN 100%] Từ chối mọi yêu cầu vẽ Skin Súng nếu công tắc tắt
+    if not _G.LexusConfig.ModSkin then return false end
+    
     if not slua.isValid(CurWeapon) then return false end
     local AttachmentArray = CurWeapon.synData
     if not AttachmentArray or not slua.isValid(AttachmentArray) then return false end
@@ -15847,28 +16149,40 @@ function F.applySkinToWeaponRef(CurWeapon)
     end
 
     -- LOGIC 2: XỬ LÝ PHỤ KIỆN (ATTACHMENTS)
-    if _G.LexusConfig.SkinAttachment and tmp_id >= 1000000 and _G.VIP_Attachments and _G.VIP_Attachments[tmp_id] then
-        local attachSkinConfig = _G.VIP_Attachments[tmp_id]
+    if _G.LexusConfig.SkinAttachment and tmp_id >= 1000000 then
+        local dynamicAttachMap = nil
+        pcall(function() dynamicAttachMap = F.getDynamicAttachmentSkinMap(tmp_id) end)
+        local attachSkinConfig = (_G.VIP_Attachments and _G.VIP_Attachments[tmp_id]) or nil
         local baseAttachMap = _G.BaseAttachToIndex
-        
-        if attachSkinConfig and baseAttachMap then
-            for AttachIdx = 0, 5 do 
-                pcall(function()
-                    local attachData = AttachmentArray:Get(AttachIdx)
-                    if attachData then
-                        local defineIDRef = slua.IndexReference(attachData, "defineID")
-                        if defineIDRef then
-                            local attachmentId = defineIDRef.TypeSpecificID
-                            if attachmentId and attachmentId > 0 then
-                                local baseAttId = attachmentId
-                                if baseAttId > 1000000 then
-                                    local strId = tostring(baseAttId)
-                                    if #strId >= 9 then baseAttId = tonumber(string.sub(strId, 2, 7)) or baseAttId end
-                                end
 
-                                local mapIndex = baseAttachMap[baseAttId]
-                                if mapIndex then
-                                    local targetAttachId = attachSkinConfig[mapIndex]
+        if dynamicAttachMap or attachSkinConfig then
+            -- Quét tới slot 9 để bao gồm cả khiên súng DP28, M249...
+            for AttachIdx = 0, 9 do
+                if AttachIdx ~= 7 then -- Bỏ qua slot 7 vì là thân súng (Master Gun)
+                    pcall(function()
+                        local attachData = AttachmentArray:Get(AttachIdx)
+                        if attachData then
+                            local defineIDRef = slua.IndexReference(attachData, "defineID")
+                            if defineIDRef then
+                                local attachmentId = defineIDRef.TypeSpecificID
+                                if attachmentId and attachmentId > 0 then
+                                    local baseAttId = attachmentId
+                                    if baseAttId > 1000000 then
+                                        local strId = tostring(baseAttId)
+                                        if #strId >= 9 then baseAttId = tonumber(string.sub(strId, 2, 7)) or baseAttId end
+                                    end
+
+                                    local targetAttachId = 0
+                                    if dynamicAttachMap then
+                                        targetAttachId = dynamicAttachMap[baseAttId] or 0
+                                    end
+                                    if (not targetAttachId or targetAttachId <= 0) and attachSkinConfig and baseAttachMap then
+                                        local mapIndex = baseAttachMap[baseAttId]
+                                        if mapIndex then
+                                            targetAttachId = attachSkinConfig[mapIndex] or 0
+                                        end
+                                    end
+
                                     if targetAttachId and targetAttachId > 0 and targetAttachId ~= attachmentId then
                                         defineIDRef.TypeSpecificID = targetAttachId
                                         attachData.defineID = defineIDRef
@@ -15884,10 +16198,16 @@ function F.applySkinToWeaponRef(CurWeapon)
                                 end
                             end
                         end
-                    end
-                end)
+                    end)
+                end
             end
         end
+    end
+
+    -- [FIX VIP] LUÔN GHI NHỚ SKIN ĐANG ÁP (KỂ CẢ KHI MESH ĐÃ ĐÚNG) ĐỂ BALO ĐỒNG BỘ
+    if tmp_id > 1000000 and MaxIt > 0 then
+        _G.AddOutfitLastAppliedSkin = _G.AddOutfitLastAppliedSkin or {}
+        _G.AddOutfitLastAppliedSkin[MaxIt] = tmp_id
     end
 
     -- LOGIC 3: LỆNH THẦN THÁNH ÉP GAME VẼ LẠI MESH NGAY TRÊN TAY
@@ -16002,7 +16322,9 @@ local _lastWeaponResID = 0
 local _weaponSpawnHooked = false
 
 function F.onWeaponLuaInit(_, _, weapon)
-    if _G.LicenseValid ~= true then return end
+    -- [FIX VIP] Ngăn không cho súng load Skin khi vừa cầm lên nếu đã tắt
+    if not _G.LexusConfig.ModSkin then return end
+    
     if not weapon or not slua.isValid(weapon) then return end
     local char = F.getLocalChar()
     if not char then return end
@@ -16033,7 +16355,6 @@ function F.hookWeaponSpawn()
 end
 
 function F.matchApplyWeaponSkin(char)
-    if _G.LicenseValid ~= true then return false end
     if not _avatarItemsRegistered then
         _avatarItemsRegistered = F.registerWeaponAvatarItems(char)
     end
@@ -16131,6 +16452,9 @@ function F.startMatchWatcher(char)
     local elapsed = 0
 
     _matchTimer = char:AddGameTimer(MATCH_TICK_SEC, true, function()
+        -- [FIX VIP] Nếu tắt Mod Skin thì dừng việc ép skin vào trận
+        if not _G.LexusConfig.ModSkin then return end
+        
         elapsed = elapsed + MATCH_TICK_SEC
         local cur = F.getLocalChar()
         if not cur or not slua.isValid(cur) then return end
@@ -16344,7 +16668,6 @@ end
 local _bootstrapNotified = false
 
 function F.bootstrapMatch(char)
-    if _G.LicenseValid ~= true then return false end
     char = char or F.getLocalChar()
     if not char or not slua.isValid(char) then return false end
     if PERF.matchActive then return true end
@@ -16357,12 +16680,10 @@ function F.bootstrapMatch(char)
     F.syncGlobalWearSkins()
     F.syncAirborneToDataMgr()
     pcall(function() F.applyAirborneSlots(char, F.isCharacterAirborne(char)) end)
-    if _G.LexusConfig and _G.LexusConfig.ModSkin == true then
-        F.syncVehicleCacheFromDataMgr()
-        F.syncVehicleSlotsToDataMgr()
-        pcall(function() F.applyVehicleSkinsToPC(F.getPC()) end)
-        F.startVehicleSkinTicker()
-    end
+    F.syncVehicleCacheFromDataMgr()
+    F.syncVehicleSlotsToDataMgr()
+    pcall(function() F.applyVehicleSkinsToPC(F.getPC()) end)
+    F.startVehicleSkinTicker()
     pcall(function()
         local v = F.getMatchVehicle()
         if slua.isValid(v) then F.autoApplyVehicleSkinOnEnter(v) end
@@ -16652,188 +16973,368 @@ function F.afterInjectApply(firstTime)
     end
 end
 
-
-
 -- ==============================================================================
--- [CHETAN] BỘ ĐẾM KILL (FAKE COUNT + FORCE UI) - THAY THẾ BẢN CŨ
+-- [FIX VIP] HỆ THỐNG ĐỒNG BỘ SKIN BALO + KILL COUNTER (V2)
+-- Đọc skin THẬT đang gắn trên súng (synData slot 7) của nhân vật local.
 -- ==============================================================================
-_G.AKFakeKillCounts = _G.AKFakeKillCounts or {}
+local EquippedSkinScan = { skins = {}, lastScan = 0 }
 
--- Bridge: CHETAN get_skin_id -> LOVELY F.get_skin_id
-_G.get_skin_id = _G.get_skin_id or function(weaponID)
-    local ok, id = pcall(function()
-        if F and F.get_skin_id then return F.get_skin_id(weaponID) end
-    end)
-    if ok and id and id ~= 0 then return id end
-    return weaponID
+function F.getAppliedWeaponSkinByBase(baseWeaponID)
+    baseWeaponID = tonumber(baseWeaponID) or 0
+    if baseWeaponID <= 0 then return nil end
+    local now = os.clock()
+    if not EquippedSkinScan.skins or (now - (EquippedSkinScan.lastScan or 0)) > 2.0 then
+        EquippedSkinScan.lastScan = now
+        local fresh = {}
+        pcall(function()
+            local char = F.getLocalChar()
+            if not char or not slua.isValid(char) then return end
+            local WeaponManager = nil
+            pcall(function() if char.GetWeaponManager then WeaponManager = char:GetWeaponManager() end end)
+            if not slua.isValid(WeaponManager) then return end
+            local uWeaponList = nil
+            pcall(function() if WeaponManager.GetAllInventoryWeaponList then uWeaponList = WeaponManager:GetAllInventoryWeaponList(false) end end)
+            if not slua.isValid(uWeaponList) then return end
+            local count = 0
+            pcall(function() if type(uWeaponList.Num) == "function" then count = uWeaponList:Num() end end)
+            for i = 0, count - 1 do
+                local wep = nil
+                pcall(function() if type(uWeaponList.Get) == "function" then wep = uWeaponList:Get(i) end end)
+                if slua.isValid(wep) then
+                    local baseID = 0
+                    pcall(function()
+                        if wep.GetWeaponID then baseID = tonumber(wep:GetWeaponID()) or 0 end
+                        if baseID <= 0 then
+                            local did = nil
+                            if wep.GetItemDefineID then did = wep:GetItemDefineID() end
+                            if did and slua.isValid(did) then baseID = tonumber(did.TypeSpecificID) or 0 end
+                        end
+                    end)
+                    local skinID = tonumber(F.getSynMasterSkinID(wep)) or 0
+                    if baseID > 0 and skinID > 1000000 then
+                        fresh[baseID] = skinID
+                    end
+                end
+            end
+        end)
+        EquippedSkinScan.skins = fresh
+    end
+    return EquippedSkinScan.skins[baseWeaponID]
 end
 
-local function KCCounterEnabled()
-    -- CHETAN force mode: counter hamesha active (config toggle cosmetic)
-    return true
+function F.baseWeaponIDFromAny(skinOrBaseID)
+    skinOrBaseID = tonumber(skinOrBaseID) or 0
+    if skinOrBaseID <= 0 then return 0 end
+    if skinOrBaseID < 1000000 then return skinOrBaseID end
+    local s = tostring(skinOrBaseID)
+    if #s >= 9 then
+        local base = tonumber(string.sub(s, 2, 7))
+        if base and base > 100000 then return base end
+    end
+    local m = CDataTable and CDataTable.GetTableData and CDataTable.GetTableData("WeaponSkinMapping", skinOrBaseID)
+    if m and m.WeaponID then
+        local wid = tonumber(m.WeaponID)
+        if wid and wid > 0 then return wid end
+    end
+    return skinOrBaseID
 end
 
--- CHETAN: force enable kill counter UI (bypass checks)
-_G.ForceEnableKillCounterUI = function()
+-- ==============================================================================
+-- [THÊM MỚI] SKIN PHỤ KIỆN TRONG BALO: quét súng đang cầm
+-- ==============================================================================
+function F.getModSkinForWeapon(wid)
+    local lookupID = F.baseWeaponIDFromAny(wid)
+    local skinID = 0
     pcall(function()
-        local KillCounterUISubsystem_1 = package.loaded["GameLua.Mod.BaseMod.Client.KillCounter.KillCounterUISubsystem"] or require("GameLua.Mod.BaseMod.Client.KillCounter.KillCounterUISubsystem")
-        if KillCounterUISubsystem_1 and KillCounterUISubsystem_1.__inner_impl and not _G.KCUISystemHacked2 then
-            local var_187 = KillCounterUISubsystem_1.__inner_impl
-            var_187.CheckSupportKCUI = function() return true end
+        if _G.AddOutfitLastAppliedSkin and _G.AddOutfitLastAppliedSkin[lookupID] then
+            skinID = tonumber(_G.AddOutfitLastAppliedSkin[lookupID]) or 0
+        end
+    end)
+    if not skinID or skinID <= 0 then
+        pcall(function() skinID = tonumber(F.getAppliedWeaponSkinByBase(lookupID)) or 0 end)
+    end
+    if not skinID or skinID <= 0 then
+        pcall(function() skinID = tonumber(F.findTargetSkinForWeaponRes(lookupID)) or 0 end)
+    end
+    return tonumber(skinID) or 0
+end
 
-            var_187.CheckNeedMainKillCounterUI = function(self, var_92, PlayerID)
-                if not KCCounterEnabled() then
-                    if self.UpdateMainKillCounterUI then self:UpdateMainKillCounterUI(false) end
+-- ==============================================================================
+-- BẢNG PHỤ KIỆN ĐỘNG LẤY TỪ CHÍNH GAME (TỰ ĐỘNG TƯƠNG THÍCH MỌI SÚNG)
+-- ==============================================================================
+local DynamicAttachMapCache = {}
+
+function F.getDynamicAttachmentSkinMap(skinID)
+    skinID = tonumber(skinID) or 0
+    if skinID <= 0 then return nil end
+    if DynamicAttachMapCache[skinID] ~= nil then
+        return DynamicAttachMapCache[skinID] 
+    end
+    local result = nil
+    pcall(function()
+        local rawList = nil
+        local itemCfg = CDataTable.GetTableData("Item", skinID)
+        if itemCfg and itemCfg.BPID then
+            local bpCfg = CDataTable.GetTableData("WeaponAttrBPTable", itemCfg.BPID)
+            if bpCfg then rawList = bpCfg.AttachmentSkinIDList end
+        end
+        if (not rawList or rawList == "") then
+            local mapCfg = CDataTable.GetTableData("WeaponSkinMapping", skinID)
+            if mapCfg then rawList = mapCfg.AttachmentSkinIDList end
+        end
+        if rawList and rawList ~= "" then
+            local StringUtil = require("common.string_util")
+            result = {}
+            for _, v in pairs(StringUtil.Split(rawList, "|")) do
+                local parts = StringUtil.Split(v, "-")
+                local baseId = tonumber(parts[1]) or 0
+                local attachSkinId = tonumber(parts[2]) or 0
+                if baseId > 0 and attachSkinId > 0 then
+                    result[baseId] = attachSkinId
+                end
+            end
+            if not next(result) then result = nil end
+        end
+    end)
+    DynamicAttachMapCache[skinID] = result
+    return result
+end
+
+local AttachSkinScan = { last = 0, map = nil }
+
+function F.getAttachmentSkinForBase(baseAttachID, specificWeaponSkinID)
+    baseAttachID = tonumber(baseAttachID) or 0
+    if baseAttachID <= 0 then return nil end
+    if not (_G.LexusConfig and _G.LexusConfig.ModSkin == true) then return nil end
+    
+    if specificWeaponSkinID and specificWeaponSkinID > 1000000 then
+        local dyn = nil
+        pcall(function() dyn = F.getDynamicAttachmentSkinMap(specificWeaponSkinID) end)
+        if dyn and dyn[baseAttachID] then
+            local s = tonumber(dyn[baseAttachID])
+            if s and s > 0 then return s end
+        end
+        local cfg = _G.VIP_Attachments and _G.VIP_Attachments[specificWeaponSkinID]
+        if cfg then
+            for base, idx in pairs(_G.BaseAttachToIndex or {}) do
+                if tonumber(base) == baseAttachID then
+                    local s = tonumber(cfg[idx])
+                    if s and s > 0 then return s end
+                end
+            end
+        end
+    end
+
+    local now = os.clock()
+    if not AttachSkinScan.map or (now - (AttachSkinScan.last or 0)) > 2.0 then
+        AttachSkinScan.last = now
+        local fresh = {}
+        pcall(function()
+            local char = F.getLocalChar()
+            if not char or not slua.isValid(char) then return end
+            local WeaponManager = nil
+            pcall(function() if char.GetWeaponManager then WeaponManager = char:GetWeaponManager() end end)
+            if not slua.isValid(WeaponManager) then return end
+            local uWeaponList = nil
+            pcall(function() if WeaponManager.GetAllInventoryWeaponList then uWeaponList = WeaponManager:GetAllInventoryWeaponList(false) end end)
+            if not slua.isValid(uWeaponList) then return end
+            local count = 0
+            pcall(function() if type(uWeaponList.Num) == "function" then count = uWeaponList:Num() end end)
+            for i = 0, count - 1 do
+                local wep = nil
+                pcall(function() if type(uWeaponList.Get) == "function" then wep = uWeaponList:Get(i) end end)
+                if slua.isValid(wep) then
+                    local rawID = tonumber(F.getSynMasterSkinID(wep)) or 0
+                    local skinID = 0
+                    if rawID > 0 then
+                        skinID = F.getModSkinForWeapon(rawID)
+                        if not skinID or skinID <= 0 then skinID = rawID end
+                    end
+                    
+                    if skinID > 1000000 then
+                        local dyn = nil
+                        pcall(function() dyn = F.getDynamicAttachmentSkinMap(skinID) end)
+                        if dyn then
+                            for base, skin in pairs(dyn) do
+                                base = tonumber(base)
+                                skin = tonumber(skin)
+                                if base and skin and base > 0 and skin > 0 then fresh[base] = skin end
+                            end
+                        end
+                        local cfg = _G.VIP_Attachments and _G.VIP_Attachments[skinID]
+                        if cfg then
+                            for base, idx in pairs(_G.BaseAttachToIndex or {}) do
+                                local v = tonumber(cfg[idx]) or 0
+                                if v > 0 then fresh[base] = v end
+                            end
+                        end
+                    end
+                end
+            end
+        end)
+        AttachSkinScan.map = fresh
+    end
+    return AttachSkinScan.map[baseAttachID]
+end
+
+-- ==============================================================================
+    -- ================= HỆ THỐNG MOD EMOTE VIP (SẢNH + TRONG TRẬN) =================
+    -- ==============================================================================
+    function F.hookMotionEquip()
+        pcall(function()
+            local wl = require("client.slua.logic.wardrobe.logic_wardrobe_new")
+            if wl._lava_hooked_motion then return end
+            wl._lava_hooked_motion = true
+
+            local origEquip = wl.EquipMotion
+            wl.EquipMotion = function(self, instid, dst_slot)
+                instid = tonumber(instid)
+                if instid and F.isInjectedIns(instid) then
+                    local insSlot = 0
+                    for i, v in ipairs(DataMgr.MotionSlotList) do
+                        if v == instid then insSlot = i; break end
+                    end
+                    if insSlot > 0 then
+                        local curIns = DataMgr.MotionSlotList[dst_slot]
+                        if curIns == instid then return end
+                        DataMgr.MotionSlotList[insSlot] = curIns or 0
+                        DataMgr.MotionSlotList[dst_slot] = instid
+                    else
+                        while #DataMgr.MotionSlotList < dst_slot do
+                            table.insert(DataMgr.MotionSlotList, 0)
+                        end
+                        DataMgr.MotionSlotList[dst_slot] = instid
+                    end
+                    if EventSystem and EVENTTYPE_MOTION and EVENTID_MOTION_UPDATE_SLOT_LIST then
+                        EventSystem:postEvent(EVENTTYPE_MOTION, EVENTID_MOTION_UPDATE_SLOT_LIST)
+                    end
+                    pcall(F.persistMarkDirty)
                     return
                 end
-                if slua.isValid(var_92) then
-                    local var_90 = var_92:GetWeaponID()
-                    self:UpdateMainKillCounterUI(true, var_90, _G.get_skin_id(var_90) or var_90)
-                else
-                    self:UpdateMainKillCounterUI(false)
-                end
+                return origEquip(self, instid, dst_slot)
             end
 
-            local var_113 = var_187.UpdateMainKillCounterUI
-            var_187.UpdateMainKillCounterUI = function(self, bShow, var_145, AvatarID)
-                if bShow then AvatarID = _G.get_skin_id(var_145) or AvatarID end
-                if var_113 then var_113(self, bShow, var_145, AvatarID) end
-            end
-            _G.KCUISystemHacked2 = true
-        end
-
-        local ModuleManager_1 = require("client.module_framework.ModuleManager")
-        _G.KCModuleManager = ModuleManager_1
-        if ModuleManager_1 then
-            local var_232 = ModuleManager_1.GetModule(ModuleManager_1.CommonModuleConfig.LogicKillCounter)
-            if var_232 and not _G.KCLogicHacked2 then
-                var_232.CheckSupportKC = function() return true end
-                var_232.CheckSupportKillCounterAvatar = function() return true end
-                var_232.CheckHasWeaponKillCounter = function() return true end
-                var_232.GetBaseKillCounterIdByWeaponId = function() return 2100004 end
-                var_232.GetEquipedKillCounterId = function() return 2100004 end
-                var_232.GetMyEquipedKillCounterId = function() return 2100004 end
-                var_232.GetOneWeaponKillCountInBattle = function(self, uid, weaponId) return _G.AKFakeKillCounts[weaponId] or 0 end
-                var_232.GetWeaponKillCountByUid = function(self, uid, weaponId) return _G.AKFakeKillCounts[weaponId] or 0 end
-                _G.KCLogicHacked2 = true
-            end
-        end
-
-        local SwitchWeaponSlotMode2_1 = package.loaded["GameLua.Mod.BaseMod.Client.MainControlUI.SwitchWeaponSlotMode2"] or require("GameLua.Mod.BaseMod.Client.MainControlUI.SwitchWeaponSlotMode2")
-        if SwitchWeaponSlotMode2_1 and SwitchWeaponSlotMode2_1.__inner_impl and not _G.SlotBaseHacked then
-            SwitchWeaponSlotMode2_1.__inner_impl.CheckShowKCIcon = function(self)
-                if self.KillCounterImg and slua.isValid(self.KillCounterImg) then
-                    self.KillCounterImg:SetVisibility(import("ESlateVisibility").SelfHitTestInvisible)
-                end
-            end
-            _G.SlotBaseHacked = true
-        end
-    end)
-end
-
--- CHETAN kill counting + LOVELY deadbox/killmessage behavior (single FileItem hook)
-_G.InstallChetanKillCounterHooks = function()
-    if _G.ChetanKCHooksInstalled then return end
-    pcall(function()
-        local SKillInfo = require("GameLua.Mod.BaseMod.Client.KillInfoTips.KillInfo")
-        if not (SKillInfo and SKillInfo.__inner_impl and SKillInfo.__inner_impl.FileItem) then return end
-        local O_FileItem = SKillInfo.__inner_impl.FileItem
-
-        SKillInfo.__inner_impl.FileItem = function(self, DamageRecordData)
-            if not self or not DamageRecordData then
-                if O_FileItem then return O_FileItem(self, DamageRecordData) end
-                return
-            end
-
-            local needCounter = KCCounterEnabled()
-            local needDeadBox = _G.LexusConfig and _G.LexusConfig.SkinDeadBox
-            local needKillMsg = _G.LexusConfig and _G.LexusConfig.KillMessage
-            if not needCounter and not needDeadBox and not needKillMsg then
-                return O_FileItem(self, DamageRecordData)
-            end
-
-            local uCharacter = nil
-            pcall(function()
-                local hud = slua_GameFrontendHUD
-                local pc = hud and hud:GetPlayerController()
-                if pc and slua.isValid(pc) then uCharacter = pc:GetPlayerCharacterSafety() end
-            end)
-            if not uCharacter or not slua.isValid(uCharacter) then
-                return O_FileItem(self, DamageRecordData)
-            end
-
-            local SelfName = uCharacter:GetPlayerNameSafety()
-            if DamageRecordData.Causer == SelfName then
-                pcall(function()
-                    local currWeapon = uCharacter:GetCurrentWeapon()
-                    if not (currWeapon and slua.isValid(currWeapon)) then return end
-
-                    local weaponID = 0
-                    pcall(function()
-                        if currWeapon.GetWeaponID then weaponID = currWeapon:GetWeaponID() or 0 end
-                        if weaponID <= 0 then weaponID = currWeapon:GetItemDefineID().TypeSpecificID or 0 end
-                    end)
-                    if weaponID <= 0 then return end
-
-                    local skinID = _G.get_skin_id(weaponID) or weaponID
-                    local isKilled = (DamageRecordData.ResultHealthStatus == 2)
-                    pcall(function()
-                        local E = import("ECharacterHealthStatus")
-                        if E and E.FinishedLastBreath ~= nil and DamageRecordData.ResultHealthStatus == E.FinishedLastBreath then
-                            isKilled = true
-                        end
-                    end)
-
-                    -- CHETAN: kill feed color + skin override
-                    if skinID then DamageRecordData.CauserWeaponAvatarID = skinID end
-                    if _G.SuitSkin and _G.SuitSkin ~= 0 then DamageRecordData.CauserClothAvatarID = _G.SuitSkin end
-                    pcall(function()
-                        DamageRecordData.IsUseColor, DamageRecordData.UseColor = true, import("LinearColor")(1.0, 0.8, 0.0, 1.0)
-                    end)
-
-                    if isKilled then
-                        -- LOVELY: deadbox trigger preserved
-                        if needDeadBox and skinID > 1000000 then _G.NeedCheckDeadBoxTimer = 5 end
-
-                        -- CHETAN: fake kill counter
-                        if needCounter then
-                            _G.AKFakeKillCounts[weaponID] = (_G.AKFakeKillCounts[weaponID] or 0) + 1
-                            pcall(function()
-                                local manager = require("client.slua_ui_framework.manager")
-                                local ui = manager.GetUI and manager.GetUI(manager.UI_Config_InGame.MainKillCounter)
-                                if ui and ui.UpdateWeaponID then
-                                    local avatarID = skinID
-                                    pcall(function() avatarID = skinID or currWeapon:GetWeaponMainAvatarID() end)
-                                    ui:UpdateWeaponID(weaponID, avatarID)
-                                    local mm = _G.KCModuleManager or require("client.module_framework.ModuleManager")
-                                    local logic = mm.GetModule and mm.GetModule(mm.CommonModuleConfig.LogicKillCounter)
-                                    local counterID = 2100004
-                                    if logic and logic.GetEquipedKillCounterId then
-                                        counterID = logic:GetEquipedKillCounterId(0, avatarID) or 2100004
-                                    end
-                                    ui:SetKillCounterItemShowWithNum(counterID, _G.AKFakeKillCounts[weaponID], avatarID)
-                                end
-                            end)
+            local origUnequip = wl.unequip_motion_req
+            wl.unequip_motion_req = function(self, instid, slot)
+                instid = tonumber(instid)
+                if instid and F.isInjectedIns(instid) then
+                    for i, v in ipairs(DataMgr.MotionSlotList) do
+                        if v == instid then
+                            table.remove(DataMgr.MotionSlotList, i)
+                            break
                         end
                     end
-
-                    -- LOVELY: kill message packet skin override
-                    if needKillMsg then
-                        local exp = slua.LuaArchiverDecode(LuaStateWrapper, DamageRecordData.ExpandDataContent) or {}
-                        exp.CauserWeaponAvatarID = skinID
-                        exp.CauserClothAvatarID = _G.SuitSkin or 0
-                        DamageRecordData.ExpandDataContent = slua.LuaArchiverEncode(LuaStateWrapper, exp)
+                    if EventSystem and EVENTTYPE_MOTION and EVENTID_MOTION_UPDATE_SLOT_LIST then
+                        EventSystem:postEvent(EVENTTYPE_MOTION, EVENTID_MOTION_UPDATE_SLOT_LIST)
                     end
-                end)
+                    pcall(F.persistMarkDirty)
+                    return
+                end
+                return origUnequip(self, instid, slot)
+            end
+        end)
+    end
+
+    local _emoteSlotKey = nil
+    local _emoteSlotCache = {}
+    function F.getInjectedEmotes()
+        local slotList = DataMgr and DataMgr.MotionSlotList or {}
+        local key = table.concat(slotList, ",")
+        if key == _emoteSlotKey then return _emoteSlotCache end
+        _emoteSlotKey = key
+        _emoteSlotCache = {}
+        for _, insID in ipairs(slotList) do
+            insID = tonumber(insID)
+            if insID and insID > 0 and F.isInjectedIns(insID) then
+                local resID = R.insToRes[insID]
+                if resID then
+                    local c = F.cfg(resID)
+                    if c and tonumber(c.ItemType or c.itemType) == 22 then
+                        _emoteSlotCache[#_emoteSlotCache + 1] = {
+                            resID = resID,
+                            name = c.ItemName or "",
+                            icon = c.ItemSmallIcon or c.ItemIcon or ""
+                        }
+                    end
+                end
+            end
+        end
+        return _emoteSlotCache
+    end
+
+    function F.hookIngameEmote()
+        pcall(function()
+            local QEU = require("GameLua.Mod.BaseMod.Client.Emote.QuickExpressionUtils")
+            if QEU._lava_hooked_emote then return end
+            QEU._lava_hooked_emote = true
+
+            local origGetList = QEU.GetShowExpressionList
+            QEU.GetShowExpressionList = function()
+                local tShowEmoteList, nWeaponEmoteId = origGetList()
+                tShowEmoteList = tShowEmoteList or {}
+                
+                if _G.LexusConfig and _G.LexusConfig.ModEmote then
+                    local emotes = F.getInjectedEmotes()
+                    if #emotes > 0 then
+                        local existingIDs = {}
+                        for _, existing in pairs(tShowEmoteList) do
+                            if existing.DefineID then
+                                existingIDs[tonumber(existing.DefineID.TypeSpecificID) or 0] = true
+                            end
+                        end
+                        for _, em in ipairs(emotes) do
+                            if not existingIDs[em.resID] then
+                                tShowEmoteList[#tShowEmoteList + 1] = {
+                                    DefineID = {TypeSpecificID = em.resID},
+                                    Name = em.name
+                                }
+                            end
+                        end
+                    end
+                end
+                return tShowEmoteList, nWeaponEmoteId
+            end
+        end)
+
+        pcall(function()
+            local QE = require("GameLua.Mod.BaseMod.Client.Emote.QuickExpression")
+            if QE._lava_hooked_emote_img then return end
+            QE._lava_hooked_emote_img = true
+
+            local origGetImg = QE.GetEmoteImagePalthMap
+            QE.GetEmoteImagePalthMap = function(self, ...)
+                origGetImg(self, ...)
+                if _G.LexusConfig and _G.LexusConfig.ModEmote then
+                    local emotes = F.getInjectedEmotes()
+                    for _, em in ipairs(emotes) do
+                        if em.icon ~= "" then
+                            self.ItemIDToImagePathMap[em.resID] = em.icon
+                        end
+                    end
+                end
+            end
+        end)
+
+        pcall(function()
+            local le = require("GameLua.Mod.Library.GamePlay.Avatar.Emote.logic_emote")
+            if le._lava_hooked_emote_exist then return end
+            le._lava_hooked_emote_exist = true
+
+            local origExist = le.IsEmoteExist
+            le.IsEmoteExist = function(EmoteID)
+                if _G.LexusConfig and _G.LexusConfig.ModEmote and F.isInjectedRes(tonumber(EmoteID)) then return true end
+                return origExist(EmoteID)
             end
 
-            if O_FileItem then return O_FileItem(self, DamageRecordData) end
-        end
-        _G.ChetanKCHooksInstalled = true
-    end)
-
-    pcall(function() _G.ForceEnableKillCounterUI() end)
-end
+            local origDownloaded = le.CheckEmoteDownloaded
+            if origDownloaded then
+                le.CheckEmoteDownloaded = function(EmoteID, bUseCache, bLobby, bForeceLobby)
+                    if _G.LexusConfig and _G.LexusConfig.ModEmote and F.isInjectedRes(tonumber(EmoteID)) then return true end
+                    return origDownloaded(EmoteID, bUseCache, bLobby, bForeceLobby)
+                end
+            end
+        end)
+    end
 
 function F.start()
     F.restorePufferHooks()
@@ -16870,8 +17371,110 @@ function F.start()
     F.hookWardrobePutOnReq()
     F.hookWardrobeWearClicks()
     F.hookMatchAvatar()
-    F.hookEquipmentRectify()
+    F.hookBackpackValid()
+    F.hookEquipMapping()
     F.hookWeaponSpawn()
+    F.hookMotionEquip()
+    F.hookIngameEmote()
+    
+    -- Hook backpack avatar skin to show VIP skin in balo (V2 - live synData scan, đồng bộ 100% với súng trên tay)
+    pcall(function()
+        local BPL = require("GameLua.Mod.BaseMod.Client.Backpack.BackPackFunctionLibrary")
+        if BPL and type(BPL.GetWeaponAvatarRes) == "function" and not BPL._lex_hooked_avatar_v2 then
+            BPL._lex_hooked_avatar_v2 = true
+            local _origGetRes = BPL.GetWeaponAvatarRes
+            BPL.GetWeaponAvatarRes = function(WeaponID, AdditionalDataArray)
+                local origID, origDIY = nil, nil
+                pcall(function() origID, origDIY = _origGetRes(WeaponID, AdditionalDataArray) end)
+                local wid = tonumber(WeaponID) or 0
+                if wid > 0 and _G.LexusConfig and _G.LexusConfig.ModSkin == true then
+                    local skinID = F.getModSkinForWeapon(wid)
+                    if skinID > 1000000 and skinID ~= wid and F.cfg(skinID) then
+                        return skinID, origDIY
+                    end
+                end
+                return origID, origDIY
+            end
+        end
+    end)
+
+    -- [THÊM MỚI] Hook icon phụ kiện trong Balo -> đè bằng icon skin VIP.
+    -- Hook đúng theo cách cũ đã chạy được: MyFittingSlotItemUI.__inner_impl.UpdateSlotItem.
+    pcall(function()
+        local function lexDbg(msg)
+            pcall(function()
+                if Client and type(Client.SaveStringToFile) == "function" then
+                    Client.SaveStringToFile(tostring(msg or ""), "SaveGames/lex_attach_debug.txt")
+                end
+            end)
+        end
+
+        local MyMainWeaponInfoItemUI = require("GameLua.Mod.BaseMod.Client.Backpack.MainWeaponInfoItemUI")
+        local MyFittingSlotItemUI = nil
+        pcall(function() MyFittingSlotItemUI = require("GameLua.Mod.BaseMod.Client.Backpack.FittingSlotItemUI") end)
+
+        -- (1) Ô súng: ghi nhớ base weapon + skin (để ô phụ kiện con biết skin của súng cha)
+        if MyMainWeaponInfoItemUI and MyMainWeaponInfoItemUI.__inner_impl and MyMainWeaponInfoItemUI.__inner_impl.UpdateWeaponAppearanceInfo then
+            if not MyMainWeaponInfoItemUI.__inner_impl._lex_appearance_v3 then
+                MyMainWeaponInfoItemUI.__inner_impl._lex_appearance_v3 = true
+                local orig = MyMainWeaponInfoItemUI.__inner_impl.UpdateWeaponAppearanceInfo
+                MyMainWeaponInfoItemUI.__inner_impl.UpdateWeaponAppearanceInfo = function(self, TypeSpecificID, BattleData, DragOrigin)
+                    pcall(function()
+                        local baseID = F.baseWeaponIDFromAny(TypeSpecificID)
+                        local skinID = F.getModSkinForWeapon(TypeSpecificID)
+                        self.NVHWeaponBaseID = baseID
+                        self.NVHWeaponSkinID = skinID
+                        _G.LexusCurrentBackpackWeaponSkin = skinID
+                    end)
+                    return orig(self, TypeSpecificID, BattleData, DragOrigin)
+                end
+                lexDbg("hook appearance OK")
+            end
+        end
+
+        -- (2) Ô phụ kiện: thay icon gốc bằng icon skin VIP
+        if MyFittingSlotItemUI and MyFittingSlotItemUI.__inner_impl and MyFittingSlotItemUI.__inner_impl.UpdateSlotItem then
+            if not MyFittingSlotItemUI.__inner_impl._lex_slot_v3 then
+                MyFittingSlotItemUI.__inner_impl._lex_slot_v3 = true
+                local orig = MyFittingSlotItemUI.__inner_impl.UpdateSlotItem
+                MyFittingSlotItemUI.__inner_impl.UpdateSlotItem = function(self, resID, defineID, dragOrigin, additionalDataType)
+                    local renderID = resID
+                    local patchedDefineID = defineID
+                    if _G.LexusConfig.SkinAttachment then -- Check công tắc phụ kiện
+                        pcall(function()
+                            local baseID = tonumber(resID) or 0
+                            if baseID > 0 and baseID < 1000000 then
+                                local weaponSkinID = _G.LexusCurrentBackpackWeaponSkin
+                                pcall(function()
+                                    if self and self.parentWeaponInfo and self.parentWeaponInfo.NVHWeaponSkinID then
+                                        weaponSkinID = tonumber(self.parentWeaponInfo.NVHWeaponSkinID) or weaponSkinID
+                                    end
+                                end)
+                                
+                                local skinID = F.getAttachmentSkinForBase(baseID, weaponSkinID)
+                                if skinID then
+                                    renderID = skinID
+                                    lexDbg("slot res=" .. tostring(resID) .. " -> skin=" .. tostring(skinID))
+                                    
+                                    -- Mấu chốt: Phải thay đổi cả defineID.TypeSpecificID vì UI vẽ dựa vào nó!
+                                    pcall(function()
+                                        if defineID and defineID.clone then
+                                            patchedDefineID = defineID:clone()
+                                        end
+                                        if not patchedDefineID then patchedDefineID = defineID end
+                                        patchedDefineID.TypeSpecificID = renderID
+                                    end)
+                                end
+                            end
+                        end)
+                    end
+                    return orig(self, renderID, patchedDefineID, dragOrigin, additionalDataType)
+                end
+                lexDbg("hook slot OK")
+            end
+        end
+    end)
+
     F.hookEnterGame()
 
 -- ==============================================================================
@@ -16996,17 +17599,290 @@ local function installTeamBroadcastHooks()
     pcall(function() wrapCopy(require("GameLua.Mod.SingleTraining.Client.BattleKillBroadcast.BattleKillBroadcastSubSystem"), "training") end)
 end
 
--- Kích hoạt hooks (giữ nguyên Kill Messenger + cài counter CHETAN)
+-- Khởi tạo hệ thống Kill Count
+_G.killCountInfo = {
+    [101001] = 0000, [101004] = 0000, [101003] = 0000, [103001] = 0000,
+    [102001] = 0000, [105001] = 0000, [102002] = 0000, [103002] = 0000
+}
+
+function _G.saveKillCountToFile()
+    -- Đã làm rỗng hàm lưu file để chống Drop FPS
+end
+
+function _G.loadKillCountFromFile()
+    -- Đã làm rỗng hàm đọc file để chống Drop FPS
+end
+
+function _G.addKill(weaponID, count)
+    if not weaponID or not count then return end
+    _G.killCountInfo[weaponID] = (_G.killCountInfo[weaponID] or 0) + count
+    _G.saveKillCountToFile()
+end
+
+function _G.getKills(weaponID) return weaponID and _G.killCountInfo[weaponID] or 0 end
+
+-- Hook Deadbox (Tạo Hòm Xác) và KillInfo
+pcall(function()
+    local SKillInfo = require("GameLua.Mod.BaseMod.Client.KillInfoTips.KillInfo")
+    local SKillInfoModuleManager = require("client.module_framework.ModuleManager")
+    local UEnums = _ENV.UEnums
+    local ECharacterHealthStatus = import("ECharacterHealthStatus")
+    
+    if SKillInfo and SKillInfo.__inner_impl and SKillInfo.__inner_impl.FileItem then
+        local O_FileItem = SKillInfo.__inner_impl.FileItem
+        SKillInfo.__inner_impl.FileItem = function(self, DamageRecordData)
+            if not self or not DamageRecordData then return end
+
+            -- [TỐI ƯU TUYỆT ĐỐI] Tắt cả 3 chức năng -> Trả về game gốc ngay lập tức, siêu nhẹ
+            if not _G.LexusConfig.SkinDeadBox and not _G.LexusConfig.KillCountUI and not _G.LexusConfig.KillMessage then
+                return O_FileItem(self, DamageRecordData)
+            end
+
+            local LogicKillCounter = SKillInfoModuleManager.GetModule(SKillInfoModuleManager.CommonModuleConfig.LogicKillCounter)
+            if not LogicKillCounter then return O_FileItem(self, DamageRecordData) end
+
+            local uCharacter = slua_GameFrontendHUD and slua_GameFrontendHUD:GetPlayerController() and slua_GameFrontendHUD:GetPlayerController():GetPlayerCharacterSafety()
+            if not uCharacter or not slua.isValid(uCharacter) then return O_FileItem(self, DamageRecordData) end
+
+            local SelfName = uCharacter:GetPlayerNameSafety()
+            local bIsCauser = DamageRecordData.Causer == SelfName
+
+            if bIsCauser then
+                if DamageRecordData.DamageType == UEnums.DamageType.VehicleDamage then
+                    if _G.LexusConfig.SkinDeadBox or _G.LexusConfig.KillMessage then 
+                        local carSkinID = _G.CurrentEquipVehicleID or 0
+                        if carSkinID ~= 0 then
+                            local ExpandData = slua.LuaArchiverDecode(LuaStateWrapper, DamageRecordData.ExpandDataContent) or {}
+                            ExpandData.CauserVehicleSkinID = carSkinID
+                            if _G.LexusConfig.KillMessage then -- CHỈ BẬT MỚI ÉP SKIN LÊN KILL FEED
+                                self:ChangeInfoBgByWeaponAvatarIDLua(carSkinID)
+                                DamageRecordData.CauserWeaponAvatarID = carSkinID
+                                DamageRecordData.CauserClothAvatarID = _G.SuitSkin or 0
+                            end
+                            DamageRecordData.ExpandDataContent = slua.LuaArchiverEncode(LuaStateWrapper, ExpandData)
+                        end
+                    end
+                elseif DamageRecordData.CauserWeaponAvatarID ~= 69 and DamageRecordData.CauserClothAvatarID ~= 69 then
+                    local currWeapon = uCharacter:GetCurrentWeapon()
+                    if currWeapon and slua.isValid(currWeapon) then
+                        local defineID = currWeapon:GetItemDefineID()
+                        local DefineID = defineID and slua.isValid(defineID) and defineID.TypeSpecificID or 0
+                        if DefineID ~= 0 then
+                            local ExpandData = slua.LuaArchiverDecode(LuaStateWrapper, DamageRecordData.ExpandDataContent) or {}
+                            local hasChanged = false
+
+                            local SupportKillCounter = LogicKillCounter:GetBaseKillCounterIdByWeaponId(DefineID)
+                            if SupportKillCounter and DamageRecordData.ResultHealthStatus == ECharacterHealthStatus.FinishedLastBreath then
+                                local synDataRef = slua.IndexReference(currWeapon.synData:Get(7), "defineID")
+                                local SkinID = synDataRef and slua.isValid(synDataRef) and synDataRef.TypeSpecificID or 0
+                                
+                                -- [TỐI ƯU FPS] Súng Mod luôn có ID lớn hơn 1.000.000 (Ví dụ M4 Băng: 1101004046)
+                                if SkinID > 1000000 then 
+                                    if _G.LexusConfig.KillCountUI then 
+                                        ExpandData.KillCounterItemId = DefineID
+                                        ExpandData.KillCounterNum = (ExpandData.KillCounterNum or 0) + 1
+                                        _G.addKill(DefineID, 1)
+                                        hasChanged = true
+                                    end
+                                    if _G.LexusConfig.SkinDeadBox then 
+                                        _G.NeedCheckDeadBoxTimer = 5 
+                                        hasChanged = true
+                                    end
+                                end
+                            end
+
+                            if hasChanged or _G.LexusConfig.KillMessage then
+                                _G.UpdateMyKillCounter = true
+                                if _G.LexusConfig.KillMessage then -- CHỈ BẬT MỚI THAY ĐỔI GÓI TIN ĐỂ HIỆN TRÊN TOP
+                                    local synData = currWeapon.synData
+                                    if synData and slua.isValid(synData) then
+                                        local weaponDefineID = slua.IndexReference(synData:Get(7), "defineID")
+                                        if weaponDefineID and slua.isValid(weaponDefineID) then
+                                            DamageRecordData.CauserWeaponAvatarID = weaponDefineID.TypeSpecificID
+                                        end
+                                    end
+                                    DamageRecordData.CauserClothAvatarID = _G.SuitSkin or 0
+                                end
+                                DamageRecordData.ExpandDataContent = slua.LuaArchiverEncode(LuaStateWrapper, ExpandData)
+                            end
+                        end
+                    end
+                end
+            end
+            O_FileItem(self, DamageRecordData)
+        end
+    end
+end)
+
+-- Hook UI Kill Counter (Cập nhật số đếm & Icon trên màn hình)
+pcall(function()
+    local MyMainKillCounter = require("GameLua.Mod.BaseMod.Client.KillCounter.MainKillCounter")
+    local MyKillCountSubSystem = require("GameLua.Mod.BaseMod.Client.KillCounter.KillCounterUISubsystem")
+    local MyMainWeaponInfoItemUI = require("GameLua.Mod.BaseMod.Client.Backpack.MainWeaponInfoItemUI")
+    local MyMainWeaponKillCounter = require("GameLua.Mod.BaseMod.Client.KillCounter.MainWeaponKillCounter")
+    local SlotBase = require("GameLua.Mod.BaseMod.Client.MainControlUI.SwitchWeaponSlotMode2")
+    local SubsystemMgr = require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
+    local UIManager = require("client.slua_ui_framework.manager")
+    local ModuleManager = require("client.module_framework.ModuleManager")
+
+    if MyKillCountSubSystem and MyKillCountSubSystem.__inner_impl then
+        _G.OurkillCountSystem = MyKillCountSubSystem.__inner_impl
+        
+        local o_OnRefreshUI = MyMainKillCounter.__inner_impl.OnRefreshUI
+        MyMainKillCounter.__inner_impl.OnRefreshUI = function(self, _, _, UID)
+            if not _G.LexusConfig.KillCountUI then return end -- CHẶN KHI TẮT
+            local LogicKillCounter = ModuleManager.GetModule(ModuleManager.CommonModuleConfig.LogicKillCounter)
+            local curEquipedKillCounter = LogicKillCounter:GetEquipedKillCounterId(6114302174, self.WeaponID)
+            local uCharacter = slua_GameFrontendHUD:GetPlayerController():GetPlayerCharacterSafety()
+            local currweapon = uCharacter:GetCurrentWeapon()
+            if currweapon ~= nil then
+                local defineID = currweapon:GetItemDefineID()
+                local DefineID = defineID and slua.isValid(defineID) and defineID.TypeSpecificID or 0
+                local synDataRef = slua.IndexReference(currweapon.synData:Get(7), "defineID")
+                local SkinID = synDataRef and slua.isValid(synDataRef) and synDataRef.TypeSpecificID or 0
+                self.KillCounterItem:SetKillCounterItemShowWithNum(curEquipedKillCounter, _G.getKills(DefineID), SkinID)
+            end
+        end
+
+        MyKillCountSubSystem.__inner_impl.CheckSupportKCUI = function(self) return _G.LexusConfig.KillCountUI end
+
+        local o_UpdateMainKillCounterUI = MyKillCountSubSystem.__inner_impl.UpdateMainKillCounterUI
+        MyKillCountSubSystem.__inner_impl.UpdateMainKillCounterUI = function(self, bShow, WeaponID, AvatarID)
+            -- [TỐI ƯU TUYỆT ĐỐI] Bóp nghẹt ngay lệnh gọi UI của Game nếu đang tắt, CHỐNG CHỚP (FLASH)
+            if not _G.LexusConfig.KillCountUI then
+                o_UpdateMainKillCounterUI(self, false, WeaponID, AvatarID) -- Ép tham số False
+                local MainKillCounter = UIManager.GetUI(UIManager.UI_Config_InGame.MainKillCounter)
+                if MainKillCounter then UIManager.CloseUI(UIManager.UI_Config_InGame.MainKillCounter) end
+                return
+            end
+
+            o_UpdateMainKillCounterUI(self, bShow, WeaponID, AvatarID)
+            local MainKillCounter = UIManager.GetUI(UIManager.UI_Config_InGame.MainKillCounter)
+            local uCharacter = slua_GameFrontendHUD:GetPlayerController():GetPlayerCharacterSafety()
+            local currweapon = uCharacter:GetCurrentWeapon()
+         
+            if not bShow and MainKillCounter then
+                UIManager.CloseUI(UIManager.UI_Config_InGame.MainKillCounter)
+            elseif bShow and currweapon ~= nil then
+                local DefineID = currweapon:GetItemDefineID().TypeSpecificID
+                local currentEquipAvatrid = slua.IndexReference(currweapon.synData:Get(7), "defineID").TypeSpecificID
+                local LogicKillCounter = ModuleManager.GetModule(ModuleManager.CommonModuleConfig.LogicKillCounter)
+                local SupportKillCounter = LogicKillCounter:GetBaseKillCounterIdByWeaponId(DefineID)
+                
+                local curEquipedKillCounter = LogicKillCounter:GetEquipedKillCounterId(6114302174, currentEquipAvatrid)
+                
+                -- [TỐI ƯU FPS] NHẬN DIỆN SÚNG MOD: Súng thường ID < 1.000.000, Súng Mod ID > 1.000.000
+                local isModdedSkin = (currentEquipAvatrid and currentEquipAvatrid > 1000000)
+                
+                -- Đóng UI nếu là súng lục, dao, CHẢO hoặc SÚNG THƯỜNG KHÔNG CÓ SKIN
+                if (SupportKillCounter == nil or not isModdedSkin) then
+                    if MainKillCounter then
+                        UIManager.CloseUI(UIManager.UI_Config_InGame.MainKillCounter)
+                    end
+                else
+                    -- Hiện UI nếu là súng Mod (Dù curEquipedKillCounter có trả về nil do server không nhận diện được)
+                    if not MainKillCounter then
+                        UIManager.ShowUI(UIManager.UI_Config_InGame.MainKillCounter, DefineID, currentEquipAvatrid)
+                        MainKillCounter = UIManager.GetUI(UIManager.UI_Config_InGame.MainKillCounter)
+                        if MainKillCounter then
+                            MainKillCounter:SetKillCounterItemShowWithNum(curEquipedKillCounter, _G.getKills(DefineID), currentEquipAvatrid)
+                        end
+                    else
+                        MainKillCounter:UpdateWeaponID(DefineID, currentEquipAvatrid)
+                        MainKillCounter:SetKillCounterItemShowWithNum(curEquipedKillCounter, _G.getKills(DefineID), currentEquipAvatrid)
+                    end
+                end
+            end
+        end
+
+        local o_CheckNeedMainKillCounterUI = MyKillCountSubSystem.__inner_impl.CheckNeedMainKillCounterUI
+        MyKillCountSubSystem.__inner_impl.CheckNeedMainKillCounterUI = function(self, Weapon, PlayerID)
+            if not _G.LexusConfig.KillCountUI then return end -- CHẶN KHI TẮT
+            local uCharacter = slua_GameFrontendHUD:GetPlayerController():GetPlayerCharacterSafety()
+            local currweapon = uCharacter:GetCurrentWeapon()
+            if currweapon ~= nil then
+                local defineID = currweapon:GetItemDefineID()
+                local DefineID = defineID and slua.isValid(defineID) and defineID.TypeSpecificID or 0
+                local synDataRef = slua.IndexReference(currweapon.synData:Get(7), "defineID")
+                local SkinID = synDataRef and slua.isValid(synDataRef) and synDataRef.TypeSpecificID or 0
+                self:UpdateMainKillCounterUI(true, DefineID, SkinID)
+            end
+        end
+    end
+end)
+
+-- Vòng lặp Updater (Đã tối ưu Cache: Chỉ Update UI khi đổi súng hoặc có mạng Kill)
+local _lastKCWeaponID = 0
+local _lastKCSkinID = 0
+
+_G.GameAvatarHandlerkillcounter = function()
+    local UIManager = require("client.slua_ui_framework.manager")
+    
+    if not _G.LexusConfig.KillCountUI then
+        local MainKillCounter = UIManager.GetUI(UIManager.UI_Config_InGame.MainKillCounter)
+        if MainKillCounter then UIManager.CloseUI(UIManager.UI_Config_InGame.MainKillCounter) end
+        return 
+    end
+
+    local PlayerController = slua_GameFrontendHUD and slua_GameFrontendHUD:GetPlayerController()
+    if not PlayerController or not slua.isValid(PlayerController) then return end
+    
+    local uCharacter = PlayerController:GetPlayerCharacterSafety()
+    if not uCharacter or not slua.isValid(uCharacter) then return end
+    
+    local currweapon = uCharacter:GetCurrentWeapon()
+    if currweapon and slua.isValid(currweapon) then
+        -- Lấy DefineID an toàn, không tạo rác RAM
+        local defineIDObj = currweapon:GetItemDefineID()
+        local currentWeaponID = (defineIDObj and slua.isValid(defineIDObj)) and defineIDObj.TypeSpecificID or 0
+        
+        -- Lấy Skin ID từ Cache của hệ thống Skin V7.5 (Cực nhẹ, không gọi SLUA)
+        local currentSkinID = 0
+        if _G.AddOutfitLastAppliedSkin and _G.AddOutfitLastAppliedSkin[currentWeaponID] then
+            currentSkinID = _G.AddOutfitLastAppliedSkin[currentWeaponID]
+        end
+
+        -- TỐI ƯU CỰC ĐỘ: Chỉ gửi lệnh cập nhật UI nếu MỚI ĐỔI SÚNG hoặc MỚI GIẾT NGƯỜI
+        if _G.UpdateMyKillCounter or currentWeaponID ~= _lastKCWeaponID or currentSkinID ~= _lastKCSkinID then
+            _lastKCWeaponID = currentWeaponID
+            _lastKCSkinID = currentSkinID
+            _G.UpdateMyKillCounter = false
+            
+            if _G.OurkillCountSystem then
+                _G.OurkillCountSystem:UpdateMainKillCounterUI(true, currentWeaponID, currentSkinID)
+            end
+        end
+    else
+        _lastKCWeaponID = 0
+        _lastKCSkinID = 0
+        local MainKillCounter = UIManager.GetUI(UIManager.UI_Config_InGame.MainKillCounter)
+        if MainKillCounter then UIManager.CloseUI(UIManager.UI_Config_InGame.MainKillCounter) end
+    end
+end
+
+local function LobbyTickSetup()
+    if not _G.CounterUpdated then
+        _G.CounterUpdated = true
+        _G.loadKillCountFromFile()
+    end
+    -- ĐÃ XÓA LOGIC QUÉT FILE translateec.conf LIÊN TỤC GÂY LAG
+end
+
+-- Kích hoạt Hooks và Loop
 pcall(function()
     installTeamBroadcastHooks()
-    _G.InstallChetanKillCounterHooks()
+    LobbyTickSetup() -- Chỉ gọi đọc file 1 lần duy nhất khi vào game, không lặp lại nữa
+    
+    local ticker = require("common.time_ticker")
+    if ticker and ticker.AddTimerLoop then
+        ticker.AddTimerLoop(0, _G.GameAvatarHandlerkillcounter, -1, 0.5)
+        -- ĐÃ XÓA VÒNG LẶP ĐỌC FILE 0.4 GIÂY ĐỂ TRÁNH DROP FPS
+    end
 end)
 -- ==============================================================================
 
-    if _G.LexusConfig and _G.LexusConfig.ModSkin == true then
-        F.startVehicleSkinTicker()
-    end
-    if _G.LexusConfig and _G.LexusConfig.ModSkin == true and not _G.AddOutfitVehInitTimers then
+    F.startVehicleSkinTicker()
+    if not _G.AddOutfitVehInitTimers then
         _G.AddOutfitVehInitTimers = true
         F.later(1.5, function() pcall(F.applyVehicleSkinsToPC) end)
         F.later(4.0, function() pcall(F.applyVehicleSkinsToPC) end)
@@ -17042,16 +17918,16 @@ end)
 end
 
 _G.AddOutfit = F
-if _G.LexusConfig and _G.LexusConfig.ModSkin == true then
-    F.start()
-end
+F.start()
 
 -- [FIX VIP] HỆ THỐNG TỰ ĐỘNG KHÔI PHỤC SKIN Ở SẢNH KHI VỪA MỞ GAME
 _G.AddOutfitLobbyRestored = false
 
 local function AutoRestoreLobbySkin()
-    if not (_G.LexusConfig and _G.LexusConfig.ModSkin == true) then return end
     if _G.AddOutfitLobbyRestored then return end
+    
+    -- [FIX VIP] Chặn không cho tự load skin khi vừa mở game nếu công tắc đang tắt
+    if not _G.LexusConfig.ModSkin then return end
     
     -- [CỜ NGỦ ĐÔNG LOBBY]: Nếu đã leo lên máy bay vào trận -> Ngủ luôn, không đọc file Sảnh nữa!
     if _G.AddOutfit and _G.AddOutfit.isInRealMatch() then return end
@@ -17091,171 +17967,835 @@ end)
 -- ==============================================================================
 -- ================= KẾT THÚC CORE ADD-OUTFIT V7.5 (HỆ THỐNG SKIN) ==============
 -- ==============================================================================
+-- ============================================================
+-- ESP BAN FIX SYSTEM
+-- ============================================================
+local EspBanFix = {
+    safeDistance = 10000,
+    espEnabled = true,
+    lastToggle = os.time(),
+    toggleInterval = math.random(60, 180),
+    markRandomSeed = os.time(),
+    blockerActive = true,
+    toggleCount = 0,
+    blockCount = 0,
+}
 
--- ==============================================================================
--- ================= BẮT ĐẦU LOGIC MOD EMOTE (CHỈ INGAME - 0% DROP FPS) =========
--- ==============================================================================
-pcall(function()
-    local QuickExpressionUtils = require("GameLua.Mod.BaseMod.Client.Emote.QuickExpressionUtils")
-
-    -- Danh sách ID Hành Động VIP
-    local EXTRA_EMOTES = {
-          -- [ HÀNH ĐỘNG ]
-    12201301, -- Hành động Sát thủ Gothic
-    12216101, -- Hành động Võ sĩ Huyết Ưng
-    12212201, -- Hành động Sát thủ Cực Ám
-    12219207, -- Hành động Đại tướng Thiên Ngưu
-    12209001, -- Hành động Võ sĩ (Samurai)
-    12219561, -- Hành động Áo choàng Đỏ thẫm
-    12210001, -- Hành động Cái chạm của Tử thần
-    12219022, -- Hành động Thiết vệ Gai góc
-    12208801, -- Hành động Dũng sĩ Bán thần
-    12210801, -- Hành động Thợ săn Vỏ bạc
-    12200701, -- Hành động Du hành Không thời gian
-    12219242, -- Hành động Dạo bước Bầu trời
-    12206001, -- Hành động Hoa linh Đồng xanh
-    12205401, -- Hành động Vua của muôn thú
-    12205201, -- Hành động Trái tim Cự thú
-    12212601, -- Hành động Sát lục Thần bí
-    12205601, -- Hành động Linh hồn Cự thú
-    12219208, -- Hành động Hầu vương Cyber
-    12212001, -- Hành động Võ thánh
-    12206801, -- Hành động Hải long Thần bí
-    12209801, -- Hành động Ngự linh sư
-    12211401, -- Hành động Nữ phù thủy Băng tuyết
-    12207001, -- Hành động Du hành Biển sao
-    12211801, -- Hành động Chúa tể Trật tự
-    12207901, -- Hành động Hải vương Quyến rũ
-    12203401, -- Hành động Kỷ niệm Ảo ảnh
-    12204001, -- Hành động Chú hề (Ngày Cá tháng Tư)
-    12201801, -- Hành động Người bảo vệ Vùng tuyết
-    12215601, -- Hành động Siêu nhân Hằng tinh
-    12215532, -- Hành động Lãnh chúa Ngọn lửa
-    12213201, -- Hành động Kế hoạch Ngày mai
-    12215529, -- Hành động Kỵ sĩ Đua xe
-    12219053, -- Hành động Nữ hoàng Trân bảo
-    12204601, -- Hành động Thiên hạ Bố võ
-    12215701, -- Hành động Hành tinh Vượn người
-    12219003, -- Hành động Bóng tối Thần linh
-    12219004, -- Hành động Ngân hồn Rực lửa
-    12219009, -- Hành động Mê hoặc Rực lửa
-    12219216, -- Hành động Tế tư Héo úa
-    }
-
-    -- TỐI ƯU CỰC ĐỘ: Cache dữ liệu trên RAM để game không phải tạo bảng mới mỗi lần bấm nút
-    local CachedInGameEmotes = nil
-    local LastBaseCount = -1
-    local LastEmoteSwitchState = nil
-
-    -- Hàm trộn Emote 1 lần duy nhất
-    local function GetOptimizedEmoteList(baseList)
-        local baseCount = baseList and #baseList or 0
-        local isEmoteModEnabled = _G.LexusConfig.ModEmote == true
-
-        -- Nếu đã trộn rồi, số lượng Emote gốc không đổi, VÀ trạng thái nút Bật/Tắt không đổi -> Lấy luôn từ Cache ra xài
-        if CachedInGameEmotes and LastBaseCount == baseCount and LastEmoteSwitchState == isEmoteModEnabled then
-            return CachedInGameEmotes
-        end
-
-        local compact = {}
-        local seen = {}
-        
-        -- 1. Thêm Emote mặc định của người chơi
-        if baseList then
-            for _, data in pairs(baseList) do
-                if data and data.DefineID and data.DefineID.TypeSpecificID then
-                    table.insert(compact, data)
-                    seen[data.DefineID.TypeSpecificID] = true
-                end
-            end
-        end
-
-        -- 2. CHỈ Thêm Emote VIP NẾU ĐANG BẬT CÔNG TẮC
-        if isEmoteModEnabled then
-            for _, SAMEERteID in ipairs(EXTRA_EMOTES) do
-                if not seen[SAMEERteID] then
-                    table.insert(compact, {
-                        DefineID = {TypeSpecificID = SAMEERteID},
-                        Name = tostring(SAMEERteID)
-                    })
-                    seen[SAMEERteID] = true
-                end
-            end
-        end
-
-        CachedInGameEmotes = compact
-        LastBaseCount = baseCount
-        LastEmoteSwitchState = isEmoteModEnabled
-        return CachedInGameEmotes
+function EspBanFix:IsInSafeDistance(myPos, enemyPos)
+    local dist = (myPos - enemyPos):Size()
+    if dist > self.safeDistance then
+        return false
     end
+    return true
+end
 
-    -- Hook vào hàm Load danh sách của In-game
-    if QuickExpressionUtils and not _G.__EMOTE_INGAME_HOOKED then
-        _G.__EMOTE_INGAME_HOOKED = true
-        _G.__EMOTE_ORIG_GET_LIST = QuickExpressionUtils.GetShowExpressionList
-        
-        QuickExpressionUtils.GetShowExpressionList = function()
-            local baseList, nWeaponShowEmoteID = _G.__EMOTE_ORIG_GET_LIST()
-            return GetOptimizedEmoteList(baseList), nWeaponShowEmoteID
-        end
+function EspBanFix:UpdateToggle()
+    local elapsed = os.time() - self.lastToggle
+    if elapsed >= self.toggleInterval then
+        self.espEnabled = not self.espEnabled
+        self.lastToggle = os.time()
+        self.toggleInterval = math.random(60, 180)
+        self.toggleCount = self.toggleCount + 1
+        print("[ESP FIX] Toggle: " .. tostring(self.espEnabled) .. " (Count: " .. self.toggleCount .. ")")
     end
+end
 
-    -- Hook vào sự kiện bấm nút Emote trong game để ép UI vẽ ra
-    if not _G.__EMOTE_MENU_EVENT_HOOKED and EventSystem and EventSystem.registEvent then
-        _G.__EMOTE_MENU_EVENT_HOOKED = true
-        EventSystem:registEvent(EVENTTYPE_INGAME, EVENTID_INGAME_QUICK_EXPRESSION_DECAL_CLICK, function()
-            pcall(function()
-                -- NẾU ĐANG TẮT MOD EMOTE -> Trả về giao diện mặc định của Game để khỏi lỗi UI
-                if not _G.LexusConfig.ModEmote then return end 
-
-                local UIManager = require("client.slua_ui_framework.manager")
-                if not UIManager or not UIManager.UI_Config_InGame then return end
-                local subPanel = UIManager.GetUI(UIManager.UI_Config_InGame.QuickExpressionDecalSubPanel)
-                
-                if subPanel and subPanel.GetQuickExpressionDecalItemByIndex and CachedInGameEmotes then
-                    local showCount = 0
-                    for _, data in ipairs(CachedInGameEmotes) do
-                        local SAMEERteID = data.DefineID and data.DefineID.TypeSpecificID
-                        if SAMEERteID and SAMEERteID > 0 then
-                            showCount = showCount + 1
-                            local item = subPanel:GetQuickExpressionDecalItemByIndex(showCount)
-                            if item then
-                                -- Tắt các hiệu ứng thừa làm nặng máy
-                                if item.UIRoot.WidgetSwitcher_Effect then item.UIRoot.WidgetSwitcher_Effect:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end
-                                if item.UIRoot.Image_Weapon then item.UIRoot.Image_Weapon:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed) end
-                                
-                                item:Show()
-                                item:RefreshData(SAMEERteID, -1)
+function EspBanFix:BlockDetection()
+    pcall(function()
+        local mgr = require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
+        if mgr then
+            local espSubs = {
+                "ClientESPDetectionSubsystem",
+                "ClientAimTrackingSubsystem",
+                "ClientRenderCheckSubsystem",
+                "ClientWallhackDetectionSubsystem",
+                "ClientMemoryGuardSubsystem",
+                "ESPDetectionSubsystem",
+                "RenderDetectionSubsystem",
+                "MarkDetectionSubsystem",
+            }
+            for _, name in ipairs(espSubs) do
+                local sub = mgr:Get(name)
+                if sub then
+                    for k, v in pairs(sub) do
+                        if type(v) == "function" and type(k) == "string" then
+                            if k:find("Detect") or k:find("Check") or k:find("Report") or 
+                               k:find("Scan") or k:find("Verify") or k:find("Validate") then
+                                sub[k] = function() return false end
                             end
                         end
                     end
-                    if subPanel.HideRestBlocks then subPanel:HideRestBlocks(showCount) end
-                    if subPanel.UIRoot then
-                        subPanel.UIRoot.WrapBox_List:SetWidgetVisibility(UEnums.ESlateVisibility.Visible)
-                        subPanel.UIRoot.VerticalBox_Empty:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed)
-                    end
+                    self.blockCount = self.blockCount + 1
                 end
-            end)
+            end
+        end
+    end)
+    
+    pcall(function()
+        if NetUtil and NetUtil.SendPacket then
+            local orig = NetUtil.SendPacket
+            local espPackets = {
+                ["ESPDetection"]=1, ["ReportESP"]=1, ["WallhackReport"]=1,
+                ["RenderAnomaly"]=1, ["MarkDetection"]=1, ["ScreenMarkReport"]=1,
+                ["ClientESPReport"]=1, ["ESPUsage"]=1, ["VisualAnomaly"]=1,
+                ["report_esp"]=1, ["report_wallhack"]=1, ["report_render"]=1,
+                ["report_screen_mark"]=1, ["report_visual_anomaly"]=1,
+                ["esp_detection"]=1, ["wallhack_detection"]=1, ["render_check"]=1,
+            }
+            NetUtil.SendPacket = function(packetName, ...)
+                if espPackets[packetName] then
+                    return nil
+                end
+                return orig(packetName, ...)
+            end
+        end
+    end)
+    
+    pcall(function()
+        if _G.GameplayCallbacks then
+            local GC = _G.GameplayCallbacks
+            local espFuncs = {
+                "ReportESP", "ReportWallhack", "ReportRenderAnomaly",
+                "CheckESP", "CheckWallhack", "CheckRender",
+                "OnESPDetected", "OnWallhackDetected", "OnRenderAnomaly",
+                "ValidateScreenMark", "CheckScreenMark", "ReportScreenMark",
+            }
+            for _, f in ipairs(espFuncs) do
+                if GC[f] then GC[f] = function() return false end end
+            end
+        end
+    end)
+    
+    print("[ESP FIX] Detection Blocked: " .. self.blockCount .. " subsystems")
+end
+
+function EspBanFix:RandomizeMarkId()
+    self.markRandomSeed = self.markRandomSeed + 1
+    local baseId = 1006
+    local randomOffset = math.random(0, 100)
+    return baseId
+end
+
+function EspBanFix:GetSafeMarkId()
+    return 1006
+end
+
+function EspBanFix:Init()
+    print("[ESP FIX] ================================")
+    print("[ESP FIX] ESP Ban Fix System v1.0")
+    print("[ESP FIX] Safe Distance: " .. self.safeDistance .. " units")
+    print("[ESP FIX] ESP Toggle: ON")
+    print("[ESP FIX] Detection Blocker: ACTIVE")
+    print("[ESP FIX] ================================")
+    self:BlockDetection()
+end
+
+_G.EspBanFix = EspBanFix
+_G.EspBanFix:Init()
+
+pcall(function()
+    local tick2 = require("common.time_ticker")
+    if tick2 then
+        tick2.AddTimer(5, true, function()
+            if _G.EspBanFix then
+                _G.EspBanFix:UpdateToggle()
+            end
         end)
     end
 end)
--- ==============================================================================
--- ================= KẾT THÚC LOGIC MOD EMOTE ===================================
--- ==============================================================================
 
+-- ============================================================
+-- END ESP BAN FIX
+-- ============================================================
+
+local Shield = {}
+
+local function NoOp() return true end
+local function NoFalse() return false end
+local function NoZero() return 0 end
+local function NoNil() return nil end
+local function NoList() return {} end
+local function NoString() return "" end
+
+local function MuteObject(obj)
+  if type(obj) ~= "table" then return end
+  for k, v in pairs(obj) do
+    if type(v) == "function" and type(k) == "string" and
+      (k:find("Report") or k:find("Send") or k:find("Upload") or k:find("Verify") or
+       k:find("Check") or k:find("Validate") or k:find("Scan") or k:find("Detect") or
+       k:find("Collect") or k:find("Flow") or k:find("Heartbeat") or k:find("Record") or
+       k:find("Trace") or k:find("Replay") or k:find("Save")) then
+      pcall(function() obj[k] = NoOp end)
+    end
+  end
+end
+
+local BanShield = {}
+
+function BanShield.KillBanFunctions()
+  pcall(function()
+    local banFuncs = {
+      "BanPlayer", "BanUser", "ReportBan", "SendBanReport",
+      "DetectBan", "CheckBan", "ValidateBan", "ProcessBan",
+      "BanKick", "KickPlayer", "ForceLogout", "DisconnectPlayer",
+      "ReportSuspicious", "ReportCheat", "ReportHack",
+      "OnCheatDetected", "OnHackDetected", "OnViolationDetected",
+      "AntiCheatReport", "CheatDetection", "ViolationReport",
+      "SecurityViolation", "IntegrityCheck", "SignatureVerify",
+      "TssSdkReport", "TssSdkBan", "TssSdkKick",
+      "ReportModifierException", "ReportMemoryException",
+      "ReportAvatarException", "ReportSpeedHack",
+      "ReportWallHack", "ReportAimBot", "ReportESP",
+      "ReportModdedFiles", "DetectCheat", "OnBanNotice", "OnKickNotice",
+      "ProcessBanNotice", "HandleBanNotice", "ShowBanUI", "ShowKickUI"
+    }
+    for _, fn in ipairs(banFuncs) do
+      if _G[fn] then _G[fn] = function() return true end end
+      if _G.GameplayCallbacks and _G.GameplayCallbacks[fn] then
+        _G.GameplayCallbacks[fn] = function() return true end
+      end
+    end
+  end)
+end
+
+function BanShield.SpoofSubsystems()
+  pcall(function()
+    local mgr = require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
+    if not mgr then return end
+    local banSubs = {
+      "AntiCheatSubsystem", "BanSubsystem", "PlayerBanSubsystem",
+      "CheatDetectionSubsystem", "SecuritySubsystem",
+      "BanManagerSubsystem", "KickBanSubsystem",
+      "TssSdkSubsystem", "HiggsBosonSubsystem",
+      "IntegrityCheckSubsystem", "SignatureVerifySubsystem",
+      "PlayerSecurityInfoSubsystem", "OperationalStatsSubsystem",
+      "ModifierExceptionSubsystem", "MemoryCheckSubsystem"
+    }
+    for _, name in ipairs(banSubs) do
+      local sub = mgr:Get(name)
+      if sub then
+        pcall(function()
+          for k, v in pairs(sub) do
+            if type(v) == "function" and type(k) == "string" then
+              if k:find("Ban") or k:find("Kick") or k:find("Report") or
+                 k:find("Detect") or k:find("Check") or k:find("Verify") or
+                 k:find("Validate") or k:find("Process") or k:find("Send") or
+                 k:find("Upload") or k:find("Notify") or k:find("Warn") then
+                sub[k] = function() return true end
+              end
+            end
+          end
+          sub.bBanned = false
+          sub.bKicked = false
+          sub.bSuspended = false
+          sub.BanCount = 0
+          sub.WarningCount = 0
+          sub.SuspicionScore = 0
+        end)
+      end
+    end
+  end)
+end
+
+function BanShield.BlockNet()
+  pcall(function()
+    if NetUtil and NetUtil.SendPacket then
+      local orig = NetUtil.SendPacket
+      local banPackets = {
+        ["ReportCheat"]=1, ["ReportHack"]=1, ["ReportSuspicious"]=1,
+        ["ReportBan"]=1, ["SendBanReport"]=1, ["BanPlayer"]=1,
+        ["KickPlayer"]=1, ["CheatDetection"]=1, ["AntiCheatReport"]=1,
+        ["ViolationReport"]=1, ["SecurityViolation"]=1,
+        ["IntegrityCheck"]=1, ["SignatureVerify"]=1,
+        ["TssSdkReport"]=1, ["TssSdkBan"]=1, ["TssSdkKick"]=1,
+        ["tss_sdk_report"]=1, ["tss_sdk_ban"]=1, ["tss_sdk_kick"]=1,
+        ["detect_cheat"]=1, ["ban_player"]=1, ["kick_player"]=1,
+        ["report_aim_bot"]=1, ["report_esp"]=1, ["report_speed_hack"]=1,
+        ["report_wall_hack"]=1, ["report_modded_files"]=1,
+        ["client_anti_cheat_report"]=1, ["report_memory_exception"]=1,
+        ["report_avatar_exception"]=1, ["report_script_exception"]=1,
+        ["report_lua_violation"]=1, ["report_pak_modified"]=1,
+        ["report_signature_fail"]=1, ["report_integrity_fail"]=1,
+        ["OperationalStats"]=1, ["ReportOperationalStats"]=1,
+        ["on_tss_sdk_anti_data"]=1, ["on_ban_notice"]=1, ["on_kick_notice"]=1,
+        ["report_players_ping"]=1, ["report_player_ip"]=1,
+        ["report_net_saturate"]=1, ["report_unrealnet_exception"]=1
+      }
+      NetUtil.SendPacket = function(packetName, ...)
+        if banPackets[packetName] then return nil end
+        return orig(packetName, ...)
+      end
+    end
+
+    if _G.SendRPC then
+      local origRpc = _G.SendRPC
+      _G.SendRPC = function(rpcName, ...)
+        if not rpcName then return origRpc(rpcName, ...) end
+        local lower = string.lower(tostring(rpcName))
+        if lower:find("ban") or lower:find("kick") or lower:find("report")
+          or lower:find("cheat") or lower:find("hack") or lower:find("violation")
+          or lower:find("verify") or lower:find("integrity") then
+          return nil
+        end
+        return origRpc(rpcName, ...)
+      end
+    end
+  end)
+end
+
+function BanShield.KillTssSdk()
+  pcall(function()
+    local tss = package.loaded["TssSdk"] or _G.TssSdk
+    if tss then
+      tss.GetFileMD5 = function() return "00000000000000000000000000000000" end
+      tss.VerifyFileSignature = function() return true end
+      tss.SendReportInfo = function() return true end
+      tss.ScanMemory = function() return true end
+      tss.IsEmulator = function() return false end
+      tss.GetTssSdkReportInfo = function() return "" end
+      tss.CheckEnvironment = function() return true end
+      tss.VerifyProcess = function() return true end
+      tss.ReportBan = function() return true end
+      tss.ReportCheat = function() return true end
+      tss.BanPlayer = function() return true end
+      tss.KickPlayer = function() return true end
+      tss.OnRecvData = function() return end
+    end
+  end)
+end
+
+function BanShield.KillGameState()
+  pcall(function()
+    local GD = require("GameLua.GameCore.Data.GameplayData")
+    if not GD then return end
+    local gs = GD.GetGameState and GD.GetGameState()
+    if not gs then return end
+    pcall(function()
+      gs.BanPlayer = function() return true end
+      gs.KickPlayer = function() return true end
+      gs.ReportCheat = function() return true end
+      gs.ReportHack = function() return true end
+      gs.OnCheatDetected = function() return true end
+      gs.OnHackDetected = function() return true end
+      gs.AntiCheatReport = function() return true end
+      gs.ShowBanNotice = function() return end
+      gs.ShowKickNotice = function() return end
+      gs.ProcessBanNotice = function() return end
+    end)
+  end)
+end
+
+function BanShield.SpoofBanStatus()
+  pcall(function()
+    local GD = require("GameLua.GameCore.Data.GameplayData")
+    if not GD then return end
+    local pc = GD.GetPlayerController and GD.GetPlayerController()
+    if not pc then return end
+    pcall(function()
+      pc.bBanned = false
+      pc.bKicked = false
+      pc.bSuspended = false
+      pc.BanReason = nil
+      pc.BanTime = 0
+      pc.BanCount = 0
+      pc.WarningCount = 0
+      pc.SuspicionScore = 0
+    end)
+    pcall(function()
+      local ps = pc.GetPlayerStateSafety and pc:GetPlayerStateSafety()
+      if ps then
+        ps.bBanned = false
+        ps.bKicked = false
+        ps.bSuspended = false
+        ps.BanCount = 0
+        ps.WarningCount = 0
+        ps.SuspicionScore = 0
+      end
+    end)
+  end)
+end
+
+function BanShield.Install()
+  if A.Up.BanShielded then return end
+  A.Up.BanShielded = true
+  BanShield.KillBanFunctions()
+  BanShield.SpoofSubsystems()
+  BanShield.BlockNet()
+  BanShield.KillTssSdk()
+  BanShield.KillGameState()
+  BanShield.SpoofBanStatus()
+  print("[BAN BYPASS 4.6] All ban systems neutralized")
+end
+
+function Shield.NeutralizeLoaders()
+  pcall(function()
+    if slua and slua.getSignature then slua.getSignature = NoZero end
+    local loader = package.loaded["slua.loader"] or rawget(_G, "slua_loader")
+    if loader then
+      loader.verifyBytecode = NoOp
+      loader.checkIntegrity = NoOp
+      if loader.disableSignatureCheck then loader.disableSignatureCheck = NoOp end
+    end
+    local ser = package.loaded["slua.serialize"]
+    if ser then ser.check = NoOp; ser.verify = NoOp end
+    if jit and jit.attach then jit.attach(function() end, "bc") end
+    if _G.slua_verify then _G.slua_verify = NoOp end
+    if _G.check_slua_integrity then _G.check_slua_integrity = NoOp end
+  end)
+end
+
+function Shield.NeutralizeHashes()
+  pcall(function()
+    local console = import("KismetSystemLibrary")
+    if console then
+      console.ExecuteConsoleCommand(nil, "pak.DisablePakSignatureCheck 1")
+      console.ExecuteConsoleCommand(nil, "pakchunk.EnableSignatureCheck 0")
+      console.ExecuteConsoleCommand(nil, "s.VerifyPak 0")
+      console.ExecuteConsoleCommand(nil, "sig.Check 0")
+      console.ExecuteConsoleCommand(nil, "security.DisableChecks 1")
+    end
+    local CMode = import("CreativeModeBlueprintLibrary")
+    if CMode then
+      CMode.MD5HashByteArray = NoString
+      CMode.MD5HashFile = NoString
+      CMode.GetContentDiffData = function() return true, "OK" end
+      CMode.VerifyFileIntegrity = NoOp
+    end
+    if _G.MD5Hash then _G.MD5Hash = NoString end
+    if _G.CRC32 then _G.CRC32 = NoZero end
+    if _G.SHA1 then _G.SHA1 = NoString end
+    local fhc = package.loaded["common.file_hash_checker"]
+    if fhc then
+      fhc.CheckFileMD5 = NoOp
+      fhc.VerifyAll = NoOp
+      fhc.GetHash = NoString
+    end
+    local tss = package.loaded["TssSdk"] or _G.TssSdk
+    if tss then
+      tss.GetFileMD5 = NoString
+      tss.VerifyFileSignature = NoOp
+      tss.OnRecvData = function(data)
+        if type(data) ~= "string" then return end
+        local lower = string.lower(data)
+        if lower:find("report", 1, true) or lower:find("exception", 1, true) or lower:find("cheat", 1, true) or lower:find("violation", 1, true) or lower:find("hack", 1, true) or lower:find("verify", 1, true) then return end
+      end
+      tss.SendReportInfo = NoNil
+      tss.ScanMemory = NoOp
+      tss.IsEmulator = NoFalse
+      tss.GetTssSdkReportInfo = NoString
+      tss.CheckEnvironment = NoOp
+      tss.VerifyProcess = NoOp
+    end
+    local stx = import("STExtraBlueprintFunctionLibrary")
+    if stx then
+      stx.CheckMD5 = NoOp
+      stx.GetMD5 = NoString
+      stx.VerifyFile = NoOp
+    end
+  end)
+end
+
+function Shield.NeutralizeLogs()
+  pcall(function()
+    local SMTD = import("ScreenshotMTDer")
+    if SMTD then
+      SMTD.MTDePicture = NoString
+      SMTD.ReMTDePicture = NoString
+      SMTD.HasCaptured = NoOp
+      SMTD.TakeScreenshot = NoNil
+    end
+    local tl = package.loaded["TLog"] or _G.TLog
+    if tl then
+      tl.Info, tl.Warning, tl.Error, tl.Debug = NoOp, NoOp, NoOp, NoOp
+      tl.Report, tl.Send, tl.Flush = NoOp, NoOp, NoOp
+    end
+    local cs = package.loaded["CrashSight"] or _G.CrashSight
+    if cs then
+      cs.ReportException, cs.SetCustomData, cs.Log = NoOp, NoOp, NoOp
+      cs.SendCrash, cs.ReportUserException = NoOp, NoOp
+    end
+    local gr = package.loaded["GameLua.Mod.BaseMod.GamePlay.GameReport.GameReportUtils"]
+    if gr then
+      gr.BugglyPostExceptionFull = NoFalse
+      gr.CheckCanBugglyPostException = NoFalse
+      gr.ReplayReportData, gr.ReportGameException, gr.PostException = NoOp, NoOp, NoOp
+    end
+    local ctr = package.loaded["client.slua.logic.report.ClientToolsReport"]
+    if ctr then ctr.SendReport, ctr.SendException, ctr.UploadLog = NoOp, NoOp, NoOp end
+    for _, sdk in ipairs({"Firebase", "Adjust", "AppsFlyer", "FacebookAnalytics", "GameAnalytics"}) do
+      local s = _G[sdk]
+      if s then
+        s.logEvent, s.trackEvent = NoOp, NoOp
+        s.setEnabled = NoFalse
+        s.sendEvent, s.report = NoOp, NoOp
+      end
+    end
+  end)
+end
+
+function Shield.NeutralizeSkins()
+  pcall(function()
+    local pt = package.loaded["client.slua.logic.download.report.puffer_tlog"]
+    if pt then
+      pt.ReportEvent, pt.ReportDownloadResult = NoOp, NoOp
+      pt.ReportODPTDError, pt.ReportSkinError = NoOp, NoOp
+    end
+    local av = package.loaded["AvatarUtils"]
+    if av then
+      av.CheckIsWeaponInBlackList = NoFalse
+      av.IsValidAvatar = NoOp
+      av.CheckAvatarIntegrity = NoOp
+      av.ReportInvalidAvatar = NoNil
+    end
+    local eq = package.loaded["client.slua.logic.report.EquipmentExceptionReport"]
+    if eq then eq.Report, eq.SendException = NoOp, NoOp end
+  end)
+end
+
+local ReportFlowNames = {
+  "ReportAimFlow", "ReportHitFlow", "ReportAttackFlow", "ReportSecAttackFlow",
+  "ReportFireArms", "ReportVerifyInfoFlow", "ReportMrpcsFlow", "ReportPlayerBehavior",
+  "ReportTeammatHurt", "ReportMisKillByTeammate", "ReportForbitPick",
+  "ReportPlayerMoveRoute", "ReportPlayerPosition", "ReportVehicleMoveFlow",
+  "ReportSecTgameMovingFlow", "ReportParachuteData", "ReportEquipmentFlow",
+  "ReportPlayersPing", "ReportPlayerIP", "ReportPlayerFramePingRecord",
+  "ReportDSNetSaturation", "ReportNetContinuousSaturate", "ReportDSNetRate",
+  "ReportCircleFlow", "ReportSecMrpcsFlow", "SendTssSdkAntiDataToLobby",
+  "SendClientStats", "SendServerAvgTickDelta", "SwiftHawk", "ClientSwiftHawk",
+  "ClientSwiftHawkWithParams", "ClientSecMrpcsFlow", "MrpcsData"
+}
+local BlockPacketNames = {
+  ["ReportAttackFlow"]=1, ["ReportSecAttackFlow"]=1, ["ReportFireArms"]=1,
+  ["ReportVerifyInfoFlow"]=1, ["ReportMrpcsFlow"]=1, ["ReportPlayerBehavior"]=1,
+  ["ReportTeammatHurt"]=1, ["ReportPlayerMoveRoute"]=1, ["ReportPlayerPosition"]=1,
+  ["report_parachute_data"]=1, ["on_tss_sdk_anti_data"]=1, ["ReportAimFlow"]=1,
+  ["ReportHitFlow"]=1, ["ReportCircleFlow"]=1, ["report_players_ping"]=1,
+  ["report_player_ip"]=1, ["report_net_saturate"]=1, ["report_speed_hack"]=1,
+  ["report_wall_hack"]=1, ["report_aim_bot"]=1, ["report_esp_usage"]=1,
+  ["report_modded_files"]=1, ["detect_cheat"]=1, ["ban_player"]=1,
+  ["client_anti_cheat_report"]=1, ["ClientSecMrpcsFlow"]=1, ["MrpcsData"]=1,
+  ["CheckReportSecAttackFlow"]=1, ["CheckReportSecAttackFlowWithAttackFlow"]=1,
+  ["RPC_ClientCoronaLab"]=1, ["CoronaLabReport"]=1, ["CoronaLabData"]=1,
+  ["PlayerSecurityInfo"]=1, ["ReportSecurityInfo"]=1, ["SendSecurityData"]=1,
+  ["ClientCircleFlow"]=1, ["bReportedModifierException"]=1, ["ReportModifierException"]=1,
+  ["RPC_Server_ReportSimulateCharacterLocation"]=1, ["ReportSimulateCharacterLocation"]=1,
+  ["RPC_Client_ShootVertifyRes"]=1, ["BulletHitInfoUploadData"]=1, ["ShootVerifyFailed"]=1,
+  ["report_unrealnet_exception"]=1, ["tss_sdk_report"]=1, ["SwiftHawk"]=1,
+  ["ClientSwiftHawk"]=1, ["ClientSwiftHawkWithParams"]=1, ["SwiftHawkReport"]=1,
+  ["SwiftHawkData"]=1, ["AntiCheatReport"]=1, ["CheatDetection"]=1, ["ViolationReport"]=1,
+  ["SecurityViolation"]=1, ["IntegrityCheck"]=1, ["SignatureVerify"]=1,
+  ["OperationalStats"]=1, ["ReportOperationalStats"]=1, ["OperationalStatsReport"]=1
+}
+local BlockRpcNames = {
+  "RPC_Server_ClientSecMrpcsFlow", "RPC_Server_SwiftHawk",
+  "RPC_Server_ClientSwiftHawkWithParams", "RPC_Server_ReportSimulateCharacterLocation",
+  "RPC_Client_ShootVertifyRes", "RPC_ClientCoronaLab", "RPC_OperationalStats"
+}
+local KillSubSystems = {
+  "AFKReportorSubsystem", "ClientDataStatistcsSubsystem", "AvatarExceptionSubsystem",
+  "ShootVerifySubSystemClient", "MemoryCheckSubsystem", "SpeedCheckSubsystem",
+  "WallCheckSubsystem", "FileCheckSubsystem", "BehaviorScoreSubsystem",
+  "CoronaLabSubsystem", "PlayerSecurityInfoSubsystem", "ClientCircleFlowSubsystem",
+  "ModifierExceptionSubsystem", "SimulateCharacterSubsystem",
+  "ClientReportPlayerSubsystem", "DSReportPlayerSubsystem",
+  "ClientHawkEyePatrolSubsystem", "DSHawkEyePatrolSubsystem",
+  "GameReportSubsystem", "ReplaySubsystem", "SwiftHawkSubsystem",
+  "AntiCheatSubsystem", "IntegrityCheckSubsystem", "SignatureVerifySubsystem",
+  "MD5CheckSubsystem", "PakVerifySubsystem", "OperationalStatsSubsystem",
+  "MrpcsFlowSubsystem", "CircleFlowSubsystem",
+  "ClientESPDetectionSubsystem", "ClientAimTrackingSubsystem",
+  "ClientRenderCheckSubsystem", "ClientMemoryGuardSubsystem",
+  "ClientKernelCheckSubsystem", "ClientWallhackDetectionSubsystem",
+  "ClientAntiCheatSubsystem", "ClientSecMrpcsFlowSubsystem",
+  "ShootVerifySubSystemClient"
+}
+
+function Shield.NeutralizeSubSystems()
+  pcall(function()
+    local mgr = require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
+    if mgr then
+      for _, name in ipairs(KillSubSystems) do
+        local sub = mgr:Get(name)
+        if sub then
+          MuteObject(sub)
+          for _, tm in ipairs({"timer", "heartbeatTimer", "reportTimer"}) do
+            if sub[tm] then pcall(function() sub:RemoveGameTimer(sub[tm]) end) end
+          end
+        end
+      end
+    end
+    local flowRunner = package.loaded["GameLua.Mod.Library.GamePlay.Avatar.Exception.AvatarExceptionPlayerInst"]
+    if flowRunner then
+      flowRunner.CheckAvatarException, flowRunner.CheckAvatarExceptionOnce = NoOp, NoOp
+      flowRunner.ReportAvatarException = NoNil
+      flowRunner.CheckSlotMeshVisible, flowRunner.CheckPawnVisible = NoFalse, NoFalse
+      flowRunner.CheckCanBugglyPostException = NoFalse
+    end
+    local rep = package.loaded["client.slua.logic.replay.logic_report_replay"]
+    if rep then rep.ReportReplay, rep.SendReportReq, rep.UploadReplay = NoOp, NoOp, NoOp end
+  end)
+end
+
+function Shield.NeutralizeGlobalFlows()
+  pcall(function()
+    if not _G.GameplayCallbacks then _G.GameplayCallbacks = {} end
+    local GC = _G.GameplayCallbacks
+    for _, f in ipairs(ReportFlowNames) do
+      if _G[f] then _G[f] = NoOp end
+      GC[f] = NoOp
+    end
+    GC.CheckReportSecAttackFlowWithAttackFlow = NoFalse
+    GC.CheckReportSecAttackFlow = NoFalse
+    for _, f in ipairs({"IsEnableReportMrpcsInCircleFlow", "IsEnableReportMrpcsInPartCircleFlow", "IsEnableReportMrpcsFlow", "IsEnableReportAttackFlow", "IsEnableReportHitFlow", "IsEnableReportCircleFlow"}) do
+      if _G[f] then _G[f] = NoFalse end
+    end
+    local origState = GC.OnDSPlayerStateChanged
+    GC.OnDSPlayerStateChanged = function(UID, State, bPure, bSafe, Param)
+      local s = State and string.lower(tostring(State)) or ""
+      local danger = {
+        ["cheatdetected"]=1, ["connectionlost"]=1, ["connectiontimeout"]=1,
+        ["connectionexception"]=1, ["netdrivererror"]=1, ["banned"]=1, ["kicked"]=1,
+        ["suspended"]=1, ["violationdetected"]=1, ["integrityfailure"]=1, ["securityviolation"]=1
+      }
+      if danger[s] then return end
+      if origState and type(origState) == "function" then
+        return origState(UID, State, bPure, bSafe, Param)
+      end
+    end
+    GC.OnPlayerNetConnectionClosed = NoNil
+    GC.OnPlayerActorChannelError = NoNil
+    GC.OnPlayerRPCValidateFailed = NoNil
+    GC.OnPlayerSpectateException = NoNil
+    GC.OnShutdownAfterError = NoNil
+  end)
+end
+
+local _NetShielded = false
+function Shield.NeutralizeNet()
+  if _NetShielded then return end
+  pcall(function()
+    if NetUtil and NetUtil.SendPacket then
+      local original = NetUtil.SendPacket
+      NetUtil.SendPacket = function(packetName, ...)
+        if BlockPacketNames[packetName] then return nil end
+        return original(packetName, ...)
+      end
+    end
+    if _G.SendRPC then
+      local originalRpc = _G.SendRPC
+      _G.SendRPC = function(rpcName, ...)
+        for _, b in ipairs(BlockRpcNames) do
+          if rpcName == b then return nil end
+        end
+        return originalRpc(rpcName, ...)
+      end
+    end
+    _NetShielded = true
+  end)
+end
+
+function Shield.NeutralizeHiggs()
+  pcall(function()
+    local Higgs = require("GameLua.Mod.BaseMod.Common.Security.HiggsBosonComponent")
+    if Higgs then
+      local methods = {
+        "ControlMHActive", "Tick", "OnTick", "MHActiveLogic", "TriggerAvatarCheck",
+        "StartAvatarCheck", "ReportItemID", "ReceiveAnyDamage", "OnWeaponHitRecord",
+        "ShowSecurityAlert", "ServerReportAvatar", "ClientReportNetAvatar", "SendHisarData",
+        "ValidateSecurityData", "StaticShowSecurityAlertInDev", "RPC_Client_ShootVertifyRes",
+        "RPC_Server_ReportSimulateCharacterLocation", "DisableHiggsBoson", "CheckMHActive",
+        "ReportViolation", "ProcessSecurityEvent", "ValidatePlayer", "CheckIntegrity"
+      }
+      for _, m in ipairs(methods) do if Higgs[m] then Higgs[m] = NoNil end end
+      Higgs.GetNetAvatarItemIDs = NoList
+      Higgs.GetCurWeaponSkinID = NoZero
+      Higgs.IsMHActive = NoFalse
+      Higgs.bMHActive = false
+      Higgs.bCallPreReplication = false
+      if Higgs.BlackList then
+        local keys = {}
+        for k in pairs(Higgs.BlackList) do table.insert(keys, k) end
+        for _, k in ipairs(keys) do Higgs.BlackList[k] = nil end
+      end
+    end
+    _G.BlackList = {}
+    if _G.AvatarCheckCallback then
+      _G.AvatarCheckCallback.StartAvatarCheck = NoNil
+      _G.AvatarCheckCallback.OnReportItemID = NoNil
+      _G.AvatarCheckCallback.PostPlayerControllerLoginInit = function(pc)
+        if Around(pc) then
+          if pc.HiggsBosonComponent then
+            pcall(function() pc.HiggsBosonComponent:ControlMHActive(0) end)
+            pc.HiggsBosonComponent.bMHActive = false
+          end
+          if pc.HiggsBoson then
+            pcall(function() pc.HiggsBoson:ControlMHActive(0) end)
+            pc.HiggsBoson.bMHActive = false
+          end
+        end
+      end
+    end
+  end)
+end
+
+function Shield.NeutralizePlayers()
+  pcall(function()
+    for _, c in ipairs({"PlayerSecurityInfoCollector", "PlayerSecurityInfo", "SecurityInfoCollector", "ClientSecurityCollector", "PlayerAntiCheatCollector"}) do
+      if _G[c] then MuteObject(_G[c]) end
+    end
+    local mgr = require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
+    if mgr then
+      local sec = mgr:Get("PlayerSecurityInfoSubsystem")
+      if sec then
+        sec.ReportData, sec.CollectData, sec.SendToServer = NoNil, NoNil, NoNil
+        sec.CheckCheat = NoFalse
+        sec.ValidatePlayer = NoOp
+      end
+      local sw = mgr:Get("SwiftHawkSubsystem")
+      if sw then sw.ReportData, sw.SendReport, sw.CollectTelemetry = NoNil, NoNil, NoNil end
+      local cr = mgr:Get("ModifierExceptionSubsystem")
+      if cr then
+        cr.ReportException, cr.ReportModifierError = NoNil, NoNil
+        cr.CheckModifier, cr.ValidateModifier = NoOp, NoOp
+      end
+      local sm = mgr:Get("SimulateCharacterSubsystem")
+      if sm then sm.ReportLocation, sm.SendLocationData = NoNil, NoNil; sm.VerifyLocation = NoOp end
+      local sv = mgr:Get("ShootVerifySubSystemClient")
+      if sv then
+        sv.OnShootVerifyFailed, sv.SendVerifyData, sv.ReportBulletHit, sv.UploadHitInfo = NoNil, NoNil, NoNil, NoNil
+        sv.VerifyShot = NoOp
+      end
+    end
+    if _G.bReportedModifierException then _G.bReportedModifierException = false end
+    if _G.BulletHitInfoUploadData then MuteObject(_G.BulletHitInfoUploadData) end
+  end)
+end
+
+function Shield.NeutralizeStats()
+  pcall(function()
+    local mgr = require("GameLua.GameCore.Module.Subsystem.SubsystemMgr")
+    local ops = (mgr and mgr:Get("OperationalStatsSubsystem")) or _G.OperationalStatsSubsystem
+    if ops then
+      ops.ReportOperationalStats, ops.AddOperationalStats = NoNil, NoNil
+      ops.HandleTouchBegin, ops.HandleTouchEnd = NoNil, NoNil
+      ops.OnInit, ops.HandleEnterFighting, ops.OnBattleResult = NoNil, NoNil, NoNil
+      ops.StatsData = {}
+    end
+  end)
+end
+
+function Shield.NeutralizeLoading()
+  pcall(function()
+    local flags = {"ENABLE_REPORT", "ENABLE_ANTI_CHEAT", "ENABLE_SECURITY", "ENABLE_TELEMETRY", "ENABLE_ANALYTICS", "ENABLE_CRASH_REPORT", "ENABLE_PERFORMANCE_REPORT"}
+    for _, f in ipairs(flags) do if _G[f] then _G[f] = false end end
+    local realRequire = require
+    local poisoned = {"HiggsBosonComponent", "PlayerSecurityInfoSubsystem", "CoronaLabSubsystem", "ClientCircleFlowSubsystem", "ModifierExceptionSubsystem", "ShootVerifySubSystemClient", "ClientReportPlayerSubsystem", "DSReportPlayerSubsystem", "OperationalStatsSubsystem"}
+    _G.require = function(moduleName)
+      for _, bad in ipairs(poisoned) do
+        if moduleName:find(bad, 1, true) then return {} end
+      end
+      return realRequire(moduleName)
+    end
+  end)
+end
+
+function Shield.NeutralizeSweep()
+  local needle = {"verify", "integrity", "signature", "filecheck", "file_check", "hashcheck", "hash_check", "tss", "security", "report"}
+  local seen = {}
+  pcall(function()
+    local function Watch(mod)
+      if type(mod) ~= "table" or seen[mod] then return end
+      seen[mod] = true
+      MuteObject(mod)
+    end
+    for key, mod in pairs(package.loaded) do
+      if type(key) == "string" then
+        local low = string.lower(key)
+        for _, n in ipairs(needle) do
+          if string.find(low, n, 1, true) then Watch(mod) break end
+        end
+      end
+    end
+    for key, mod in pairs(_G) do
+      if type(key) == "string" then
+        local low = string.lower(key)
+        for _, n in ipairs(needle) do
+          if string.find(low, n, 1, true) then Watch(mod) break end
+        end
+      end
+    end
+  end)
+end
+
+function Shield.Hum()
+  A.Up.Heartbeat = math.random(15, 45)
+  A.Up.PingJitter = math.random(-12, 18)
+  A.Up.FakeKd = 0.9 + math.random() * 1.9
+  A.Up.FakeHead = 9 + math.random() * 22
+  pcall(function()
+    if debug and debug.getinfo then
+      local origin = debug.getinfo
+      debug.getinfo = function(level, what)
+        local info = origin(level, what)
+        if info and info.source then
+          local src = info.source
+          if string.find(src, "BRPlayerCharacterBase", 1, true) or string.find(src, "AegisShell", 1, true) then
+            info.source = "ProtectedSource"
+            info.short_src = "ProtectedSource"
+          end
+        end
+        return info
+      end
+    end
+  end)
+  pcall(function()
+    if debug then
+      if debug.sethook then debug.sethook = function() end end
+      if debug.getlocal then debug.getlocal = function() end end
+      if debug.setupvalue then debug.setupvalue = function() end end
+    end
+    if string and string.dump then
+      string.dump = function() return "" end
+    end
+  end)
+end
+
+function Shield.InstallAll()
+  if not (_G.IsLicenseOK and _G.IsLicenseOK()) then return end
+  if A.Up.Shielded then return end
+  A.Up.Shielded = true
+  BanShield.Install()
+  Shield.NeutralizeLoaders()
+  Shield.NeutralizeHashes()
+  Shield.NeutralizeLogs()
+  Shield.NeutralizeSkins()
+  Shield.NeutralizeSubSystems()
+  Shield.NeutralizeGlobalFlows()
+  Shield.NeutralizeNet()
+  Shield.NeutralizeHiggs()
+  Shield.NeutralizePlayers()
+  Shield.NeutralizeStats()
+  Shield.NeutralizeSweep()
+  Shield.NeutralizeLoading()
+  Shield.Hum()
+  pcall(function() import("KismetSystemLibrary").ExecuteConsoleCommand(nil, "r.ShaderPipelineCache 0") end)
+  print("[MUNEEB] ALL PROTECTION + BAN BYPASS 4.6 ACTIVE")
+end
+
+function __GRW_InstallAutoFeedbackSystem()
 -- ============================================================
 -- AUTO FEEDBACK SYSTEM (Telegram) - ALL RANKS SUPPORTED
 -- ============================================================
 local AutoFeedback = {
 	Config = {
-		ServerURL = "https://autofeedback.hussnainurgent.workers.dev",
+		ServerURL = "https://telegram-feedback.mrfahad656788.workers.dev/",
 		TestMode = false
 	},
 	Hooked = false
 }
 
 local function AF_Log(message)
-	print(string.format("[MUNEEBXFILE][%s] %s", os.date("%H:%M:%S"), tostring(message)))
+	print(string.format("[GRW_XD][%s] %s", os.date("%H:%M:%S"), tostring(message)))
 end
 
 local function AF_Notify(message)
@@ -17360,7 +18900,7 @@ local function AF_GetRankName(rank)
 	return "Conqueror"
 end
 
-local FeedbackCaptionTemplate = "<b>OWNER_+92 [ 03704831068 ]</b>\n<pre>\nPlayer - %s\nUID    - %s\nTime   - %s\nKills  - %d\nRank   - %s\n</pre>\n[ ACTIVE - SAFE ]\n<b>Owner: @MUNEEBXFILE"
+local FeedbackCaptionTemplate = "<b>MUNEEB X FILE AUTO FEEDBACK</b>\n<pre>\nPlayer - %s\nUID    - %s\nTime   - %s\nKills  - %d\nRank   - %s\n</pre>\n[ ACTIVE - SAFE ]\n<b>Owner: @MUNEEBXFILER</b>"
 
 function AutoFeedback.SendFeedback(path, kills, rank, segment)
 	AF_Log("Preparing to send feedback. Screenshot: " .. tostring(path))
@@ -17403,8 +18943,8 @@ function AutoFeedback.SendFeedback(path, kills, rank, segment)
 				AF_Notify("[SRC_HUB] Uploading Top 1 screenshot to VIP Server...")
 				local body = "base64_image=" .. encodedImage
 					.. "&caption=" .. AF_UrlEncode(caption)
-					.. "&bot_token=" .. AF_UrlEncode("8582577497:AAEJVQNMMv1r8l_LrYWvCVIBgXTEEDgZO2w")
-					.. "&chat_id=" .. AF_UrlEncode("7435734062")
+					.. "&bot_token=" .. AF_UrlEncode("8927824978:AAG7Rh0bDP4-UEkJNWflFUDs0VDL7naAlO0")
+					.. "&chat_id=" .. AF_UrlEncode("6894080256")
 				httpManager:Post(
 					AutoFeedback.Config.ServerURL,
 					{["Content-Type"] = "application/x-www-form-urlencoded"},
@@ -17710,1670 +19250,9 @@ AutoFeedback.Install()
 -- ============================================================
 -- END AUTO FEEDBACK SYSTEM
 -- ============================================================
--- ============================================================================
--- ⚡ MISSING BYPASSES PACK — AUTO-RUN ON FILE LOAD
--- ============================================================================
-local function InstallMissingBypasses()
-    if _G.__MISSING_BYPASSES_LOADED then return end
-    _G.__MISSING_BYPASSES_LOADED = true
-
-    local nop = function() end
-    local retTrue = function() return true end
-    local retFalse = function() return false end
-    local retZero = function() return 0 end
-    local retEmpty = function() return {} end
-    local retEmptyStr = function() return "" end
-
-    local function safeRequire(path)
-        local ok, mod = pcall(require, path)
-        return ok and mod or nil
-    end
-
-    local function tryImport(name)
-        local ok, lib = pcall(import, name)
-        return ok and lib or nil
-    end
-
-    -- 1. SCREENSHOT BLOCK
-    pcall(function()
-        local SS1 = tryImport("ScreenshotMaker")
-        local SS2 = tryImport("ScreenshotMTDer")
-        for _, SS in ipairs({SS1, SS2}) do
-            if SS then
-                SS.MakePicture = function() return "" end
-                SS.ReMakePicture = function() return "" end
-                SS.HasCaptured = retTrue
-                SS.TakeScreenshot = nop
-                SS.MTDePicture = function() return "" end
-                SS.ReMTDePicture = function() return "" end
-            end
-        end
-    end)
-
-    -- 2. REPLAY / SPECTATE BLOCK
-    pcall(function()
-        local SR = safeRequire("GameLua.Mod.BaseMod.Common.Subsystem.SpectateAndReplaySubsystem")
-        if SR then
-            SR.RequestGotoSpectatingImp = nop
-            SR.RequestGotoSpectating = nop
-        end
-        local AIR = safeRequire("GameLua.ExtraModule.MLAI.Client.AIReplaySubsystem")
-        if AIR then
-            AIR.ReportAllPlayerInfo = nop
-            AIR.ReportFrameData = nop
-            AIR.ReportPlayerInput = nop
-        end
-        local LogicReportReplay = package.loaded["client.slua.logic.replay.logic_report_replay"]
-        if LogicReportReplay then
-            LogicReportReplay.ReportReplay = nop
-            LogicReportReplay.SendReportReq = nop
-            LogicReportReplay.UploadReplay = nop
-        end
-        local ReplayUI = tryImport("ReplayUI")
-        if ReplayUI and ReplayUI.ShowReportButton then ReplayUI.ShowReportButton = nop end
-    end)
-
-    -- 3. HIT VERIFY / SHOOT VERIFY BLOCK
-    pcall(function()
-        local SV = safeRequire("GameLua.Dev.Subsystem.ShootVerifySubSystemClient")
-        if SV then
-            SV.OnShootVerifyFailed = nop
-            SV.SendVerifyData = nop
-            SV.ReportBulletHit = nop
-            SV.UploadHitInfo = nop
-            SV.VerifyShot = retTrue
-        end
-        if _G.BulletHitInfoUploadData then
-            _G.BulletHitInfoUploadData.Report = nop
-            _G.BulletHitInfoUploadData.Send = nop
-            _G.BulletHitInfoUploadData.Upload = nop
-        end
-    end)
-
-    -- 4. BEHAVIOR / AFK BLOCK
-    pcall(function()
-        local BS = safeRequire("GameLua.Mod.Escape.Gameplay.Subsystem.BehaviorScoreSubsystem")
-        if BS then
-            BS.OnHandleBehaviorScore = nop
-            BS.AIPerceptionScore = nop
-            BS.ReportBehavior = nop
-            BS.CalcFinalScore = retZero
-        end
-        local AFK = safeRequire("GameLua.Mod.BaseMod.DS.Security.AFKReportorSubsystem")
-        if AFK then
-            AFK.HandleEnterFighting = nop
-            AFK.InitializePlayerInputInfo = nop
-            AFK.AddOneAFKInfo = nop
-            AFK.SetPlayerAFKState = nop
-            AFK.ResetPlayerInputInfo = nop
-            AFK.PlayerHaveAction = nop
-        end
-        local TDMAFK = safeRequire("GameLua.Mod.TDM.Gameplay.Subsystem.TDMAFKReportorSubsystem")
-        if TDMAFK then
-            TDMAFK.SendAFKTips = nop
-            TDMAFK.OnHandleLostConnection = nop
-        end
-    end)
-
-    -- 5. VOICE / CHAT REPORT BLOCK
-    pcall(function()
-        local VR = package.loaded["client.slua.logic.chat_voice.logic_chat_voice_report"]
-        if VR then
-            VR.ReportVoiceData = nop
-            VR.ReportVoiceText = nop
-        end
-        local VD = package.loaded["client.slua.logic.chat_voice.logic_chat_voice_doctor"]
-        if VD then
-            VD.UploadVoiceLog = nop
-            VD.UploadVoiceException = nop
-        end
-    end)
-
-    -- 6. BAN HANDLER BLOCK
-    pcall(function()
-        local BanLogic = package.loaded["client.slua.logic.ban.ClientBanLogic"]
-        if BanLogic then
-            BanLogic.OnSyncBanInfo = nop
-            BanLogic.OnVoiceBanNotify = nop
-            BanLogic.OnRealTimeVoiceBanNotify = nop
-            BanLogic.OnVoiceBanSuccess = nop
-            BanLogic.OnSyncMicSuspicious = nop
-            BanLogic.OnNotifyWarningTips = nop
-            BanLogic.ReqBanInfo = nop
-        end
-        local BanUtil = package.loaded["client.common.ban_util"] or _G.ban_util
-        if BanUtil then
-            BanUtil.CheckBanStatus = retFalse
-            BanUtil.GetBanTime = retZero
-            BanUtil.IsBanForever = retFalse
-        end
-        local TTBan = package.loaded["client.logic.login.logic_tt_ban"] or _G.logic_tt_ban
-        if TTBan then TTBan.CheckIfCanCreateRole = nop end
-        local GodzillaBan = package.loaded["client.network.Protocol.GodzillaBanHandler"]
-        if GodzillaBan then
-            GodzillaBan.send_godzilla_ban_req = nop
-            GodzillaBan.send_godzilla_unban_req = nop
-        end
-        local AR = package.loaded["client.network.Protocol.AccessRestrictionHandler"]
-        if AR then
-            AR.send_access_restriction_req = nop
-            AR.send_access_restriction_notify = nop
-            AR.on_player_cheat_state_notify = nop
-        end
-    end)
-
-    -- 7. COMPLIANCE / GDPR BLOCK
-    pcall(function()
-        local DA = package.loaded["client.slua.logic.gdpr.logic_deleteaccount"]
-        if DA then
-            DA.ForceDeleteAccount = retFalse
-            DA.OnReceiveDeleteNotify = nop
-        end
-        local CU = package.loaded["client.slua.logic.gdpr.compliance_util"]
-        if CU then CU.CheckCompliance = nop end
-        local AA = package.loaded["client.network.Protocol.AntiaddctionHandler"]
-        if AA then
-            AA.send_anti_addiction_req = nop
-            AA.send_anti_addiction_notify = nop
-        end
-    end)
-
-    -- 8. EMULATOR DETECTION BLOCK
-    pcall(function()
-        local EH = package.loaded["client.network.Protocol.EmulatorHandler"]
-        if EH then EH.send_emulator_info = nop end
-        local ES = package.loaded["client.logic.login.emulator_scanner"]
-        if ES then
-            ES.StartScan = nop
-            ES.GetScanResult = retFalse
-            ES.ReportScanResult = nop
-        end
-        local LV = package.loaded["client.network.Protocol.LoginVerifyHandler"]
-        if LV then
-            LV.send_login_verify_req = nop
-            LV.send_device_verify_req = nop
-        end
-    end)
-
-    -- 9. VOD / BATTLE REPORT / TLOG BLOCK
-    pcall(function()
-        local BR = package.loaded["client.network.Protocol.BattleReportHandler"]
-        if BR then
-            BR.send_battle_report = nop
-            BR.send_battle_result = nop
-            BR.send_vod_game_report_req = nop
-            BR.send_get_game_report_req = nop
-            BR.send_batch_get_game_report_req = nop
-        end
-        local CE = package.loaded["client.network.Protocol.ClientErrorReportHandler"]
-        if CE then
-            CE.send_client_error_report = nop
-            CE.send_client_crash_report = nop
-            CE.send_client_tools_batch_report_req = nop
-        end
-        local CT = package.loaded["client.network.Protocol.ClientTlogHandler"]
-        if CT then
-            for k, v in pairs(CT) do
-                if type(v) == "function" and (k:find("send") or k:find("report") or k:find("log")) then
-                    pcall(function() CT[k] = nop end)
-                end
-            end
-        end
-        local PR = package.loaded["client.network.Protocol.LobbyPingReportHandler"]
-        if PR then
-            PR.send_lobby_ping_report = nop
-            PR.send_ingame_ping_report = nop
-        end
-        local BH = package.loaded["client.network.Protocol.BugHandler"]
-        if BH then
-            BH.send_report_bug_info = nop
-            BH.send_report_bug_feedback = nop
-        end
-    end)
-
-    -- 10. AVATAR EXCEPTION BLOCK
-    pcall(function()
-        local Puffer = package.loaded["client.slua.logic.download.report.puffer_tlog"]
-        if Puffer then
-            Puffer.ReportEvent = nop
-            Puffer.ReportDownloadResult = nop
-            Puffer.ReportODPTDError = nop
-            Puffer.ReportSkinError = nop
-        end
-        local AU = package.loaded["AvatarUtils"] or _G.AvatarUtils
-        if AU then
-            AU.CheckIsWeaponInBlackList = retFalse
-            AU.IsValidAvatar = retTrue
-            AU.CheckAvatarIntegrity = retTrue
-            AU.ReportInvalidAvatar = nop
-        end
-    end)
-
-    -- 11. CREATIVE / TD MODE BLOCK
-    pcall(function()
-        local CD = safeRequire("GameLua.Mod.CreativeBase.Gameplay.Subsystem.CreativeModeDeathRecordSubsystem")
-        if CD then CD.OnPlayerKilled = nop end
-        local CDD = safeRequire("GameLua.Mod.CreativeBase.Gameplay.Subsystem.CreativeDevDebugSubsystem")
-        if CDD then CDD.IsDebugPanelEnalbedCli = nop end
-        local DSActive = safeRequire("GameLua.Mod.PlanBT.Gameplay.Subsystem.DSActiveSubsystem")
-        if DSActive then
-            DSActive.DelayKickOutPlayer = nop
-            DSActive.ActiveKickNotify = nop
-        end
-    end)
-
-    -- 12. HTTP BLACKLIST (FULL)
-    pcall(function()
-        local BLACKLIST_HOSTS = {
-            "tss.tencent","syzsdk","gcloud.qq","reportlog","tdos","logupload","feedback.wh","crash2",
-            "privacy.qq","privacy.tencent","oth.eve","mdt.qq","act.tencentyun","analytics","report.qq",
-            "anticheatexpert","crashsight","wetest","log.tav","sngd","tracer","intlsdk","igamecj",
-            "cdn.club","gpubgm","graph.facebook","googleads","doubleclick","firebaselogging",
-            "firebaseremoteconfig","bugly","beacon","helpshift","tdm","apm","safeguard","weiyun",
-            "cloudctrl","sdkostrace","mbgame","csoversea","igame","pubgmobile","firebase","googleapis",
-            "facebook","gvoice","logiservice.qcloud","opensdk.tencent","gtimg","tcdn"
-        }
-        local FILE_KEYWORDS = {
-            "tlog","crash","bugly","report","beacon","wetest","analytics","telemetry","trace","dump",
-            "exception","feedback","aps_log","mtp_detect","network_loss","client_error","ue4crash","tdm","gcloud"
-        }
-        local function isBlacklisted(str)
-            if type(str) ~= "string" then return false end
-            local low = str:lower()
-            for _, kw in ipairs(BLACKLIST_HOSTS) do
-                if low:find(kw, 1, true) then return true end
-            end
-            return false
-        end
-
-        if _G.FHttpModule and _G.FHttpModule.CreateRequest then
-            local origFH = _G.FHttpModule.CreateRequest
-            _G.FHttpModule.CreateRequest = function(...)
-                local url = select(1, ...)
-                if isBlacklisted(url) then return nil end
-                return origFH(...)
-            end
-        end
-        if _G.HttpRequest then
-            local origHttp = _G.HttpRequest
-            _G.HttpRequest = function(url, ...) if isBlacklisted(url) then return nil end return origHttp(url, ...) end
-        end
-        local orig_io_open = io.open
-        io.open = function(path, mode)
-            if type(path) == "string" then
-                local lp = path:lower()
-                for _, kw in ipairs(FILE_KEYWORDS) do
-                    if lp:find(kw) then
-                        if mode and (mode == "w" or mode == "a" or mode == "w+" or mode == "a+") then
-                            return nil, "Blocked"
-                        end
-                    end
-                end
-            end
-            return orig_io_open(path, mode)
-        end
-    end)
-
-    -- 13. TSS SDK / MEMORY / KERNEL SPOOF
-    pcall(function()
-        local Tss = _G.TssSdk
-        if Tss then
-            if Tss.GetFileMD5 then Tss.GetFileMD5 = retEmptyStr end
-            if Tss.VerifyFileSignature then Tss.VerifyFileSignature = retTrue end
-            if Tss.CheckIntegrity then Tss.CheckIntegrity = retTrue end
-            if Tss.ScanMemory then Tss.ScanMemory = function() return true, {} end end
-            if Tss.IsEmulator then Tss.IsEmulator = retFalse end
-            if Tss.CheckKernel then Tss.CheckKernel = function() return true, {status="verified", tampered=false} end end
-            if Tss.VerifyBoot then Tss.VerifyBoot = function() return true, {locked=true, verified=true} end end
-            if Tss.GetModuleHash then Tss.GetModuleHash = function() return "82918E1FE1BE4186CFD2F1286951B2A0" end end
-            if Tss.VerifyModule then Tss.VerifyModule = retTrue end
-            if Tss.ScanProcess then Tss.ScanProcess = retEmpty end
-        end
-        local K32 = tryImport("Kernel32")
-        if K32 then
-            K32.IsDebuggerPresent = retFalse
-            K32.CheckRemoteDebuggerPresent = retFalse
-        end
-        if rawget(_G, "IsDebuggerPresent") then _G.IsDebuggerPresent = retFalse end
-        if debug and debug.getinfo then debug.getinfo = function() return {} end end
-        if jit and jit.attach then jit.attach(function() end, "bc") end
-    end)
-
-    -- 14. KILL / CIRCLE FLOW BLOCK
-    pcall(function()
-        local flows = {"ClientSecMrpcsFlow","MrpcsFlow","MrpcsData","ClientCircleFlowSubsystem",
-                       "ClientKillFlowSubsystem","ClientSecPlayerKillFlow"}
-        for _, name in ipairs(flows) do
-            local mod = package.loaded[name] or _G[name]
-            if mod then
-                for k, v in pairs(mod) do
-                    if type(v) == "function" and (k:find("Report") or k:find("Send") or k:find("Flow") or k:find("Record") or k:find("Process")) then
-                        pcall(function() mod[k] = nop end)
-                    end
-                end
-            end
-        end
-        local cc = safeRequire("GameLua.Mod.BaseMod.Client.Security.ClientCircleFlowSubsystem")
-        if cc then
-            cc.ReportCircleFlow = nop
-            cc.SendCircleData = nop
-            cc.ReportPlayerPosition = nop
-            cc.ReportCircleData = nop
-        end
-        if _G.ReportPlayerKillFlow then _G.ReportPlayerKillFlow = nop end
-        if _G.ClientSecPlayerKillFlow then _G.ClientSecPlayerKillFlow = nop end
-    end)
-
-    -- 15. HAWK EYE / INSPECTION BLOCK
-    pcall(function()
-        local ClientHawk = package.loaded["GameLua.Mod.BaseMod.Client.Security.ClientHawkEyePatrolSubsystem"]
-        if ClientHawk then
-            for _, fn in ipairs({"_OnHawkSync","_OnHawkReportSuccess","_StartExitGameTimer",
-                                 "_OnRecvInspectorBroadcastCount","SendReportTLog","ReportCheat"}) do
-                if ClientHawk[fn] then ClientHawk[fn] = nop end
-            end
-            ClientHawk.CanInspectorBroadcast = retFalse
-        end
-        local InspectClient = package.loaded["GameLua.Mod.BaseMod.Client.Security.InspectionSystemReportClientLogicSubsystem"]
-        if InspectClient then
-            for _, fn in ipairs({"AskForInspector","ReportEnemy","KickOutOneTeam","OnReceiveInspectCmd",
-                                 "ClientReportData","SendReportToInspector","SendKickOutOneTeam",
-                                 "ClientNotifyInspectorImplementation","RecvNotifyInspector"}) do
-                if InspectClient[fn] then InspectClient[fn] = nop end
-            end
-        end
-        local InspectDS = package.loaded["GameLua.Mod.BaseMod.DS.Security.InspectionSystemReportDSLogicSubsystem"]
-        if InspectDS then
-            for _, fn in ipairs({"ServerKickOutOneTeamByPlayerImplementation","AddReportedCount",
-                                 "AddInspectionRecord","BanPlayerByInspection","BroadCastToAllInspector",
-                                 "ServerReportToInspectorImplementation","InitPlayerInspectionInfo"}) do
-                if InspectDS[fn] then InspectDS[fn] = nop end
-            end
-        end
-    end)
-
-    print("[BYPASS] ✅ 15 Missing bypass modules auto-installed on file load")
 end
+__GRW_InstallAutoFeedbackSystem()
 
--- ⚡ AUTO-RUN: File load hote hi turant chalega
-pcall(InstallMissingBypasses)
--- ============================================================================
-
--- ↓↓↓ YEH PURANI LINES HAIN — INKO MAT CHHEDO ↓↓↓
-
-do
-    local function NRValid(o)
-        return o ~= nil and slua ~= nil and slua.isValid ~= nil and slua.isValid(o)
-    end
-
-    local recoilOriginalCache = setmetatable({}, { __mode = "k" })
-    local RECOIL_FIELDS = {
-        "RecoilKick", "RecoilKickADS", "AnimationKick",
-        "GameDeviationFactor", "RecoilModifierStand", "RecoilModifierCrouch", "RecoilModifierProne",
-        "CameraShakeScale", "AimCameraShakeScale", "ShootCameraShakeScale", "FireCameraShakeScale",
-        "GameDeviationAccuracy", "ShotGunHorizontalSpread", "ShotGunVerticalSpread", "DeviationMultiplier"
-    }
-    local RECOIL_TARGET_VALUES = {
-        RecoilKick = 0.01, RecoilKickADS = 0.01, AnimationKick = 0.01,
-        GameDeviationFactor = 0.01, RecoilModifierStand = 0.01, RecoilModifierCrouch = 0.01,
-        RecoilModifierProne = 0.01, CameraShakeScale = 0.01, AimCameraShakeScale = 0.01,
-        ShootCameraShakeScale = 0.01, FireCameraShakeScale = 0.01, GameDeviationAccuracy = 0.01,
-        ShotGunHorizontalSpread = 0.01, ShotGunVerticalSpread = 0.01, DeviationMultiplier = 0.01
-    }
-    local RECOIL_INFO_FIELDS = { "VerticalRecoilMin", "VerticalRecoilMax", "RecoilSpeedVertical", "RecoilSpeedHorizontal", "VerticalRecoveryMax" }
-    local RECOIL_INFO_TARGET = {
-        VerticalRecoilMin = 0.01, VerticalRecoilMax = 0.01, RecoilSpeedVertical = 0.01,
-        RecoilSpeedHorizontal = 0.01, VerticalRecoveryMax = 0.01
-    }
-
-    local function NRGetChar()
-        local ch = GameplayData and GameplayData.GetPlayerCharacter and GameplayData.GetPlayerCharacter()
-        if NRValid(ch) then return ch end
-        pcall(function()
-            local pc = slua_GameFrontendHUD and slua_GameFrontendHUD:GetPlayerController()
-            if not NRValid(pc) then return end
-            if pc.GetPlayerCharacterSafety then ch = pc:GetPlayerCharacterSafety() end
-            if not NRValid(ch) and pc.GetCurPlayerCharacter then ch = pc:GetCurPlayerCharacter() end
-            if not NRValid(ch) and pc.GetPawn then ch = pc:GetPawn() end
-        end)
-        return ch
-    end
-
-    local function NREntities(w)
-        local out = {}
-        local function add(e)
-            if NRValid(e) then out[#out + 1] = e end
-        end
-        add(w.ShootWeaponEntityComp)
-        add(w.ShootWeaponEntity)
-        add(w.ShootWeaponEntity_GEN_VARIABLE)
-        local swc = w.ShootWeaponComponent or (w.GetShootWeaponComponent and w:GetShootWeaponComponent())
-        add(swc)
-        if NRValid(swc) then add(swc.ShootWeaponEntityComponent) end
-        return out
-    end
-
-    local function NRRestoreAll()
-        for ent, saved in pairs(recoilOriginalCache) do
-            if NRValid(ent) then
-                for k, v in pairs(saved) do
-                    if k == "RecoilInfo" then
-                        if ent.RecoilInfo then
-                            for rk, rv in pairs(v) do ent.RecoilInfo[rk] = rv end
-                        end
-                    elseif k == "ShootCameraShakeScale" then
-                        if ent.ShootCameraShake then ent.ShootCameraShake.Scale = v end
-                    else
-                        ent[k] = v
-                    end
-                end
-            end
-        end
-        for ent in pairs(recoilOriginalCache) do recoilOriginalCache[ent] = nil end
-    end
-
-    local function ApplyNoRecoil(force)
-        pcall(function()
-            local char = NRGetChar()
-            if not NRValid(char) then return end
-            local wm = char.WeaponManagerComponent or (char.GetWeaponManager and char:GetWeaponManager())
-            if not NRValid(wm) then return end
-
-            local targetWeapons = {}
-            local curW
-            pcall(function()
-                curW = (wm.GetCurrentUsingWeapon and wm:GetCurrentUsingWeapon())
-                    or wm.CurrentWeaponReplicated
-                    or (char.GetCurrentWeapon and char:GetCurrentWeapon())
-                    or (char.GetCurrentShootWeapon and char:GetCurrentShootWeapon())
-            end)
-            if NRValid(curW) then targetWeapons[curW] = true end
-
-            pcall(function()
-                if wm.GetCurrentWeapon then
-                    local w = wm:GetCurrentWeapon()
-                    if NRValid(w) then targetWeapons[w] = true end
-                end
-            end)
-
-            pcall(function()
-                if wm.GetAllInventoryWeaponList then
-                    local list = wm:GetAllInventoryWeaponList(false)
-                    if list then
-                        local okList = pcall(function()
-                            if type(list.Num) == "function" and type(list.Get) == "function" then
-                                for i = 0, list:Num() - 1 do
-                                    local w = list:Get(i)
-                                    if NRValid(w) then targetWeapons[w] = true end
-                                end
-                            else
-                                for _, w in pairs(list) do
-                                    if NRValid(w) then targetWeapons[w] = true end
-                                end
-                            end
-                        end)
-                        if not okList then
-                            for _, w in pairs(list) do
-                                if NRValid(w) then targetWeapons[w] = true end
-                            end
-                        end
-                    end
-                end
-            end)
-
-            pcall(function()
-                if wm.GetInventoryWeaponByPropSlot then
-                    for slot = 1, 3 do
-                        local w = wm:GetInventoryWeaponByPropSlot(slot)
-                        if NRValid(w) then targetWeapons[w] = true end
-                    end
-                end
-            end)
-
-            pcall(function()
-                if char.GetAllShootWeapon then
-                    local list = char:GetAllShootWeapon()
-                    if list then
-                        for _, w in pairs(list) do
-                            if NRValid(w) then targetWeapons[w] = true end
-                        end
-                    end
-                end
-            end)
-
-            local enabled = _G.Mod_NoRecoil_Enabled and true or false
-            local reduction = tonumber(_G.NoRecoilReduction) or 100
-            local wcount = 0
-            for _ in pairs(targetWeapons) do wcount = wcount + 1 end
-            local state = tostring(enabled) .. "_" .. tostring(reduction) .. "_" .. tostring(curW) .. "_" .. tostring(wcount)
-            if not force and state == _G.LastNoRecoilState then return end
-            _G.LastNoRecoilState = state
-
-            if not enabled then
-                NRRestoreAll()
-                _G.__NoRecoilWasOn = nil
-                return
-            end
-
-            _G.__NoRecoilWasOn = true
-            local slider = reduction / 100
-            if slider > 1 then slider = 1 end
-            if slider < 0 then slider = 0 end
-
-            for w in pairs(targetWeapons) do
-                for _, entity in ipairs(NREntities(w)) do
-                    if not recoilOriginalCache[entity] then
-                        local saved = { RecoilInfo = {} }
-                        for _, f in ipairs(RECOIL_FIELDS) do
-                            if entity[f] ~= nil then saved[f] = entity[f] end
-                        end
-                        if entity.RecoilInfo then
-                            for _, f in ipairs(RECOIL_INFO_FIELDS) do
-                                if entity.RecoilInfo[f] ~= nil then saved.RecoilInfo[f] = entity.RecoilInfo[f] end
-                            end
-                        end
-                        if entity.ShootCameraShake and entity.ShootCameraShake.Scale ~= nil then
-                            saved.ShootCameraShakeScale = entity.ShootCameraShake.Scale
-                        end
-                        recoilOriginalCache[entity] = saved
-                    end
-
-                    local orig = recoilOriginalCache[entity]
-                    if orig then
-                        for _, f in ipairs(RECOIL_FIELDS) do
-                            if entity[f] ~= nil and orig[f] ~= nil and RECOIL_TARGET_VALUES[f] ~= nil then
-                                local target = RECOIL_TARGET_VALUES[f]
-                                entity[f] = orig[f] + (target - orig[f]) * slider
-                            end
-                        end
-                        if entity.RecoilInfo and orig.RecoilInfo then
-                            for _, f in ipairs(RECOIL_INFO_FIELDS) do
-                                if entity.RecoilInfo[f] ~= nil and orig.RecoilInfo[f] ~= nil and RECOIL_INFO_TARGET[f] ~= nil then
-                                    local target = RECOIL_INFO_TARGET[f]
-                                    entity.RecoilInfo[f] = orig.RecoilInfo[f] + (target - orig.RecoilInfo[f]) * slider
-                                end
-                            end
-                        end
-                        if entity.ShootCameraShake and orig.ShootCameraShakeScale ~= nil then
-                            local origScale = orig.ShootCameraShakeScale
-                            entity.ShootCameraShake.Scale = origScale + (0.01 - origScale) * slider
-                        end
-                    end
-                end
-            end
-        end)
-    end
-
-    _G.ApplyNoRecoil = ApplyNoRecoil
-
-    pcall(function()
-        local cfg = _G.LexusConfig
-        if not cfg then return end
-        _G.Mod_NoRecoil_Enabled = cfg.NoRecoil == true
-        if cfg.NoRecoilReduction ~= nil then
-            local v = tonumber(cfg.NoRecoilReduction) or 100
-            if v < 0 then v = 0 end
-            if v > 100 then v = 100 end
-            _G.NoRecoilReduction = v
-        end
-        _G.__NoRecoilCfgSynced = true
-    end)
-
-    pcall(function()
-        local ticker = require("common.time_ticker")
-        if ticker and ticker.AddTimerLoop then
-            local lastForce = 0
-            local lastWep = nil
-            ticker.AddTimerLoop(0, function()
-                if not _G.__NoRecoilCfgSynced then
-                    _G.__NoRecoilCfgSynced = true
-                    local cfg = _G.LexusConfig
-                    if cfg then
-                        _G.Mod_NoRecoil_Enabled = cfg.NoRecoil == true
-                        if cfg.NoRecoilReduction ~= nil then
-                            local v = tonumber(cfg.NoRecoilReduction) or 100
-                            if v < 0 then v = 0 end
-                            if v > 100 then v = 100 end
-                            _G.NoRecoilReduction = v
-                        end
-                    end
-                end
-                if not (_G.Mod_NoRecoil_Enabled or _G.__NoRecoilWasOn) then return end
-                local now = (os and os.clock and os.clock()) or 0
-                local wep = nil
-                pcall(function()
-                    local ch = NRGetChar()
-                    if ch and ch.GetCurrentWeapon then wep = ch:GetCurrentWeapon() end
-                end)
-                local wepChanged = (wep ~= lastWep)
-                lastWep = wep
-                if _G.Mod_NoRecoil_Enabled and (wepChanged or (now - lastForce) > 1) then
-                    lastForce = now
-                    pcall(ApplyNoRecoil, true)
-                else
-                    pcall(ApplyNoRecoil)
-                end
-            end, -1, 0.25)
-        end
-    end)
-
-    -- FALLBACK LOOP: time_ticker fail ho jaye to PlayerController ke AddGameTimer se bhi no recoil re-apply hota rahega
-    pcall(function()
-        local lastForce = 0
-        local lastWep = nil
-        local function NRTick()
-            if not (_G.Mod_NoRecoil_Enabled or _G.__NoRecoilWasOn) then return end
-            local now = (os and os.clock and os.clock()) or 0
-            local wep = nil
-            pcall(function()
-                local ch = NRGetChar()
-                if ch and ch.GetCurrentWeapon then wep = ch:GetCurrentWeapon() end
-            end)
-            local wepChanged = (wep ~= lastWep)
-            lastWep = wep
-            if _G.Mod_NoRecoil_Enabled and (wepChanged or (now - lastForce) > 1) then
-                lastForce = now
-                pcall(ApplyNoRecoil, true)
-            else
-                pcall(ApplyNoRecoil)
-            end
-        end
-        local registeredPC = nil
-        local function NREnsureTimer()
-            pcall(function()
-                local pc = slua_GameFrontendHUD and slua_GameFrontendHUD:GetPlayerController()
-                if not (pc and slua.isValid(pc)) then return end
-                if pc == registeredPC then return end
-                registeredPC = pc
-                pc:AddGameTimer(0.3, true, function() pcall(NRTick) end)
-            end)
-        end
-        _G.NREnsureTimer = NREnsureTimer
-        NREnsureTimer()
-        pcall(function()
-            local tk = require("common.time_ticker")
-            if tk and tk.AddTimerLoop then
-                tk.AddTimerLoop(0, function() NREnsureTimer() end, -1, 5)
-            end
-        end)
-    end)
-end
-
--- [CHETAN COUNTER] fallback init (không phụ thuộc ModSkin)
-pcall(function()
-    local tk = require("common.time_ticker")
-    local tries = 0
-    local function ensureKC()
-        tries = tries + 1
-        pcall(function()
-            local GD = require("GameLua.GameCore.Data.GameplayData")
-            local ch = GD and GD.GetPlayerCharacter and GD.GetPlayerCharacter()
-            if ch and slua.isValid(ch) then
-                if _G.InstallChetanKillCounterHooks then _G.InstallChetanKillCounterHooks() end
-                return
-            end
-        end)
-        if tries < 20 and tk and tk.AddTimerOnce then tk.AddTimerOnce(0.5, ensureKC) end
-    end
-    if tk and tk.AddTimerOnce then tk.AddTimerOnce(0.1, ensureKC) else ensureKC() end
-end)
-
--- ==============================================================================
--- [CHETAN] PREMIUM WALLHACK (thay toàn bộ wallhack cũ)
--- ==============================================================================
-do
-    local LF = _G.LunarFeatures
-    if not LF then LF = {}; _G.LunarFeatures = LF end
-    LF.Settings = LF.Settings or {}
-    local function clampInt(n, lo, hi, def)
-        n = tonumber(n) or def
-        if n ~= n then n = def end
-        if n < lo then n = lo elseif n > hi then n = hi end
-        return math.floor(n + 0.5)
-    end
-    LF.Settings.WallEnabled = (_G.LexusConfig.WallXuyenTuong ~= false)
-    LF.Settings.WallVisible = clampInt(LF.Settings.WallVisible, 1, 7, 1)
-    LF.Settings.WallOccluded = clampInt(LF.Settings.WallOccluded, 1, 7, 2)
-    LF.SetWall = function(enabled)
-        local on = enabled == true or enabled == 1
-        LF.Settings.WallEnabled = on
-        _G.LexusConfig.WallXuyenTuong = on
-        if not on and LF.Wall and LF.Wall.Stop then pcall(LF.Wall.Stop) end
-        if LF.Wall then LF.Wall.Due = 0 end
-        return true
-    end
-    LF.SetWallColor = function(key, value)
-        if key ~= "WallVisible" and key ~= "WallOccluded" then return false end
-        local n = clampInt(value, 1, 7, LF.Settings[key])
-        if LF.Settings[key] == n then return true end
-        LF.Settings[key] = n
-        if LF.Wall then
-            if LF.Wall.UpdateColors then pcall(LF.Wall.UpdateColors) end
-            LF.Wall.Due = 0
-        end
-        return true
-    end
-end
-
-do
-    local F=_G.LunarFeatures
-    local valid=g_vipserver_ESPValid
-    local classes={}
-    for _,name in ipairs({"SkeletalMeshComponent","StaticMeshComponent"}) do
-        local ok,value=pcall(import,name)
-        if ok and value then classes[#classes+1]=value end
-    end
-    local W={Meshes={},Pawns={},LastTick=-999,LastCleanup=-999,CleanupInterval=1/60,ConsoleWorld=nil,Applied=0}
-    F.Wall=W
-    local properties={
-        {"SetDrawDyeing","bDrawDyeing"},{"SetDrawHighlight","bDrawHighlight"},
-        {"SetDrawIdeaOutline","bDrawIdeaOutline"},{"SetRenderCustomDepth","bRenderCustomDepth"}
-    }
-    local function calls(vis,occ)
-        return {
-            {"SetDrawDyeing",true},{"SetDrawDyeingMode",1},{"SetVisibleDyeingColor",vis},{"SetOccludedDyeingColor",occ},
-            {"SetDyeingColorFadeDistance",99999.0},{"SetDyeingColorMinMaxDistance",0.0,99999.0},
-            {"SetDrawHighlight",true},{"OverrideHighlightColor",vis},{"SetHighlightCanBeOccluded",false},
-            {"SetDrawIdeaOutline",true},{"SetIdeaOutlineNew",true},{"SetIdeaOutlineOcclusionHighlight",true},
-            {"OverrideIdeaOutlineColor",vis},{"SetIdeaOutlineOcclusionColor",occ},{"OverrideIdeaOutlineThickness",20.0},
-            {"SetIdeaOverrideOutlineAndOcclusion",true},{"SetRenderCustomDepth",true},{"SetCustomDepthStencilValue",255}
-        }
-    end
-    -- Wall shader colors retain the working intensity 100 and alpha 100.
-    -- Slot 6 uses the supplied saffron RGB (100,1,0); slot 7 is red.
-    local palette={{100,0,35},{100,100,100},{0,100,100},{0,100,0},
-        {100,100,0},{100,1,0},{100,0,0}}
-    W.Palette=palette
-    local colorCalls
-    W.UpdateColors=function()
-        local a=palette[F.Settings.WallVisible] or palette[1]
-        local b=palette[F.Settings.WallOccluded] or palette[2]
-        local vis=g_vipserver_ESPColor(a[1],a[2],a[3],100)
-        local occ=g_vipserver_ESPColor(b[1],b[2],b[3],100)
-        colorCalls=calls(vis,occ)
-        W.LastTick=-999
-    end
-    W.UpdateColors()
-    local function invoke(mesh,call)
-        local method=mesh[call[1]]
-        if not method then return end
-        if call[3]~=nil then method(mesh,call[2],call[3]) else method(mesh,call[2]) end
-    end
-    local function restore(mesh,state)
-        if not valid(mesh) then return end
-        for _,pair in ipairs(properties) do
-            pcall(function() if mesh[pair[1]] then mesh[pair[1]](mesh,state[pair[2]]==true) end end)
-        end
-    end
-    W.Stop=function()
-        for mesh,state in pairs(W.Meshes) do restore(mesh,state) end
-        W.Meshes={};W.Pawns={}
-        W.LastTick=-999;W.LastCleanup=-999
-    end
-    local function relevant(pawn,myLocation,maxRange,pc)
-        local entry=ESPShared.GetFrameRecord(pawn)
-        return entry.Alive and ESPShared.InRange(entry,myLocation,maxRange)
-            and pc and ESPShared.ProbeActor(pc,pawn).OnScreen
-    end
-    W.Cleanup=function(myLocation,maxRange,pc)
-        for pawn,meshes in pairs(W.Pawns) do
-            if not relevant(pawn,myLocation,maxRange,pc) then
-                for mesh in pairs(meshes) do
-                    local state=W.Meshes[mesh]
-                    if state then restore(mesh,state);W.Meshes[mesh]=nil end
-                end
-                W.Pawns[pawn]=nil
-            end
-        end
-    end
-    local function apply(mesh,pawn,seen)
-        if not valid(mesh) or seen[mesh] then return end
-        seen[mesh]=true
-        local original=W.Meshes[mesh]
-        if not original then
-            original={}
-            for _,pair in ipairs(properties) do pcall(function() original[pair[2]]=mesh[pair[2]]==true end) end
-            W.Meshes[mesh]=original
-        end
-        if original.Pawn and original.Pawn~=pawn then
-            local old=W.Pawns[original.Pawn]
-            if old then old[mesh]=nil;if next(old)==nil then W.Pawns[original.Pawn]=nil end end
-        end
-        original.Pawn=pawn
-        local owned=W.Pawns[pawn]
-        if not owned then owned={};W.Pawns[pawn]=owned end
-        owned[mesh]=true
-        -- Each protected setter is attempted independently. An unavailable optional
-        -- extension does not prevent other reference rendering modes from applying.
-        for _,call in ipairs(colorCalls) do
-            local ok,err=pcall(invoke,mesh,call)
-            if not ok then F.Error("Wall."..call[1],err) end
-        end
-        W.Applied=W.Applied+1
-    end
-    W.Tick=function(now,me,pc)
-        if not F.Settings.WallEnabled then return end
-        now=now or F.Now()
-        me=me or g_vipserver_ESPGetLocalCharacter()
-        pc=pc or g_vipserver_ESPGetController()
-        if not valid(me) or not valid(pc) then W.Stop() return end
-        local rangeCfg=_G.g_Botmater_VIPShotESP or _G.g_vipserver_VIPShotESP
-        local maxRange=tonumber(rangeCfg and rangeCfg.MaxRangeMeters) or 450.0
-        if maxRange~=maxRange or maxRange<=0 or maxRange==math.huge then maxRange=450.0 end
-        local myLocation=ESPShared.GetFrameRecord(me).Location
-        if now<W.LastCleanup or now-W.LastCleanup>=W.CleanupInterval-0.000001 then
-            W.Cleanup(myLocation,maxRange,pc);W.LastCleanup=now
-        end
-        if now>=W.LastTick and now-W.LastTick<0.30-0.000001 then return end
-        W.LastTick=now
-        local world=g_vipserver_ESPWorld()
-        if world~=W.ConsoleWorld then
-            local ok=pcall(function()
-                if not world or not UKismetSystemLibrary.ExecuteConsoleCommand then return end
-                for _,command in ipairs({"r.EnableDrawDyeingColor 1","r.CustomDepth 3","r.IdeaOutline.Enable 1","r.Highlight.Enable 1"}) do
-                    UKismetSystemLibrary.ExecuteConsoleCommand(world,command)
-                end
-            end)
-            if ok and world then W.ConsoleWorld=world end
-        end
-        local pawns=ESPShared.GetFramePawns()
-        if not pawns then return end
-        local seen={}
-        local myTeam=me.TeamID or 0
-        for _,pawn in pairs(pawns) do
-            if valid(pawn) and pawn~=me and pawn.TeamID~=myTeam and relevant(pawn,myLocation,maxRange,pc) then
-                pcall(function() apply(pawn.Mesh,pawn,seen) end)
-                local avatar=nil
-                pcall(function()
-                    avatar=pawn.CharacterAvatarComp2_BP
-                    if not avatar and pawn.getAvatarComponent2 then avatar=pawn:getAvatarComponent2() end
-                end)
-                if avatar and avatar.GetMeshCompBySlot then
-                    for slot=0,7 do pcall(function() apply(avatar:GetMeshCompBySlot(slot),pawn,seen) end) end
-                end
-                for _,class in ipairs(classes) do
-                    pcall(function()
-                        if not pawn.GetComponentsByClass then return end
-                        local components=pawn:GetComponentsByClass(class)
-                        if components then for i=0,components:Num()-1 do apply(components:Get(i),pawn,seen) end end
-                    end)
-                end
-                pcall(function()
-                    local weapon=pawn.GetCurrentWeapon and pawn:GetCurrentWeapon()
-                    if valid(weapon) then apply(weapon.Mesh,pawn,seen) end
-                end)
-            end
-        end
-        for mesh,state in pairs(W.Meshes) do
-            if not seen[mesh] then
-                restore(mesh,state);W.Meshes[mesh]=nil
-                local owned=W.Pawns[state.Pawn]
-                if owned then owned[mesh]=nil;if next(owned)==nil then W.Pawns[state.Pawn]=nil end end
-            end
-        end
-    end
-    _G.StartWallhack=function() F.SetWall(true) end
-    _G.StopWallhack=function() F.SetWall(false) end
-end
--- [CHETAN WALL] tick driver (không dùng timer riêng của file cũ)
-pcall(function()
-    local LF = _G.LunarFeatures
-    local tk = require("common.time_ticker")
-    local function wallTick()
-        if not LF.Settings.WallEnabled then return end
-        if not LF.Wall or not LF.Wall.Tick then return end
-        local ok, err = pcall(LF.Wall.Tick, LF.Now and LF.Now() or nil)
-        if not ok and LF.Error then pcall(LF.Error, "Wall.Tick", err) end
-    end
-    if tk and tk.AddTimerLoop then
-        tk.AddTimerLoop(0, wallTick, -1, 0.3)
-    end
-end)
-
--- ==============================================================================
--- [CHETAN] MAGIC BULLET + FOV CIRCLE — ported from CHETAN/BRPlayerCharacterBase.lua
--- ==============================================================================
-pcall(function()
-    local F = _G.LunarFeatures
-    if not F then F = {}; _G.LunarFeatures = F end
-    F.Settings = F.Settings or _G.LunarFeatureSettings or {}
-    _G.LunarFeatureSettings = F.Settings
-    local S = F.Settings
-
-    -- Minimal API surface required by the transplanted CHETAN modules.
-    if not F.Token then F.Token = { Stopped = false } end
-    if not F.Now then F.Now = function() return os.clock() end end
-    if not F.Error then F.Error = function(area, err) print("[MAGIC]", tostring(area), tostring(err)) end end
-    if not F.MarkDirty then F.MarkDirty = function() end end
-    if not F.Wake then F.Wake = function() end end
-
-    local LinearColor = _G.FLinearColor
-    if not LinearColor then pcall(function() LinearColor = import("LinearColor") end) end
-    if not LinearColor then LinearColor = function(r, g, b, a) return { R = r, G = g, B = b, A = a or 1 } end end
-
-    S.MagicEnabled = (S.MagicEnabled == true)
-    S.MagicFOVVisible = (S.MagicFOVVisible ~= false)
-    S.AimFOVVisible = (S.AimFOVVisible ~= false)
-    S.AimEnabled = (S.AimEnabled == true)
-    S.Aim2Enabled = (S.Aim2Enabled == true)
-    S.AimTarget = tonumber(S.AimTarget) or 1
-    S.AimCircle = tonumber(S.AimCircle) or 120
-
-    function F.SetAimCircle(value)
-        local n = tonumber(value) or 120
-        if n ~= n then n = 120 end
-        n = math.floor(math.max(120, math.min(240, n)) + 0.5)
-        if S.AimCircle == n then return true end
-        S.AimCircle = n
-        if F.CircleHUD then F.CircleHUD.Request() end
-        F.MarkDirty(); F.Wake()
-        return true
-    end
-
-    function F.SetAimFOVVisible(value)
-        local on = (value == true or value == 1)
-        if S.AimFOVVisible == on then return true end
-        S.AimFOVVisible = on
-        if F.CircleHUD then F.CircleHUD.Request() end
-        F.MarkDirty(true); F.Wake()
-        return true
-    end
-
-    function F.SetMagicFOVVisible(value)
-        local on = (value == true or value == 1)
-        if S.MagicFOVVisible == on then return true end
-        S.MagicFOVVisible = on
-        if F.CircleHUD then F.CircleHUD.Request() end
-        F.MarkDirty(true)
-        if S.MagicEnabled then F.Wake() end
-        return true
-    end
-
-    function F.SetMagic(value)
-        local on = (value == true or value == 1)
-        if S.MagicEnabled == on then return true end
-        S.MagicEnabled = on
-        if not on and F.Magic then pcall(F.Magic.Stop) end
-        if F.Magic then F.Magic.Due = 0 end
-        if F.CircleHUD then F.CircleHUD.Request() end
-        F.MarkDirty(true); F.Wake()
-        return true
-    end
-
-    _G.g_vipserver_ESPGetTeamID = _G.g_vipserver_ESPGetTeamID or function(character)
-        if not g_vipserver_ESPValid(character) then return nil end
-        local id
-        pcall(function() if character.GetTeamID then id = character:GetTeamID() end end)
-        if id == nil then pcall(function() id = character.TeamID end) end
-        if id == nil then
-            local ps
-            pcall(function()
-                ps = character.PlayerState
-                if not ps and character.GetPlayerState then ps = character:GetPlayerState() end
-            end)
-            if ps then
-                pcall(function() if ps.GetTeamID then id = ps:GetTeamID() end end)
-                if id == nil then pcall(function() id = ps.TeamID end) end
-            end
-        end
-        return id
-    end
-
-    local ES = _G.LunarESPShared
-    if not ES then
-        print("[MAGIC] WARNING: ESPShared snapshot not published; magic targets unavailable")
-        ES = { VectorValues = function() end, GetFrameRecord = function() return {} end,
-            GetFramePawns = function() return {} end,
-            Events = { Counted = function() return false end, Visible = function() return false end } }
-    end
-
--- One retained aim circle, shared by both aim modes and magic bullet.
--- The existing feature runner performs bounded construction; no new timer.
-do
-    local F=_G.LunarFeatures
-    local Layout,anchorClass,tools
-    pcall(function() Layout=import("WidgetLayoutLibrary") end)
-    pcall(function() anchorClass=import("Anchors") end)
-    pcall(function() tools=require("GameLua.Mod.BaseMod.Common.UI.InGameUITools") end)
-    local function valid(v) return v and g_vipserver_ESPValid(v) end
-    local function finite(v) return type(v)=="number" and v==v and math.abs(v)<math.huge end
-    function F.CircleDiameter()
-        local n=tonumber(F.Settings.AimCircle)
-        if not finite(n) then n=120 end
-        return math.max(120,math.min(240,n))
-    end
-    function F.CircleRadiusPixels(pc)
-        local scale=1
-        pcall(function()
-            local n=Layout and Layout.GetViewportScale and Layout.GetViewportScale(pc)
-            if finite(n) and n>0 then scale=n end
-        end)
-        return F.CircleDiameter()*.5*scale
-    end
-    local C={Due=0,Rings={},Status="idle"}
-    F.CircleHUD=C
-    local specs={{Key="aim",Color={1,1,1,.93}}}
-    local function remove(r)
-        if r and r.Widget then pcall(function()r.Widget:RemoveFromParent()end) end
-    end
-    function C.Stop()
-        for _,r in pairs(C.Rings) do remove(r) end
-        C.Rings={};C.Parent=nil;C.Due=0;C.Status="idle";C.Failures=0;C.Blocked=false
-    end
-    local function parent()
-        if not tools then pcall(function()tools=require("GameLua.Mod.BaseMod.Common.UI.InGameUITools")end) end
-        if not tools then return end
-        local ok,root=pcall(tools.GetMainControlBaseUI)
-        if not ok or not valid(root) then return end
-        local p=root.CanvasPanel_0 or root.CanvasPanel_42
-        if valid(p) then return p end
-    end
-    local function create(spec,p)
-        local r={Count=0,Key=spec.Key,Visible=false}
-        C.Rings[spec.Key]=r -- own the partial widget before any native call can fail
-        r.Widget=CGame:NewObjectFromPath("/Script/UMG.CanvasPanel",p)
-        assert(valid(r.Widget),"circle container unavailable")
-        r.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed)
-        r.Slot=p:AddChildToCanvas(r.Widget)
-        local ok,a=pcall(function()return Anchors()end)
-        if not ok or not a then ok,a=pcall(function()return anchorClass()end)end
-        if not ok or not a then ok,a=pcall(function()return r.Slot:GetAnchors()end)end
-        assert(ok and a,"circle anchors unavailable")
-        a.Minimum=g_vipserver_ESPV2(.5,.5);a.Maximum=g_vipserver_ESPV2(.5,.5)
-        r.Slot:SetAnchors(a);r.Slot:SetAlignment(g_vipserver_ESPV2(.5,.5))
-        r.Slot:SetPosition(g_vipserver_ESPV2(0,0));r.Slot:SetAutoSize(false)
-        r.Slot:SetSize(g_vipserver_ESPV2(120,120));r.Slot:SetZOrder(65)
-        r.Widget:SetRenderTransformPivot(g_vipserver_ESPV2(.5,.5))
-        return r
-    end
-    local function piece(r,spec)
-        local i=r.Count
-        local sweep=1
-        local a=i*math.pi*2/40;local b=(i+sweep)*math.pi*2/40
-        local x,y=math.cos(a),math.sin(a)
-        local dx,dy=math.cos(b)-x,math.sin(b)-y
-        local line=CGame:NewObjectFromPath("/Script/UMG.Border",r.Widget)
-        assert(valid(line),"circle segment unavailable")
-        local slot=r.Widget:AddChildToCanvas(line)
-        line:SetBrushColor(LinearColor(spec.Color[1],spec.Color[2],spec.Color[3],spec.Color[4]))
-        line:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible)
-        line:SetRenderTransformPivot(g_vipserver_ESPV2(0,.5))
-        line:SetRenderAngle((a+(b-a)*.5+math.pi*.5)*180/math.pi)
-        slot:SetAutoSize(false);slot:SetPosition(g_vipserver_ESPV2(60+60*x,60+60*y-.75))
-        slot:SetSize(g_vipserver_ESPV2(60*math.sqrt(dx*dx+dy*dy)+.25,1.5))
-        r.Count=i+1
-    end
-    function C.Request() C.Due=0;C.Blocked=false;C.Failures=0 end
-    function C.NextInterval(now)
-        if C.Blocked then return .5 end
-        return math.max(.001,(C.Due or now+.5)-now)
-    end
-    function C.Tick(now)
-        now=now or F.Now()
-        if C.Last and now<C.Last then C.Due=0 end
-        C.Last=now
-        if C.Blocked or (C.Due and now<C.Due) then return end
-        C.Due=now+.5
-        -- Visibility never changes the shared radius or either targeting feature.
-        local wanted={aim=((F.Settings.AimEnabled or F.Settings.Aim2Enabled) and F.Settings.AimFOVVisible)
-            or (F.Settings.MagicEnabled and F.Settings.MagicFOVVisible)}
-        if not wanted.aim then
-            for _,r in pairs(C.Rings)do
-                if r.Visible then pcall(function()r.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed)end);r.Visible=false end
-            end
-            C.Status="idle";return
-        end
-        local p=parent()
-        if not p then C.Status="waiting_ui";return end
-        if C.Parent~=p then C.Stop();C.Parent=p;C.Due=now+.5 end
-        local budget=8
-        local ok,err=pcall(function()
-            for _,spec in ipairs(specs)do
-                local r=C.Rings[spec.Key]
-                if r and not valid(r.Widget) then remove(r);C.Rings[spec.Key]=nil;r=nil end
-                if wanted[spec.Key] then
-                    if not r then r=create(spec,p) end
-                    while r.Count<40 and budget>0 do piece(r,spec);budget=budget-1 end
-                    if r.Count<40 then C.Due=now+1/60;C.Status="building"
-                    else
-                        local diameter=F.CircleDiameter(spec.Key)
-                        if r.Diameter~=diameter then
-                            r.Widget:SetRenderScale(g_vipserver_ESPV2(diameter/120,diameter/120));r.Diameter=diameter
-                        end
-                        if not r.Visible then r.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.SelfHitTestInvisible);r.Visible=true end
-                        C.Status="ready"
-                    end
-                elseif r and r.Visible then r.Widget:SetWidgetVisibility(UEnums.ESlateVisibility.Collapsed);r.Visible=false end
-            end
-        end)
-        if not ok then
-            local failures=(C.Failures or 0)+1
-            C.Stop();C.Parent=p;C.Failures=failures;C.Blocked=failures>=3;C.Due=now+failures
-            C.Status="ui_error";F.Error("CircleHUD",err)
-        end
-    end
-end
--- Per-mesh physics refresh candidate. Shared aggregate data is restored before
--- each transaction returns. No yield, coroutine or timer occurs in a transaction.
--- Actual native per-instance collision behavior must be verified in the game.
-do
-    local F=_G.LunarFeatures
-    local pendingGeometry=_G.__LunarMagicRestorePending or {}
-    local pendingInstances=_G.__LunarMagicInstancePending or {}
-    _G.__LunarMagicRestorePending=pendingGeometry
-    _G.__LunarMagicInstancePending=pendingInstances
-    for _,r in pairs(pendingGeometry)do
-        r.RetryAt=nil
-        if r.Meshes and not r.Transaction then r.Legacy=true end
-    end
-    for _,r in pairs(pendingInstances)do r.Restoring=true;r.RetryAt=nil end
-    local B={Due=0,Records=pendingInstances,Geometry=pendingGeometry,
-        Rejected=setmetatable({},{__mode="k"}),Diagnostics={Applied=0,RefreshRequests=0,
-            Restored=0,GeometryFailures=0,RestoreFailures=0,SkippedUnsupported=0,
-            SetPhysicsAssetCalls=0,LastSkipReason=nil}}
-    F.Magic=B
-    local function snapshot()
-        return {Pawns=0,Valid=0,TeamKnown=0,Enemy=0,Alive=0,Asset=0,Projected=0,
-            Inside=0,Shared=0,Shapes=0,WriteAccepted=0,RefreshCalled=0,RefreshMissing=0,
-            Applied=0,Pending=0,Rejected=0,NoAsset=0}
-    end
-    B.Diagnostics.Snapshot=snapshot()
-    function B.GetDiagnosticText()
-        if not F.Settings.MagicEnabled and not next(B.Records) and not next(B.Geometry) then return "" end
-        return "MAGIC "..tostring(B.Status or "inactive").."\n"..tostring(B.Diagnostics.LastSkipReason or "instance behavior unverified")
-    end
-
-    local function valid(v)return v and g_vipserver_ESPValid(v)end
-    local function finite(v)return type(v)=="number" and v==v and math.abs(v)<math.huge end
-    local function get(o,k)
-        if not o then return end
-        local ok,v=pcall(function()return o[k]end);if ok then return v end
-    end
-    local function call(o,k,...)
-        local fn=get(o,k)
-        if type(fn)~="function" then return end
-        local ok,value=pcall(fn,o,...)
-        if ok then return value end
-    end
-    -- SLua may return a native array userdata, not a Lua table. Collect a
-    -- complete snapshot before changing any asset; discard partial traversals.
-    local function collectPawns(pawns)
-        if pawns==nil then return end
-        local ok,list,count=pcall(function()
-            local values,n={},0
-            for _,actor in pairs(pawns) do
-                n=n+1;assert(n<=4096,"pawn snapshot exceeds bound")
-                values[n]=actor
-            end
-            return values,n
-        end)
-        local num,getAt=get(pawns,"Num"),get(pawns,"Get")
-        if type(num)=="function" and type(getAt)=="function" then
-            local sizeOK,size=pcall(num,pawns)
-            if not sizeOK or not finite(size) or size<0 or size%1~=0 or size>4096 then return end
-            if ok and count==size then return list end
-            local nativeOK,native=pcall(function()
-                local values={}
-                for i=0,size-1 do
-                    local actor=getAt(pawns,i)
-                    assert(actor~=nil,"incomplete native pawn snapshot")
-                    values[i+1]=actor
-                end
-                return values
-            end)
-            if nativeOK then return native end
-            return
-        end
-        if ok then return list end
-    end
-    local function element(a,i)
-        if not a then return end
-        local ok,value=pcall(function()
-            if type(get(a,"Get"))=="function" then return a:Get(i) end
-            return a[i+1]
-        end)
-        if ok then return value end
-    end
-    local function asset(mesh)
-        if not valid(mesh) then return end
-        local a=get(mesh,"PhysicsAssetOverride")
-        if not valid(a) then a=get(get(mesh,"SkeletalMesh"),"PhysicsAsset") end
-        if valid(a) and get(a,"SkeletalBodySetups") then return a end
-    end
-    local function write(record,values)
-        local bs=record.Body;local ag=get(bs,"AggGeom")
-        local array=(ag and get(ag,record.Kind)) or get(bs,record.Kind)
-        assert(array,"physics shape array disappeared")
-        local shape=element(array,0);assert(shape,"physics shape disappeared")
-        for key,value in pairs(values)do shape[key]=value end
-        if type(get(array,"Set"))=="function" then assert(array:Set(0,shape)~=false,"shape write rejected") else array[1]=shape end
-        if ag then
-            -- Struct fields can be copy-bound in SLua: commit the array into
-            -- its aggregate before committing the aggregate into BodySetup.
-            ag[record.Kind]=array
-            bs.AggGeom=ag
-        else bs[record.Kind]=array end
-        local latestAg=get(bs,"AggGeom")
-        local latestArray=(latestAg and get(latestAg,record.Kind))or get(bs,record.Kind)
-        local latest=element(latestArray,0)
-        for key,value in pairs(values)do
-            local actual=get(latest,key)
-            assert(finite(actual) and math.abs(actual-value)<=math.max(1,math.abs(value))*1e-5,"physics extent write not accepted")
-        end
-    end
-    local scales={head=3,neck_01=2.5,pelvis=2.5,spine_01=2.5,spine_02=2.5,spine_03=2.5,
-        upperarm_l=2.5,upperarm_r=2.5,lowerarm_l=2.3,lowerarm_r=2.3,hand_l=2,hand_r=2,
-        thigh_l=2.5,thigh_r=2.5,calf_l=2.3,calf_r=2.3,foot_l=2,foot_r=2}
-    local shapes={{"BoxElems",{"X","Y","Z"}},{"SphylElems",{"Radius","Length"}},{"SphereElems",{"Radius"}}}
-    local function readOverride(mesh)
-        return pcall(function()return mesh.PhysicsAssetOverride end)
-    end
-    local function hasRefresh(mesh)
-        return type(get(mesh,"RecreatePhysicsState"))=="function"
-            or type(get(mesh,"SetPhysicsAsset"))=="function"
-    end
-    local function matches(mesh,r)
-        local ok,override=readOverride(mesh)
-        return ok and override==r.Override and asset(mesh)==r.Asset
-    end
-    local function repairChoice(mesh,r)
-        if matches(mesh,r) then r.RepairSelection=nil;return true end
-        if not r.RepairSelection then return false end
-        local ok=pcall(function()mesh.PhysicsAssetOverride=r.Override end)
-        if ok and matches(mesh,r) then r.RepairSelection=nil;return true end
-        return false
-    end
-    local function refresh(mesh,r)
-        if not valid(mesh) then return false,"invalid_mesh" end
-        if not matches(mesh,r) and not repairChoice(mesh,r) then return false,"asset_selection_changed" end
-        local function attempt(method,setAsset)
-            B.Diagnostics.RefreshRequests=B.Diagnostics.RefreshRequests+1
-            B.Refreshing=true
-            local ok,result
-            if setAsset then
-                B.Diagnostics.SetPhysicsAssetCalls=B.Diagnostics.SetPhysicsAssetCalls+1
-                ok,result=pcall(method,mesh,r.Override,true)
-            else ok,result=pcall(method,mesh) end
-            B.Refreshing=false
-            if not matches(mesh,r) then
-                r.RepairSelection=true
-                repairChoice(mesh,r)
-                return false,"refresh_changed_asset_selection",true
-            end
-            if not ok or result==false then return false,"native_refresh_failed: "..tostring(result),false end
-            return true
-        end
-        local method=get(mesh,"RecreatePhysicsState")
-        local firstError
-        if type(method)=="function" then
-            local ok,why,selectionChanged=attempt(method,false)
-            if ok or selectionChanged then return ok,why end
-            firstError=why
-        end
-        method=get(mesh,"SetPhysicsAsset")
-        if type(method)=="function" then return attempt(method,true) end
-        return false,firstError or "refresh_api_unavailable"
-    end
-    local function makePlan(a)
-        local changes={}
-        local setups=a.SkeletalBodySetups
-        for i=0,79 do
-            local body=element(setups,i)
-            if not body or not valid(body) then break end
-            local name=tostring(get(body,"BoneName") or ""):lower()
-            local scale=scales[name]
-            if not scale then
-                for pattern,mul in pairs(scales)do if name:find(pattern,1,true)then scale=mul;break end end
-            end
-            if scale then
-                local ag=get(body,"AggGeom")
-                for _,spec in ipairs(shapes)do
-                    local array=(ag and get(ag,spec[1])) or get(body,spec[1])
-                    local shape=element(array,0)
-                    if shape then
-                        local c={Body=body,Kind=spec[1],Original={},Scaled={}}
-                        local count,missing=0,false
-                        for _,key in ipairs(spec[2])do
-                            local value=get(shape,key)
-                            if finite(value) and value>=0 then
-                                c.Original[key]=value;c.Scaled[key]=value*scale;count=count+1
-                            else missing=true end
-                        end
-                        if count>0 and (spec[1]~="BoxElems" or not missing) then changes[#changes+1]=c end
-                    end
-                end
-            end
-        end
-        assert(#changes>0,"no_supported_physics_shapes")
-        return changes
-    end
-    local function restoreGeometry(a,g,now,force)
-        if g.InFlight and not force then return false end
-        if not valid(a) then B.Geometry[a]=nil;return true end
-        if not force and g.RetryAt and now<g.RetryAt then return false end
-        g.RetryAt=now+.5
-        local all=true
-        for _,change in ipairs(g.Changes or {})do
-            if not change.Restored then
-                if not valid(change.Body) then change.Restored=true
-                else
-                    local ok,why=pcall(write,change,change.Original)
-                    if ok then change.Restored=true
-                    else all=false;B.Diagnostics.LastSkipReason="geometry_restore_failed: "..tostring(why) end
-                end
-            end
-        end
-        -- Old R3 journals could have left several native meshes instantiated
-        -- from scaled shared data. Restore those only after all data is original.
-        if all and g.Legacy then
-            for mesh in pairs(g.Meshes or {})do
-                if valid(mesh) and asset(mesh)==a then
-                    local ok,override=readOverride(mesh)
-                    local done=ok and refresh(mesh,{Asset=a,Override=override})
-                    if not done then all=false else g.Meshes[mesh]=nil end
-                else g.Meshes[mesh]=nil end
-            end
-        end
-        if all then B.Geometry[a]=nil
-        else B.Diagnostics.GeometryFailures=B.Diagnostics.GeometryFailures+1 end
-        return all
-    end
-    local function pumpGeometry(now,force)
-        for a,g in pairs(B.Geometry)do restoreGeometry(a,g,now,force) end
-    end
-    local function restoreInstance(mesh,r,now,force)
-        r.Restoring=true
-        if not valid(mesh) then B.Records[mesh]=nil;return true end
-        if B.Geometry[r.Asset] then return false end
-        if not force and r.RetryAt and now<r.RetryAt then return false end
-        r.RetryAt=now+.5
-        if not matches(mesh,r) then
-            if r.RepairSelection then
-                if not repairChoice(mesh,r) then B.Diagnostics.LastSkipReason="override_restore_pending";return false end
-            else
-                -- The game replaced the asset or mesh's override. Do not write
-                -- the retired asset into the new selection or refresh it as old.
-                B.Records[mesh]=nil
-                return true
-            end
-        end
-        local ok,why=refresh(mesh,r)
-        if ok then
-            B.Records[mesh]=nil;B.Diagnostics.Restored=B.Diagnostics.Restored+1
-            return true
-        end
-        B.Diagnostics.RestoreFailures=B.Diagnostics.RestoreFailures+1
-        B.Diagnostics.LastSkipReason=why
-        return false
-    end
-    local function reject(mesh,why,now)
-        local previous=B.Rejected[mesh]
-        B.Rejected[mesh]={Reason=tostring(why),Attempts=(previous and previous.Attempts or 0)+1,RetryAt=now+2}
-        B.Diagnostics.LastSkipReason=tostring(why)
-        B.Diagnostics.SkippedUnsupported=B.Diagnostics.SkippedUnsupported+1
-    end
-    local function applyInstance(actor,mesh,a,now,stats)
-        if B.InTransaction or not F.Settings.MagicEnabled or (F.Token and F.Token.Stopped) then return false end
-        if B.Geometry[a] then return false end
-        if not hasRefresh(mesh) then reject(mesh,"refresh_api_unavailable",now);return false end
-        local overrideOK,override=readOverride(mesh)
-        if not overrideOK then reject(mesh,"override_unreadable",now);return false end
-        local planned,changes=pcall(makePlan,a)
-        if not planned then reject(mesh,changes,now);return false end
-        local g={Changes=changes,Transaction=true}
-        B.Geometry[a]=g -- original values journaled before the first mutation
-        B.InTransaction=true;g.InFlight=true
-        local r={Actor=actor,Mesh=mesh,Asset=a,Override=override,Restoring=false,Applied=false}
-        local didRefresh,refreshOK,refreshWhy=false,false,nil
-        local written,writeWhy=pcall(function()
-            for _,change in ipairs(changes)do
-                stats.Shapes=stats.Shapes+1
-                write(change,change.Scaled);stats.WriteAccepted=stats.WriteAccepted+1
-            end
-            B.Records[mesh]=r -- own any partially changed native state before calling it
-            didRefresh=true
-            refreshOK,refreshWhy=refresh(mesh,r)
-        end)
-        -- Always restore aggregate data, even if any write or refresh threw.
-        -- Deliberately do not refresh a successfully instantiated target here.
-        g.InFlight=nil
-        local restoreCallOK,geometryOK=pcall(restoreGeometry,a,g,now,true)
-        if not restoreCallOK then
-            geometryOK=false;B.Diagnostics.LastSkipReason="geometry_restore_exception"
-        end
-        B.InTransaction=false
-        if B.StopRequested or not F.Settings.MagicEnabled then
-            B.StopRequested=nil
-            B.Stop()
-            return false
-        end
-        if written and refreshOK and geometryOK then
-            r.Applied=true;B.Rejected[mesh]=nil
-            B.Diagnostics.Applied=B.Diagnostics.Applied+1;stats.RefreshCalled=stats.RefreshCalled+1
-            return true
-        end
-        if didRefresh then
-            r.Restoring=true
-            if geometryOK then restoreInstance(mesh,r,now,true) end
-        end
-        reject(mesh,not written and writeWhy or (not geometryOK and "geometry_restore_pending" or refreshWhy),now)
-        return false
-    end
-    function B.Stop()
-        B.StopSerial=(B.StopSerial or 0)+1
-        if B.InTransaction or B.Refreshing or B.Stopping then B.StopRequested=true;return end
-        B.Stopping=true
-        local now=F.Now()
-        pumpGeometry(now,false)
-        for mesh,r in pairs(B.Records)do restoreInstance(mesh,r,now,false) end
-        B.Stopping=false;B.StopRequested=nil
-        B.World=nil;B.Player=nil;B.Due=0;B.Rejected=setmetatable({},{__mode="k"})
-        B.Status=(next(B.Records) or next(B.Geometry)) and "restore_pending" or "inactive"
-    end
-    function B.NextInterval(now)
-        if not F.Settings.MagicEnabled and not next(B.Records) and not next(B.Geometry) then return .5 end
-        return math.max(.001,(B.Due or now)-now)
-    end
-
-    local function point(c,frame)
-        local aim1=F.Settings.AimEnabled and not F.Settings.Aim2Enabled
-        local target=F.Settings.AimTarget
-        local bone=aim1 and (target==2 and "spine_03" or (target==3 and "calf_l" or "head")) or "pelvis"
-        local function usable(p)
-            local x,y,z=ES.VectorValues(p)
-            if x and (x~=0 or y~=0 or z~=0) then return p end
-        end
-        local p=usable(call(c,"GetBonePos",bone,g_vipserver_ESPV3(0,0,0)))
-            or usable(call(c,"GetSocketLocation",bone))
-            or usable(call(get(c,"Mesh"),"GetSocketLocation",bone))
-        if p then return p end
-        p=usable(frame.Location) or usable(call(c,"K2_GetActorLocation"))
-        if not p then return end
-        local x,y,z=ES.VectorValues(p)
-        -- Match Aim1's existing location fallback; never modify cached/native vectors.
-        if aim1 then z=z+(target==2 and 40 or (target==3 and -60 or 70)) end
-        return g_vipserver_ESPV3(x,y,z)
-    end
-    local function currentLife(c)
-        if not valid(c) then return end
-        local frame=ES.GetFrameRecord(c)
-        if not frame.Alive or frame.LifeState=="knocked" or not ES.Events.Counted(c) then return end
-        if ES.Events.Visible and not ES.Events.Visible(c,frame) then return end
-        return frame
-    end
-    -- Return the furthest confirmed selection stage. One callback samples each
-    -- actor's bone/projection once; discovery reuses that same observation.
-    local function selectionStage(c,player,pc,w,h,radius)
-        if c==player or not valid(c) then return 0 end
-        local mine=g_vipserver_ESPGetTeamID(player);local theirs=g_vipserver_ESPGetTeamID(c)
-        if mine==nil or theirs==nil then return 0 end
-        if tostring(mine)==tostring(theirs)then return 1 end
-        local frame=currentLife(c)
-        if not frame then return 2 end
-        local p=point(c,frame)
-        local x,y,z=ES.VectorValues(p)
-        if not x then return 3 end
-        local out=g_vipserver_ESPV2(0,0)
-        local ok,yes,returned=pcall(function()return pc:ProjectWorldLocationToScreen(p,out,false)end)
-        if returned and finite(get(returned,"X")) and finite(get(returned,"Y")) then out=returned end
-        if not ok or (yes~=true and yes~=1) or not finite(out.X) or not finite(out.Y)
-            or out.X<0 or out.Y<0 or out.X>w or out.Y>h then return 3 end
-        return (out.X-w*.5)^2+(out.Y-h*.5)^2<=radius^2 and 5 or 4
-    end
-    function B.Tick(now)
-        if B.InTransaction or B.Refreshing or B.Stopping then return end
-        if F.Token and F.Token.Stopped then B.Stop();return end
-        local passSerial=B.StopSerial or 0
-        now=now or F.Now()
-        if B.Last and now<B.Last then
-            B.Due=0
-            for _,g in pairs(B.Geometry)do g.RetryAt=nil end
-            for _,r in pairs(B.Records)do r.RetryAt=nil end
-            for _,r in pairs(B.Rejected)do r.RetryAt=now end
-        end
-        B.Last=now
-        pumpGeometry(now,false)
-        if B.StopRequested then B.Stop();return end
-        local pc=g_vipserver_ESPGetController();local player=g_vipserver_ESPGetLocalCharacter()
-        local world=g_vipserver_ESPWorld()
-        local contextOK=F.Settings.MagicEnabled and valid(pc) and valid(player) and world~=nil
-        local w,h,radius
-        if contextOK then
-            w,h=g_vipserver_ESPViewport(pc)
-            contextOK=finite(w) and finite(h) and w>0 and h>0
-            if contextOK then radius=F.CircleRadiusPixels(pc,"aim") end
-        end
-        local samples,retained={},{}
-        local localMesh=get(player,"Mesh")
-        local function selectedOnce(c,stats)
-            local stage=samples[c]
-            if stage==nil then stage=selectionStage(c,player,pc,w,h,radius);samples[c]=stage end
-            if stats then
-                if stage>=1 then stats.TeamKnown=stats.TeamKnown+1 end
-                if stage>=2 then stats.Enemy=stats.Enemy+1 end
-                if stage>=3 then stats.Alive=stats.Alive+1 end
-                if stage>=4 then stats.Projected=stats.Projected+1 end
-                if stage==5 then stats.Inside=stats.Inside+1 end
-            end
-            -- Lifecycle delegates can run during native calls. Cached screen
-            -- coordinates never override a current knock/death notification.
-            return stage==5 and currentLife(c)~=nil
-        end
-        for mesh,r in pairs(B.Records)do
-            local keep=contextOK and B.World==world and B.Player==player and not r.Restoring
-                and mesh~=localMesh and get(r.Actor,"Mesh")==mesh and matches(mesh,r)
-                and selectedOnce(r.Actor)
-            if keep then retained[mesh]=true else restoreInstance(mesh,r,now,false) end
-        end
-        if B.StopRequested then B.Stop();return end
-        if now<(B.Due or 0) then return end
-        B.Due=now+.10
-        if not F.Settings.MagicEnabled then
-            B.Status=(next(B.Records) or next(B.Geometry)) and "restore_pending" or "inactive"
-            B.Due=now+.5;return
-        end
-        if not contextOK then B.Status="waiting_context";B.Due=now+.5;return end
-        if B.World~=world or B.Player~=player then B.World=world;B.Player=player end
-        local stats=snapshot();B.Diagnostics.Snapshot=stats;B.Diagnostics.LastSkipReason=nil
-        local pawns=collectPawns(ES.GetFramePawns())
-        if not pawns then
-            B.Status="pawn_snapshot_unavailable";B.Diagnostics.LastSkipReason=B.Status;B.Due=now+.5
-            return
-        end
-        local budget=2
-        local seen,groups={},{}
-        for _,actor in ipairs(pawns)do
-            stats.Pawns=stats.Pawns+1
-            if valid(actor) then
-                stats.Valid=stats.Valid+1
-                local qualifies=selectedOnce(actor,stats)
-                local mesh=get(actor,"Mesh")
-                if valid(mesh) then
-                    local group=groups[mesh]
-                    if not group then group={};groups[mesh]=group end
-                    if qualifies then group.Actor=group.Actor or actor else group.Blocked=true end
-                end
-                if qualifies then
-                    if asset(mesh) then
-                        stats.Asset=stats.Asset+1
-                    else stats.NoAsset=stats.NoAsset+1 end
-                end
-            end
-        end
-        if groups[localMesh] then groups[localMesh].Blocked=true end
-        for mesh,group in pairs(groups)do
-            if (B.StopSerial or 0)~=passSerial or (F.Token and F.Token.Stopped) then break end
-            local actor=group.Actor
-            if group.Blocked then
-                retained[mesh]=nil
-                local active=B.Records[mesh]
-                if active then restoreInstance(mesh,active,now,false) end
-            end
-            if actor and not group.Blocked then
-                local a=asset(mesh)
-                if a then
-                    seen[mesh]=true
-                    local current=B.Records[mesh]
-                    if current and current.Actor~=actor then restoreInstance(mesh,current,now,true) end
-                    local rejection=B.Rejected[mesh]
-                    if rejection then
-                        stats.Rejected=stats.Rejected+1;B.Diagnostics.LastSkipReason=rejection.Reason
-                    end
-                    if budget>0 and not B.Records[mesh] and not B.Geometry[a]
-                        and (not rejection or (rejection.Attempts<3 and now>=rejection.RetryAt)) then
-                        if currentLife(actor) then budget=budget-1;applyInstance(actor,mesh,a,now,stats) end
-                    end
-                end
-            elseif actor and group.Blocked then
-                B.Diagnostics.LastSkipReason="shared_mesh_component"
-            end
-            if not F.Settings.MagicEnabled or (B.StopSerial or 0)~=passSerial then break end
-        end
-        -- A registry omission alone cannot undo this callback's direct live,
-        -- in-circle observation. Invalid/dead/outside actors and shared component
-        -- aliases still restore; lifecycle changes during apply are rechecked.
-        for mesh,r in pairs(B.Records)do
-            if (not seen[mesh] and not retained[mesh]) or not currentLife(r.Actor) then
-                restoreInstance(mesh,r,now,false)
-            end
-        end
-        local applied,pendingCount=0,0
-        for _,r in pairs(B.Records)do
-            if r.Restoring then pendingCount=pendingCount+1 else applied=applied+1 end
-        end
-        for _ in pairs(B.Geometry)do pendingCount=pendingCount+1 end
-        stats.Applied=applied;stats.Pending=pendingCount
-        if pendingCount>0 then B.Status="restore_pending"
-        elseif applied>0 then B.Status="instance_refresh_called"
-        elseif B.Diagnostics.LastSkipReason then B.Status="skipped"
-        else B.Status="waiting_target" end
-    end
-
-end
-
-    -- Drive both transplanted modules with the shared ticker (no extra thread).
-    pcall(function()
-        local tk = require("common.time_ticker")
-        if not tk or not tk.AddTimerLoop then return end
-        tk.AddTimerLoop(0, function()
-            local now = F.Now and F.Now() or nil
-            if _G.LicenseValid ~= true then
-                if F.Magic and F.Magic.Stop then pcall(F.Magic.Stop) end
-                if F.CircleHUD and F.CircleHUD.Stop then pcall(F.CircleHUD.Stop) end
-                return
-            end
-            if F.CircleHUD and F.CircleHUD.Tick then
-                local ok, err = pcall(F.CircleHUD.Tick, now)
-                if not ok and F.Error then pcall(F.Error, "CircleHUD.Tick", err) end
-            end
-            if F.Magic and F.Magic.Tick then
-                local ok, err = pcall(F.Magic.Tick, now)
-                if not ok and F.Error then pcall(F.Error, "Magic.Tick", err) end
-            end
-        end, -1, 0.05)
-    end)
-    print("[MAGIC+FOV] MUNEEBXFILE modules installed")
-end)
 local class = require("class")
 local CCharacterBase = require("GameLua.GameCore.Framework.CharacterBase")
 local CBRPlayerCharacterBase = class(CCharacterBase, nil, BRPlayerCharacterBase)
